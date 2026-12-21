@@ -1,0 +1,94 @@
+"""Prepare APTOS 2019 & IDRiD datasets, deterministic splits, and optional 224x224 pre-cache."""
+
+import argparse
+from pathlib import Path
+import cv2
+import pandas as pd
+from tqdm import tqdm
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.config import TrainConfig
+from src.dataset import build_aptos_5fold_splits, build_idrid_external_csv
+from src.preprocessing import preprocess_fundus_rgb
+
+
+def pre_cache_split(df: pd.DataFrame, cache_dir: Path, cfg: TrainConfig) -> pd.DataFrame:
+    """Preprocess and cache 224x224 PNGs once so Colab GPU epochs run 5-10x faster."""
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    df = df.copy()
+    new_paths = []
+    for _, row in tqdm(df.iterrows(), total=len(df), desc=f"Pre-caching to {cache_dir.name}"):
+        out_path = cache_dir / f"{row['dataset']}_{row['image_id']}.png"
+        if not out_path.exists():
+            bgr = cv2.imread(str(row["image_path"]))
+            if bgr is None:
+                raise RuntimeError(f"Unreadable image: {row['image_path']}")
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            proc = preprocess_fundus_rgb(
+                rgb,
+                img_size=cfg.img_size,
+                use_ben_graham=cfg.use_ben_graham,
+                sigma_x=cfg.ben_graham_sigma,
+                tol=cfg.crop_tolerance,
+            )
+            cv2.imwrite(str(out_path), cv2.cvtColor(proc, cv2.COLOR_RGB2BGR))
+        new_paths.append(str(out_path))
+    df["image_path"] = new_paths
+    return df
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build APTOS 5-fold and IDRiD external splits.")
+    parser.add_argument("--aptos-csv", type=Path, required=True, help="Path to APTOS train.csv")
+    parser.add_argument("--aptos-images", type=Path, required=True, help="Path to APTOS train_images dir")
+    parser.add_argument("--idrid-train-csv", type=Path, default=None, help="Optional IDRiD train grading CSV")
+    parser.add_argument("--idrid-train-images", type=Path, default=None, help="Optional IDRiD train images dir")
+    parser.add_argument("--idrid-test-csv", type=Path, default=None, help="Optional IDRiD test grading CSV")
+    parser.add_argument("--idrid-test-images", type=Path, default=None, help="Optional IDRiD test images dir")
+    parser.add_argument("--out-dir", type=Path, default=Path("data/processed"), help="Output splits & cache dir")
+    parser.add_argument("--pre-cache", action="store_true", help="Save preprocessed 224x224 PNGs for fast training")
+    args = parser.parse_args()
+
+    cfg = TrainConfig()
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+
+    aptos_csv_out = args.out_dir / "aptos_5fold.csv"
+    aptos_df = build_aptos_5fold_splits(
+        train_csv=args.aptos_csv,
+        img_dir=args.aptos_images,
+        out_csv=aptos_csv_out,
+        n_splits=cfg.num_folds,
+        seed=cfg.seed,
+    )
+    print("\nAPTOS 2019 Class Distribution:")
+    print(aptos_df["diagnosis"].value_counts().sort_index())
+
+    if args.pre_cache:
+        aptos_df = pre_cache_split(aptos_df, args.out_dir / "cache_aptos", cfg)
+        aptos_df.to_csv(args.out_dir / "aptos_5fold_cached.csv", index=False)
+        print(f"Saved pre-cached APTOS split -> {args.out_dir / 'aptos_5fold_cached.csv'}")
+
+    csv_list = []
+    dir_list = []
+    if args.idrid_train_csv and args.idrid_train_images:
+        csv_list.append(args.idrid_train_csv)
+        dir_list.append(args.idrid_train_images)
+    if args.idrid_test_csv and args.idrid_test_images:
+        csv_list.append(args.idrid_test_csv)
+        dir_list.append(args.idrid_test_images)
+
+    if csv_list:
+        idrid_csv_out = args.out_dir / "idrid_external.csv"
+        idrid_df = build_idrid_external_csv(tuple(csv_list), tuple(dir_list), idrid_csv_out)
+        print("\nIDRiD External Test Class Distribution:")
+        print(idrid_df["diagnosis"].value_counts().sort_index())
+        if args.pre_cache:
+            idrid_df = pre_cache_split(idrid_df, args.out_dir / "cache_idrid", cfg)
+            idrid_df.to_csv(args.out_dir / "idrid_external_cached.csv", index=False)
+            print(f"Saved pre-cached IDRiD split -> {args.out_dir / 'idrid_external_cached.csv'}")
+
+
+if __name__ == "__main__":
+    main()

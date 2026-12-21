@@ -1,0 +1,32 @@
+# Credentials & secrets (NEVER commit)
+creds.txt
+kaggle.json
+access_token
+.env
+.env.*
+!.env.example
+*.pem
+
+# Raw datasets & caches
+ml/data/raw/
+ml/data/processed/
+drive-download-*.zip
+
+# Model checkpoints & Python caches
+ml/checkpoints/
+ml/__pycache__/
+**/__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend / PWA build & dependencies
+pwa/node_modules/
+pwa/dist/
+node_modules/
+dist/
+.DS_Store

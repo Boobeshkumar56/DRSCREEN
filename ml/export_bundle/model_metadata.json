@@ -1,0 +1,32 @@
+{
+  "backbone": "mobilenetv3_large_100",
+  "img_size": 224,
+  "num_classes": 5,
+  "class_names": [
+    "No DR",
+    "Mild NPDR",
+    "Moderate NPDR",
+    "Severe NPDR",
+    "Proliferative DR"
+  ],
+  "temperature": 0.9894,
+  "imagenet_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "imagenet_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "use_ben_graham": true,
+  "ben_graham_sigma": 10.0,
+  "crop_tolerance": 7,
+  "quality_gate": {
+    "min_blur_laplacian_var": 35.0,
+    "min_mean_brightness": 25.0,
+    "max_mean_brightness": 230.0,
+    "min_retina_coverage": 0.3
+  }
+}
