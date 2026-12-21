@@ -1,0 +1,354 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertOctagon,
+  ArrowLeft,
+  CheckCircle2,
+  CloudUpload,
+  Download,
+  FileText,
+  Loader2,
+  RefreshCw,
+} from 'lucide-react';
+import {
+  updateScreeningRecord,
+  type ReportLanguage,
+  type ScreeningRecord,
+} from '../db/dexie';
+import { GRADE_META, generateOfflineReport } from '../db/offlineReport';
+import { blendHeatmapOnImageData, imageDataToDataUrl, upscaleHeatmapBilinear } from '../ml/gradcam';
+import { CONV_SPATIAL, MODEL_INPUT_SIZE } from '../ml/types';
+import { loadImageElement } from '../services/platform';
+import {
+  getPdfDownloadUrl,
+  requestRagReport,
+  syncScreeningRecord,
+} from '../services/syncClient';
+
+interface ResultViewProps {
+  record: ScreeningRecord;
+  language: ReportLanguage;
+  apiBaseUrl: string;
+  onBack: () => void;
+  onRecordUpdated: (updated: ScreeningRecord) => void;
+}
+
+export const ResultView: React.FC<ResultViewProps> = ({
+  record,
+  language,
+  apiBaseUrl,
+  onBack,
+  onRecordUpdated,
+}) => {
+  const [alphaPct, setAlphaPct] = useState(45);
+  const [blendedUrl, setBlendedUrl] = useState(record.gradcamImageDataUrl);
+  const [syncing, setSyncing] = useState(false);
+  const [upgrading, setUpgrading] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const meta = GRADE_META[record.grade] ?? GRADE_META[0];
+  const displayReport =
+    record.ragReport && record.ragReport.language === language
+      ? record.ragReport
+      : record.offlineReport.language === language
+        ? record.offlineReport
+        : generateOfflineReport(
+            record.grade,
+            language,
+            record.isReferable && record.grade < 2,
+          );
+
+  // Dynamically re-blend Grad-CAM opacity slider when 7x7 CAM is stored.
+  useEffect(() => {
+    let cancelled = false;
+    if (!record.gradcamHeatmap7x7 || record.gradcamHeatmap7x7.length !== CONV_SPATIAL * CONV_SPATIAL) {
+      setBlendedUrl(record.gradcamImageDataUrl);
+      return;
+    }
+
+    (async () => {
+      try {
+        const img = await loadImageElement(record.preprocessedImageDataUrl);
+        const canvas = document.createElement('canvas');
+        canvas.width = MODEL_INPUT_SIZE;
+        canvas.height = MODEL_INPUT_SIZE;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+        const baseData = ctx.getImageData(0, 0, MODEL_INPUT_SIZE, MODEL_INPUT_SIZE);
+        const heat224 = upscaleHeatmapBilinear(
+          new Float32Array(record.gradcamHeatmap7x7!),
+          CONV_SPATIAL,
+          MODEL_INPUT_SIZE,
+        );
+        const blended = blendHeatmapOnImageData(baseData, heat224, alphaPct / 100);
+        if (!cancelled) setBlendedUrl(imageDataToDataUrl(blended));
+      } catch {
+        if (!cancelled) setBlendedUrl(record.gradcamImageDataUrl);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [alphaPct, record.gradcamHeatmap7x7, record.gradcamImageDataUrl, record.preprocessedImageDataUrl]);
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setToast(null);
+    const res = await syncScreeningRecord(record, apiBaseUrl, language);
+    if (res.ok) {
+      const updated: ScreeningRecord = {
+        ...record,
+        syncStatus: 'synced',
+        serverScreeningId: res.serverScreeningId,
+        ragReport: res.ragReport,
+        lastSyncError: undefined,
+      };
+      onRecordUpdated(updated);
+      setToast('Synced to backend and updated clinical report.');
+    } else {
+      setToast(res.error || 'Sync failed.');
+    }
+    setSyncing(false);
+  };
+
+  const handleRefreshRagReport = async () => {
+    if (!record.serverScreeningId) {
+      await handleSync();
+      return;
+    }
+    setUpgrading(true);
+    setToast(null);
+    try {
+      const report = await requestRagReport(record.serverScreeningId, language, apiBaseUrl);
+      if (report) {
+        await updateScreeningRecord(record.clientId, { ragReport: report });
+        onRecordUpdated({ ...record, ragReport: report });
+        setToast(`Loaded ${report.source === 'groq_rag' ? 'Groq RAG' : 'grounded fallback'} report.`);
+      } else {
+        setToast('Could not reach report endpoint. Showing offline clinical protocol.');
+      }
+    } catch {
+      setToast('Report refresh failed — offline template remains available.');
+    } finally {
+      setUpgrading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          New / Back
+        </button>
+        <div className="text-right">
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-900">
+            {record.patientCode}
+          </p>
+          <p className="text-[11px] text-slate-500">
+            {record.eye} · {record.age}y · DM {record.diabetesYears}y · {record.inferenceMs} ms
+          </p>
+        </div>
+      </div>
+
+      {/* Referable DR Alert Banner */}
+      {record.isReferable ? (
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-2xl border-2 border-red-400 bg-red-50 p-3.5 text-red-950"
+        >
+          <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold">
+              Referable DR Detected (Score: {(record.referableScore * 100).toFixed(1)}%)
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed text-red-900">
+              {displayReport.referralWindow}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-start gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-emerald-950">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+          <div>
+            <p className="text-sm font-bold">Non-Referable Routine Screening</p>
+            <p className="mt-0.5 text-xs text-emerald-900">{displayReport.referralWindow}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Primary Grade Card */}
+      <section className={`rounded-2xl border-2 bg-white p-4 shadow-sm ${meta.borderClass}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${meta.badgeClass}`}>
+              {meta.shortLabel}
+            </span>
+            <h2 className="mt-1.5 text-xl font-extrabold text-slate-900">{record.className}</h2>
+          </div>
+          <div className="text-right">
+            <p className="text-[11px] font-medium uppercase text-slate-500">Confidence</p>
+            <p className="text-2xl font-extrabold text-slate-900">
+              {(record.confidence * 100).toFixed(1)}%
+            </p>
+          </div>
+        </div>
+
+        {record.lowQualityOverride && (
+          <p className="mt-2.5 rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
+            Flagged: Clinician override used on a sub-threshold quality capture.
+          </p>
+        )}
+      </section>
+
+      {/* Interactive Grad-CAM Card */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">Zero-Backprop Grad-CAM</h3>
+          <span className="text-xs font-semibold text-teal-800">{alphaPct}% overlay</span>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-black">
+          <img
+            src={blendedUrl}
+            alt={`Grad-CAM attention overlay for ${record.className}`}
+            className="mx-auto aspect-square w-full max-w-[300px] object-contain"
+          />
+        </div>
+
+        <div className="mt-3">
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={alphaPct}
+            onChange={(e) => setAlphaPct(Number(e.target.value))}
+            aria-label="Grad-CAM heatmap overlay opacity"
+            className="cam-slider"
+          />
+          <div className="mt-1 flex justify-between text-[11px] text-slate-500">
+            <span>Preprocessed Retina (0%)</span>
+            <span>Attention Map (100%)</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Class Probability Bars */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">Calibrated Class Probabilities</h3>
+        <div className="space-y-2.5">
+          {record.probs.map((p, idx) => {
+            const gm = GRADE_META[idx] ?? GRADE_META[0];
+            const pct = Math.min(100, Math.max(0, p * 100));
+            return (
+              <div key={idx}>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className={idx === record.grade ? 'font-bold text-slate-900' : 'text-slate-600'}>
+                    G{idx} — {gm.label}
+                  </span>
+                  <span className="font-mono font-semibold text-slate-800">{pct.toFixed(1)}%</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className={`h-full rounded-full transition-all ${gm.barClass}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Clinical Report Card */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <h3 className="text-sm font-semibold text-slate-900">Clinical Triage Report</h3>
+          </div>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+              displayReport.source === 'groq_rag'
+                ? 'bg-violet-100 text-violet-800'
+                : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            {displayReport.source === 'groq_rag'
+              ? 'Groq RAG'
+              : displayReport.source === 'template_fallback'
+                ? 'Backend Fallback'
+                : 'Offline Template'}
+          </span>
+        </div>
+
+        <p className="text-sm font-medium leading-relaxed text-slate-900">{displayReport.summary}</p>
+        <p className="mt-2 text-xs leading-relaxed text-slate-600">
+          {displayReport.severityExplanation}
+        </p>
+
+        <ul className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-700">
+          {displayReport.precautions.map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {record.syncStatus === 'pending' && (
+            <button
+              type="button"
+              onClick={handleSync}
+              disabled={syncing}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+            >
+              {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
+              Sync &amp; Generate RAG
+            </button>
+          )}
+
+          {record.serverScreeningId && (
+            <>
+              <button
+                type="button"
+                onClick={handleRefreshRagReport}
+                disabled={upgrading}
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 disabled:opacity-60"
+              >
+                {upgrading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+                Refresh ({language.toUpperCase()})
+              </button>
+
+              <a
+                href={getPdfDownloadUrl(record.serverScreeningId, apiBaseUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download PDF
+              </a>
+            </>
+          )}
+        </div>
+
+        {toast && (
+          <p className="mt-2.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs text-slate-700">
+            {toast}
+          </p>
+        )}
+      </section>
+    </div>
+  );
+};

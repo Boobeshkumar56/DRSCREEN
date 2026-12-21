@@ -30,3 +30,23 @@ pwa/dist/
 node_modules/
 dist/
 .DS_Store
+
+# Phase 2 exclusions
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.vite/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.pyc
+*.log
+*.tsbuildinfo
