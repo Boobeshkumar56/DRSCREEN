@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
 
     database_url: str = "sqlite:///./drscreen.db"
-    cors_origins: str = "http://localhost:5173,http://localhost:4173"
+    cors_origins: str = "http://localhost:5173,http://localhost:4173,http://127.0.0.1:5173,http://127.0.0.1:4173"
 
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
