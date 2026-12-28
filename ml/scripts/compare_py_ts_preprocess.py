@@ -21,6 +21,8 @@ def main() -> None:
     parser.add_argument("--splits-csv", type=Path, default=None, help="APTOS splits.csv (non-IDRiD)")
     parser.add_argument("--images-dir", type=Path, default=None, help="Optional raw images dir if no splits-csv")
     parser.add_argument("--onnx", type=Path, default=None, help="Optional ONNX model path to compare predictions")
+    parser.add_argument("--temperature", type=float, default=1.0336, help="Calibration temperature for probs/referral")
+    parser.add_argument("--ref-threshold", type=float, default=0.493593, help="Referral threshold t")
     parser.add_argument("--num-images", type=int, default=50)
     parser.add_argument("--out-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
@@ -111,10 +113,25 @@ def main() -> None:
             if ort_sess is not None and ort_input is not None:
                 py_logits = ort_sess.run(None, {ort_input: py_tensor[None, ...].astype(np.float32)})[0][0]
                 ts_logits = ort_sess.run(None, {ort_input: ts_tensor[None, ...].astype(np.float32)})[0][0]
+                def _softmax_t(lg, temp):
+                    z = (lg - np.max(lg)) / temp
+                    e = np.exp(z)
+                    return e / np.sum(e)
+                py_probs = _softmax_t(py_logits, args.temperature)
+                ts_probs = _softmax_t(ts_logits, args.temperature)
+                py_pred = int(np.argmax(py_probs))
+                ts_pred = int(np.argmax(ts_probs))
+                py_ref = bool(py_pred >= 2 or float(np.sum(py_probs[2:])) >= args.ref_threshold)
+                ts_ref = bool(ts_pred >= 2 or float(np.sum(ts_probs[2:])) >= args.ref_threshold)
                 row["logit_max_abs_diff"] = round(float(np.max(np.abs(py_logits - ts_logits))), 6)
-                row["py_pred"] = int(np.argmax(py_logits))
-                row["ts_pred"] = int(np.argmax(ts_logits))
-                row["pred_match"] = bool(row["py_pred"] == row["ts_pred"])
+                row["py_pred"] = py_pred
+                row["ts_pred"] = ts_pred
+                row["pred_match"] = bool(py_pred == ts_pred)
+                row["py_ref_flag"] = py_ref
+                row["ts_ref_flag"] = ts_ref
+                row["ref_match"] = bool(py_ref == ts_ref)
+                row["py_probs"] = ",".join(f"{p:.4f}" for p in py_probs)
+                row["ts_probs"] = ",".join(f"{p:.4f}" for p in ts_probs)
 
             rows.append(row)
 

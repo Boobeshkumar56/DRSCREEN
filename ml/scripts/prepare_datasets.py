@@ -17,10 +17,10 @@ from src.preprocessing import preprocess_fundus_rgb
 def pre_cache_split(df: pd.DataFrame, cache_dir: Path, cfg: TrainConfig) -> pd.DataFrame:
     """Preprocess and cache 224x224 PNGs once so Colab GPU epochs run 5-10x faster."""
     cache_dir.mkdir(parents=True, exist_ok=True)
-    df = df.copy()
+    df = df.copy().reset_index(drop=True)
     new_paths = []
-    for _, row in tqdm(df.iterrows(), total=len(df), desc=f"Pre-caching to {cache_dir.name}"):
-        out_path = cache_dir / f"{row['dataset']}_{row['image_id']}.png"
+    for idx, row in tqdm(df.iterrows(), total=len(df), desc=f"Pre-caching to {cache_dir.name}"):
+        out_path = cache_dir / f"{row['dataset']}_{idx:05d}_{row['image_id']}.png"
         if not out_path.exists():
             bgr = cv2.imread(str(row["image_path"]))
             if bgr is None:
@@ -35,6 +35,7 @@ def pre_cache_split(df: pd.DataFrame, cache_dir: Path, cfg: TrainConfig) -> pd.D
             )
             cv2.imwrite(str(out_path), cv2.cvtColor(proc, cv2.COLOR_RGB2BGR))
         new_paths.append(str(out_path))
+    assert len(set(new_paths)) == len(df), "Duplicate cached file paths detected!"
     df["image_path"] = new_paths
     return df
 
