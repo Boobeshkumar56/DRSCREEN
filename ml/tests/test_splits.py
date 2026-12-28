@@ -60,7 +60,8 @@ def test_no_image_or_duplicate_group_crosses_splits(tmp_path: Path) -> None:
         out_csv=splits_csv,
         n_splits=5,
         seed=42,
-        phash_threshold=6,
+        phash_threshold=4,
+        ssim_threshold=0.98,
         dup_report_csv=dup_csv,
     )
 

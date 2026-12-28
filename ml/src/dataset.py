@@ -10,7 +10,7 @@ import torch
 from sklearn.model_selection import StratifiedGroupKFold
 from torch.utils.data import Dataset, WeightedRandomSampler
 
-from .preprocessing import normalize_for_model, preprocess_fundus_rgb
+from .preprocessing import crop_image_from_gray, normalize_for_model, pad_to_square, preprocess_fundus_rgb
 
 
 def resolve_image_path(base_dir: Path, image_id: str) -> Path:
@@ -34,12 +34,21 @@ def compute_md5(file_path: Path) -> str:
     return h.hexdigest()
 
 
-def compute_phash64(img_path: Path) -> int:
-    """Compute 64-bit DCT perceptual hash (pHash) of an image."""
-    bgr = cv2.imread(str(img_path), cv2.IMREAD_GRAYSCALE)
+def compute_cropped_gray_224(img_path: Path, crop_tol: int = 7) -> np.ndarray:
+    """Load plain RGB image, crop black borders, square-pad, resize to 224x224, and return uint8 grayscale."""
+    bgr = cv2.imread(str(img_path))
     if bgr is None:
-        raise RuntimeError(f"Unreadable image for pHash: {img_path}")
-    resized = cv2.resize(bgr, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
+        raise RuntimeError(f"Unreadable image for duplicate check: {img_path}")
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+    cropped = crop_image_from_gray(rgb, tol=crop_tol)
+    squared = pad_to_square(cropped)
+    resized = cv2.resize(squared, (224, 224), interpolation=cv2.INTER_AREA)
+    return cv2.cvtColor(resized, cv2.COLOR_RGB2GRAY)
+
+
+def phash64_from_gray(gray_224: np.ndarray) -> int:
+    """Compute 64-bit DCT perceptual hash (pHash) on a cropped plain-resized grayscale image."""
+    resized = cv2.resize(gray_224, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
     dct = cv2.dct(resized)
     low_freq = dct[:8, :8]
     # Exclude DC component [0, 0] for median calculation
@@ -53,23 +62,41 @@ def compute_phash64(img_path: Path) -> int:
     return int(val)
 
 
+def ssim_gray(img1: np.ndarray, img2: np.ndarray) -> float:
+    """Compute Structural Similarity Index (SSIM) between two aligned uint8 grayscale crops."""
+    x = img1.astype(np.float64)
+    y = img2.astype(np.float64)
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    mu1 = cv2.GaussianBlur(x, (11, 11), 1.5)
+    mu2 = cv2.GaussianBlur(y, (11, 11), 1.5)
+    mu1_sq, mu2_sq, mu1_mu2 = mu1 * mu1, mu2 * mu2, mu1 * mu2
+    sig1_sq = cv2.GaussianBlur(x * x, (11, 11), 1.5) - mu1_sq
+    sig2_sq = cv2.GaussianBlur(y * y, (11, 11), 1.5) - mu2_sq
+    sig12 = cv2.GaussianBlur(x * y, (11, 11), 1.5) - mu1_mu2
+    num = (2 * mu1_mu2 + c1) * (2 * sig12 + c2)
+    den = (mu1_sq + mu2_sq + c1) * (sig1_sq + sig2_sq + c2)
+    return float(np.mean(num / den))
+
+
 def find_duplicate_groups(
     df: pd.DataFrame,
-    phash_threshold: int = 6,
+    phash_threshold: int = 4,
+    ssim_threshold: float = 0.98,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Identify exact (MD5) and near-duplicate (pHash) groups via Union-Find.
+    """Identify exact (MD5) and SSIM-confirmed near-duplicate (cropped pHash) groups via Union-Find.
 
-    Returns:
-        df_with_groups: Copy of df with columns `md5`, `phash`, `dup_group_id`.
-        dup_report_df: DataFrame describing every multi-image duplicate group and label conflicts.
+    Rule: MD5 match OR (phash_dist <= phash_threshold AND SSIM >= ssim_threshold).
     """
     n = len(df)
     md5s: List[str] = []
+    grays = np.zeros((n, 224, 224), dtype=np.uint8)
     phashes = np.zeros(n, dtype=np.uint64)
     for i, path_str in enumerate(df["image_path"]):
         p = Path(path_str)
         md5s.append(compute_md5(p))
-        phashes[i] = np.uint64(compute_phash64(p))
+        g = compute_cropped_gray_224(p)
+        grays[i] = g
+        phashes[i] = np.uint64(phash64_from_gray(g))
 
     parent = list(range(n))
 
@@ -84,18 +111,15 @@ def find_duplicate_groups(
         if ra != rb:
             parent[rb] = ra
 
-    # 1. Exact MD5 matches
+    # 1. Exact MD5 matches (always kept)
     md5_seen: Dict[str, int] = {}
-    exact_pairs = set()
     for i, m in enumerate(md5s):
         if m in md5_seen:
             union(md5_seen[m], i)
-            exact_pairs.add((min(md5_seen[m], i), max(md5_seen[m], i)))
         else:
             md5_seen[m] = i
 
-    # 2. Near-duplicate pHash matches (vectorized popcount over uint64)
-    # Build lookup for fast 8-bit popcount
+    # 2. Cropped pHash candidates confirmed by SSIM on aligned 224x224 grayscale crops
     popcount_lut = np.array([bin(x).count("1") for x in range(256)], dtype=np.uint8)
     for i in range(n - 1):
         xor_vals = np.bitwise_xor(phashes[i], phashes[i + 1 :])
@@ -104,7 +128,10 @@ def find_duplicate_groups(
         matches = np.where(dists <= phash_threshold)[0]
         for offset in matches:
             j = i + 1 + int(offset)
-            union(i, j)
+            if md5s[i] == md5s[j]:
+                continue
+            if ssim_gray(grays[i], grays[j]) >= ssim_threshold:
+                union(i, j)
 
     # Normalize group IDs deterministically
     comp_map: Dict[int, int] = {}
@@ -204,7 +231,8 @@ def build_aptos_5fold_splits(
     out_csv: Path,
     n_splits: int = 5,
     seed: int = 42,
-    phash_threshold: int = 6,
+    phash_threshold: int = 4,
+    ssim_threshold: float = 0.98,
     dup_report_csv: Optional[Path] = None,
 ) -> pd.DataFrame:
     """Create deterministic, duplicate-group-aware stratified 5-fold splits.csv for APTOS 2019."""
@@ -218,7 +246,9 @@ def build_aptos_5fold_splits(
     df["diagnosis"] = df["diagnosis"].astype(int)
     df["dataset"] = "aptos2019"
 
-    df, dup_report_df = find_duplicate_groups(df, phash_threshold=phash_threshold)
+    df, dup_report_df = find_duplicate_groups(
+        df, phash_threshold=phash_threshold, ssim_threshold=ssim_threshold
+    )
     df = assign_group_splits(df, n_splits=n_splits, seed=seed)
 
     out_csv.parent.mkdir(parents=True, exist_ok=True)

@@ -82,7 +82,8 @@ def main() -> None:
     parser.add_argument("--idrid-test-csv", type=Path, default=None, help="Optional IDRiD test grading CSV")
     parser.add_argument("--idrid-test-images", type=Path, default=None, help="Optional IDRiD test images dir")
     parser.add_argument("--out-dir", type=Path, default=Path("data/processed"), help="Output splits & cache dir")
-    parser.add_argument("--phash-threshold", type=int, default=6, help="Max 64-bit pHash Hamming distance for near-dups")
+    parser.add_argument("--phash-threshold", type=int, default=4, help="Max 64-bit cropped pHash Hamming distance")
+    parser.add_argument("--ssim-threshold", type=float, default=0.98, help="Min SSIM on aligned 224x224 crops")
     parser.add_argument("--pre-cache", action="store_true", help="Save preprocessed 224x224 PNGs for fast training")
     args = parser.parse_args()
 
@@ -100,6 +101,7 @@ def main() -> None:
         n_splits=cfg.num_folds,
         seed=cfg.seed,
         phash_threshold=args.phash_threshold,
+        ssim_threshold=args.ssim_threshold,
         dup_report_csv=dup_csv_out,
     )
     write_duplicate_report_md(dup_csv_out, dup_md_out, total_images=len(aptos_df))
