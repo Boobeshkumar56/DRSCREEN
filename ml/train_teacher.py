@@ -21,13 +21,14 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=cfg.batch_size)
     parser.add_argument("--lr", type=float, default=cfg.teacher_lr)
     parser.add_argument("--pre-cached", action="store_true", help="Set if splits CSV points to pre-cached 224x224 PNGs")
+    parser.add_argument("--no-resume", action="store_true", help="Start fresh instead of resuming from *_last.pt")
     args = parser.parse_args()
 
     seed_everything(cfg.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training Teacher '{args.backbone}' on {device} (fold={args.fold})")
 
-    train_loader, val_loader, _, _, class_weights = make_dataloaders(
+    train_loader, selection_loader, calibration_loader, _, class_weights = make_dataloaders(
         splits_csv=args.splits_csv,
         fold=args.fold,
         img_size=cfg.img_size,
@@ -49,7 +50,8 @@ def main() -> None:
     run_training_loop(
         model=model,
         train_loader=train_loader,
-        val_loader=val_loader,
+        selection_loader=selection_loader,
+        calibration_loader=calibration_loader,
         optimizer=optimizer,
         scheduler=scheduler,
         epochs=args.epochs,
@@ -59,6 +61,7 @@ def main() -> None:
         step_loss_fn=step_fn,
         backbone_name=args.backbone,
         img_size=cfg.img_size,
+        resume=not args.no_resume,
     )
 
 

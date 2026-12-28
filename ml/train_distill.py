@@ -13,9 +13,9 @@ from src.trainer_utils import make_dataloaders, run_training_loop, seed_everythi
 def main() -> None:
     cfg = TrainConfig()
     parser = argparse.ArgumentParser(description="Train Baseline or Knowledge-Distilled Student model.")
-    parser.add_argument("--mode", choices=["baseline", "distill"], required=True)
+    parser.add_argument("--mode", choices=["baseline", "distill", "logit_only", "feat_only"], required=True)
     parser.add_argument("--splits-csv", type=Path, required=True, help="APTOS 5-fold CSV path")
-    parser.add_argument("--teacher-ckpt", type=Path, default=None, help="Required when --mode distill")
+    parser.add_argument("--teacher-ckpt", type=Path, default=None, help="Required for distill/logit_only/feat_only")
     parser.add_argument("--out-dir", type=Path, default=Path("checkpoints/student"))
     parser.add_argument("--backbone", type=str, default=cfg.student_backbone)
     parser.add_argument("--fold", type=int, default=cfg.fold)
@@ -26,15 +26,17 @@ def main() -> None:
     parser.add_argument("--beta", type=float, default=cfg.kd_beta)
     parser.add_argument("--temperature", type=float, default=cfg.kd_temperature)
     parser.add_argument("--pre-cached", action="store_true")
+    parser.add_argument("--no-resume", action="store_true", help="Start fresh instead of resuming from *_last.pt")
     args = parser.parse_args()
 
-    if args.mode == "distill" and args.teacher_ckpt is None:
-        parser.error("--teacher-ckpt is required when --mode distill")
+    uses_teacher = args.mode != "baseline"
+    if uses_teacher and args.teacher_ckpt is None:
+        parser.error("--teacher-ckpt is required unless --mode baseline")
 
     seed_everything(cfg.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    train_loader, val_loader, _, _, class_weights = make_dataloaders(
+    train_loader, selection_loader, calibration_loader, _, class_weights = make_dataloaders(
         splits_csv=args.splits_csv,
         fold=args.fold,
         img_size=cfg.img_size,
@@ -48,7 +50,7 @@ def main() -> None:
     teacher = None
     teacher_feat_dim = None
 
-    if args.mode == "distill":
+    if uses_teacher:
         t_ckpt = torch.load(args.teacher_ckpt, map_location=device, weights_only=False)
         teacher = DRClassifier(
             backbone_name=t_ckpt["backbone_name"],
@@ -60,8 +62,8 @@ def main() -> None:
         teacher.eval()
         for p in teacher.parameters():
             p.requires_grad = False
-        teacher_feat_dim = teacher.feat_dim
-        print(f"Loaded frozen Teacher '{t_ckpt['backbone_name']}' (feat_dim={teacher_feat_dim})")
+        teacher_feat_dim = teacher.feat_dim if args.mode in ("distill", "feat_only") else None
+        print(f"Loaded frozen Teacher '{t_ckpt['backbone_name']}' (feat_dim={teacher.feat_dim})")
 
     student = DRClassifier(
         backbone_name=args.backbone,
@@ -70,9 +72,11 @@ def main() -> None:
         proj_dim=teacher_feat_dim,
     ).to(device)
 
+    eff_alpha = 1.0 if args.mode == "feat_only" else args.alpha
+    eff_beta = 0.0 if args.mode == "logit_only" else args.beta
     kd_criterion = (
-        HybridDistillationLoss(hard_loss=hard_loss, alpha=args.alpha, beta=args.beta, temperature=args.temperature)
-        if args.mode == "distill"
+        HybridDistillationLoss(hard_loss=hard_loss, alpha=eff_alpha, beta=eff_beta, temperature=args.temperature)
+        if uses_teacher
         else None
     )
 
@@ -86,7 +90,11 @@ def main() -> None:
         assert teacher is not None and kd_criterion is not None
         with torch.no_grad():
             t_logits, t_pooled, _ = teacher.forward_all(images)
-        s_proj = m.forward_projected_features(s_pooled)
+        if args.mode == "logit_only":
+            # Dummy aligned features when beta == 0
+            s_proj = t_pooled
+        else:
+            s_proj = m.forward_projected_features(s_pooled)
         return kd_criterion(s_logits, t_logits, s_proj, t_pooled, labels)
 
     run_name = f"student_{args.backbone}_{args.mode}_fold{args.fold}"
@@ -94,7 +102,8 @@ def main() -> None:
     run_training_loop(
         model=student,
         train_loader=train_loader,
-        val_loader=val_loader,
+        selection_loader=selection_loader,
+        calibration_loader=calibration_loader,
         optimizer=optimizer,
         scheduler=scheduler,
         epochs=args.epochs,
@@ -105,6 +114,7 @@ def main() -> None:
         backbone_name=args.backbone,
         img_size=cfg.img_size,
         extra_meta={"mode": args.mode, "teacher_ckpt": str(args.teacher_ckpt) if args.teacher_ckpt else None},
+        resume=not args.no_resume,
     )
 
 

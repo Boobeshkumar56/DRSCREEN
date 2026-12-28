@@ -85,6 +85,7 @@ def export_bundle(
     backbone = ckpt["backbone_name"]
     img_size = int(ckpt.get("img_size", cfg.img_size))
     temp = float(ckpt.get("temperature", 1.0))
+    ref_t = float(ckpt.get("referral_threshold", 0.5))
 
     model = DRClassifier(backbone_name=backbone, num_classes=cfg.num_classes, pretrained=False, dropout=0.0)
     model.load_state_dict(ckpt["model_state_dict"], strict=False)
@@ -117,11 +118,15 @@ def export_bundle(
     )
     onnx.save(fp16_proto, str(fp16_path))
 
-    # Build validation loader once for calibration + parity benchmarking
+    # Build calibration & test loaders (INT8 calibration uses calibration split ONLY, parity eval uses test split)
     df = pd.read_csv(aptos_splits)
-    val_df = df[df["fold"] == fold].reset_index(drop=True)
-    val_ds = DRDataset(val_df, img_size=img_size, is_pre_cached=pre_cached)
-    val_loader = DataLoader(val_ds, batch_size=32, shuffle=False, num_workers=2)
+    fold_col = f"fold{fold}"
+    cal_df = df[df[fold_col] == "calibration"].reset_index(drop=True)
+    test_df = df[df[fold_col] == "test"].reset_index(drop=True)
+    cal_ds = DRDataset(cal_df, img_size=img_size, is_pre_cached=pre_cached)
+    test_ds = DRDataset(test_df, img_size=img_size, is_pre_cached=pre_cached)
+    cal_loader = DataLoader(cal_ds, batch_size=32, shuffle=False, num_workers=2)
+    val_loader = DataLoader(test_ds, batch_size=32, shuffle=False, num_workers=2)
 
     # Export Calibrated Static INT8 (QDQ) after ONNX shape pre-processing
     prep_path = out_dir / "_prep_tmp.onnx"
@@ -144,7 +149,7 @@ def export_bundle(
     quantize_static(
         model_input=str(prep_path),
         model_output=str(int8_path),
-        calibration_data_reader=_CalibReader(val_loader, input_name="image", max_batches=4),
+        calibration_data_reader=_CalibReader(cal_loader, input_name="image", max_batches=4),
         quant_format=QuantFormat.QDQ,
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
@@ -165,6 +170,7 @@ def export_bundle(
         "num_classes": cfg.num_classes,
         "class_names": list(cfg.class_names),
         "temperature": temp,
+        "referable_threshold": ref_t,
         "imagenet_mean": list(IMAGENET_MEAN),
         "imagenet_std": list(IMAGENET_STD),
         "use_ben_graham": cfg.use_ben_graham,

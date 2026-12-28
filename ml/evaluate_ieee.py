@@ -16,12 +16,12 @@ from torch.utils.data import DataLoader
 from src.config import DR_CLASS_NAMES, TrainConfig
 from src.dataset import DRDataset
 from src.gradcam import compute_cam_heatmap, evaluate_cam_against_lesion_mask, overlay_cam_on_rgb
-from src.metrics import compute_all_metrics
+from src.metrics import compute_all_metrics, compute_referral_flags
 from src.models import DRClassifier
 from src.preprocessing import normalize_for_model, preprocess_fundus_rgb
 
 
-def load_ckpt_model(ckpt_path: Path, device: torch.device) -> Tuple[DRClassifier, float, Dict]:
+def load_ckpt_model(ckpt_path: Path, device: torch.device) -> Tuple[DRClassifier, float, float, bool, Dict]:
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = DRClassifier(
         backbone_name=ckpt["backbone_name"],
@@ -32,7 +32,9 @@ def load_ckpt_model(ckpt_path: Path, device: torch.device) -> Tuple[DRClassifier
     model.load_state_dict(ckpt["model_state_dict"], strict=False)
     model.eval()
     temp = float(ckpt.get("temperature", 1.0))
-    return model, temp, ckpt
+    ref_t = float(ckpt.get("referral_threshold", 0.5))
+    achieved_095 = bool(ckpt.get("referral_threshold_achieved_095", False))
+    return model, temp, ref_t, achieved_095, ckpt
 
 
 @torch.no_grad()
@@ -40,7 +42,6 @@ def predict_dataset(
     model: DRClassifier,
     loader: DataLoader,
     device: torch.device,
-    temperature: float,
 ) -> Tuple[np.ndarray, np.ndarray]:
     logits_all, labels_all = [], []
     for imgs, labels in loader:
@@ -50,8 +51,40 @@ def predict_dataset(
         labels_all.append(labels.numpy())
     logits_np = np.concatenate(logits_all, axis=0)
     labels_np = np.concatenate(labels_all, axis=0)
-    probs = torch.softmax(torch.tensor(logits_np) / temperature, dim=-1).numpy()
-    return labels_np, probs
+    return labels_np, logits_np
+
+
+def save_predictions_csv(
+    out_path: Path,
+    image_ids: pd.Series,
+    y_true: np.ndarray,
+    logits: np.ndarray,
+    probs: np.ndarray,
+    ref_threshold: float,
+) -> None:
+    flags_t, pred_grade, _ = compute_referral_flags(probs, threshold=ref_threshold)
+    flags_05, _, _ = compute_referral_flags(probs, threshold=0.5)
+    df = pd.DataFrame(
+        {
+            "image_id": image_ids.values,
+            "true_grade": y_true,
+            "predicted_grade": pred_grade,
+            "p0": probs[:, 0],
+            "p1": probs[:, 1],
+            "p2": probs[:, 2],
+            "p3": probs[:, 3],
+            "p4": probs[:, 4],
+            "logit0": logits[:, 0],
+            "logit1": logits[:, 1],
+            "logit2": logits[:, 2],
+            "logit3": logits[:, 3],
+            "logit4": logits[:, 4],
+            "referral_flag": flags_t,
+            "referral_flag_t05": flags_05,
+        }
+    )
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out_path, index=False)
 
 
 def save_confusion_matrix(cm: List[List[int]], title: str, out_path: Path) -> None:
@@ -68,7 +101,7 @@ def save_confusion_matrix(cm: List[List[int]], title: str, out_path: Path) -> No
     plt.ylabel("True Grade")
     plt.title(title)
     plt.tight_layout()
-    plt.savefig(out_path, dpi=250)
+    plt.savefig(out_path, dpi=300)
     plt.close()
 
 
@@ -94,7 +127,7 @@ def save_referable_roc_curve(
     plt.legend(loc="lower right")
     plt.grid(alpha=0.25)
     plt.tight_layout()
-    plt.savefig(out_path, dpi=250)
+    plt.savefig(out_path, dpi=300)
     plt.close()
 
 
@@ -146,7 +179,7 @@ def save_gradcam_grid(
 
     plt.suptitle("DRScreen Client-Compatible Grad-CAM Explanations (Grades 0-4)", fontsize=12)
     plt.tight_layout()
-    plt.savefig(out_path, dpi=250)
+    plt.savefig(out_path, dpi=300)
     plt.close()
 
 
@@ -227,8 +260,12 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     aptos_df = pd.read_csv(args.aptos_splits)
-    aptos_val_df = aptos_df[aptos_df["fold"] == args.fold].reset_index(drop=True)
-    datasets_to_eval: List[Tuple[str, pd.DataFrame]] = [(f"APTOS_val_f{args.fold}", aptos_val_df)]
+    fold_col = f"fold{args.fold}"
+    if fold_col not in aptos_df.columns:
+        raise ValueError(f"Expected column '{fold_col}' in {args.aptos_splits}")
+
+    aptos_test_df = aptos_df[aptos_df[fold_col] == "test"].reset_index(drop=True)
+    datasets_to_eval: List[Tuple[str, pd.DataFrame]] = [(f"APTOS_test_f{args.fold}", aptos_test_df)]
 
     if args.idrid_splits and args.idrid_splits.exists():
         idrid_df = pd.read_csv(args.idrid_splits)
@@ -245,18 +282,31 @@ def main() -> None:
                 raise ValueError(f"Expected label=path format, got '{spec}'")
             label, ckpt_str = spec.split("=", 1)
             ckpt_path = Path(ckpt_str)
-            model, temp, _ = load_ckpt_model(ckpt_path, device)
+            model, temp, ref_t, achieved_095, _ = load_ckpt_model(ckpt_path, device)
 
             n_params_m = sum(p.numel() for p in model.parameters()) / 1e6
             size_mb = ckpt_path.stat().st_size / (1024 * 1024)
 
-            y_true, probs = predict_dataset(model, loader, device, temperature=temp)
-            metrics = compute_all_metrics(y_true, probs)
-            roc_entries.append((label, y_true, probs))
+            y_true, logits_np = predict_dataset(model, loader, device)
+            probs_raw = torch.softmax(torch.tensor(logits_np), dim=-1).numpy()
+            probs_cal = torch.softmax(torch.tensor(logits_np) / temp, dim=-1).numpy()
+
+            metrics_raw = compute_all_metrics(y_true, probs_raw, referable_threshold=0.5)
+            metrics_cal = compute_all_metrics(y_true, probs_cal, referable_threshold=ref_t)
+            roc_entries.append((label, y_true, probs_cal))
+
+            save_predictions_csv(
+                args.out_dir / "predictions" / f"{label}_fold{args.fold}_{ds_name}.csv",
+                ds_df["image_id"],
+                y_true,
+                logits_np,
+                probs_cal,
+                ref_threshold=ref_t,
+            )
 
             save_confusion_matrix(
-                metrics["confusion_matrix"],
-                title=f"{label} — {ds_name} (QWK={metrics['qwk']:.3f})",
+                metrics_cal["confusion_matrix"],
+                title=f"{label} — {ds_name} (QWK={metrics_cal['qwk']:.3f})",
                 out_path=args.out_dir / f"cm_{label}_{ds_name}.png",
             )
 
@@ -267,7 +317,7 @@ def main() -> None:
                     device,
                     img_size=cfg.img_size,
                     is_pre_cached=args.pre_cached,
-                    out_path=args.out_dir / f"gradcam_{label}.png",
+                    out_path=args.out_dir / f"gradcam_{label}_f{args.fold}.png",
                 )
 
             lesion_faith = {}
@@ -278,26 +328,43 @@ def main() -> None:
                 with open(args.out_dir / f"gradcam_faithfulness_{label}.json", "w", encoding="utf-8") as f:
                     json.dump(lesion_faith, f, indent=2)
 
-            table_rows.append(
-                {
-                    "Dataset": ds_name,
-                    "Model": label,
-                    "Params (M)": round(n_params_m, 2),
-                    "Ckpt Size (MB)": round(size_mb, 2),
-                    "Temp": temp,
-                    "QWK": metrics["qwk"],
-                    "Acc": metrics["accuracy"],
-                    "Macro-F1": metrics["macro_f1"],
-                    "Ref-Sens (>=G2)": metrics["ref_sensitivity"],
-                    "Ref-Spec": metrics["ref_specificity"],
-                    "Ref-AUROC": metrics["ref_auroc"],
-                    "ECE": metrics["ece"],
-                }
-            )
+            for stage, m, t_used in [
+                ("uncalibrated", metrics_raw, 0.5),
+                ("calibrated", metrics_cal, ref_t),
+            ]:
+                rec = m["per_class_recall"]
+                table_rows.append(
+                    {
+                        "Dataset": ds_name,
+                        "Fold": args.fold,
+                        "Model": label,
+                        "Stage": stage,
+                        "Params (M)": round(n_params_m, 2),
+                        "Ckpt Size (MB)": round(size_mb, 2),
+                        "Temp": 1.0 if stage == "uncalibrated" else temp,
+                        "Ref_t": t_used,
+                        "Cal_095_Achieved": achieved_095 if stage == "calibrated" else False,
+                        "QWK": m["qwk"],
+                        "Acc": m["accuracy"],
+                        "Macro-F1": m["macro_f1"],
+                        "Recall_G0": rec[0],
+                        "Recall_G1": rec[1],
+                        "Recall_G2": rec[2],
+                        "Recall_G3": rec[3],
+                        "Recall_G4": rec[4],
+                        "Ref-Sens (at t)": m["ref_sensitivity"],
+                        "Ref-Spec (at t)": m["ref_specificity"],
+                        "Ref-Sens (t=0.5)": m["ref_sensitivity_t05"],
+                        "Ref-Spec (t=0.5)": m["ref_specificity_t05"],
+                        "Ref-AUROC": m["ref_auroc"],
+                        "ECE": m["ece"],
+                    }
+                )
 
         save_referable_roc_curve(roc_entries, ds_name, args.out_dir / f"roc_referable_{ds_name}.png")
 
     summary_df = pd.DataFrame(table_rows)
+    summary_df.to_csv(args.out_dir / "metrics.csv", index=False)
     summary_df.to_csv(args.out_dir / "ieee_ablation_table.csv", index=False)
     with open(args.out_dir / "ieee_ablation_table.md", "w", encoding="utf-8") as f:
         f.write(summary_df.to_markdown(index=False))

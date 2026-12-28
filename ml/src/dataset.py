@@ -1,12 +1,13 @@
-"""Dataset loading, stratified splitting, and PyTorch Dataset for APTOS 2019 & IDRiD."""
+"""Dataset loading, duplicate-aware stratified group splitting, and PyTorch Dataset for APTOS 2019 & IDRiD."""
 
+import hashlib
 from pathlib import Path
-from typing import Callable, Optional, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 import cv2
 import numpy as np
 import pandas as pd
 import torch
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from torch.utils.data import Dataset, WeightedRandomSampler
 
 from .preprocessing import normalize_for_model, preprocess_fundus_rgb
@@ -24,14 +25,189 @@ def resolve_image_path(base_dir: Path, image_id: str) -> Path:
     raise FileNotFoundError(f"Could not locate image '{image_id}' inside {base_dir}")
 
 
+def compute_md5(file_path: Path) -> str:
+    """Compute exact MD5 hex digest of an image file."""
+    h = hashlib.md5()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_phash64(img_path: Path) -> int:
+    """Compute 64-bit DCT perceptual hash (pHash) of an image."""
+    bgr = cv2.imread(str(img_path), cv2.IMREAD_GRAYSCALE)
+    if bgr is None:
+        raise RuntimeError(f"Unreadable image for pHash: {img_path}")
+    resized = cv2.resize(bgr, (32, 32), interpolation=cv2.INTER_AREA).astype(np.float32)
+    dct = cv2.dct(resized)
+    low_freq = dct[:8, :8]
+    # Exclude DC component [0, 0] for median calculation
+    ac = low_freq.flatten()[1:]
+    med = float(np.median(ac))
+    bits = (low_freq.flatten() > med).astype(np.uint64)
+    val = np.uint64(0)
+    for idx, b in enumerate(bits):
+        if b:
+            val |= np.uint64(1) << np.uint64(idx)
+    return int(val)
+
+
+def find_duplicate_groups(
+    df: pd.DataFrame,
+    phash_threshold: int = 6,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Identify exact (MD5) and near-duplicate (pHash) groups via Union-Find.
+
+    Returns:
+        df_with_groups: Copy of df with columns `md5`, `phash`, `dup_group_id`.
+        dup_report_df: DataFrame describing every multi-image duplicate group and label conflicts.
+    """
+    n = len(df)
+    md5s: List[str] = []
+    phashes = np.zeros(n, dtype=np.uint64)
+    for i, path_str in enumerate(df["image_path"]):
+        p = Path(path_str)
+        md5s.append(compute_md5(p))
+        phashes[i] = np.uint64(compute_phash64(p))
+
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    # 1. Exact MD5 matches
+    md5_seen: Dict[str, int] = {}
+    exact_pairs = set()
+    for i, m in enumerate(md5s):
+        if m in md5_seen:
+            union(md5_seen[m], i)
+            exact_pairs.add((min(md5_seen[m], i), max(md5_seen[m], i)))
+        else:
+            md5_seen[m] = i
+
+    # 2. Near-duplicate pHash matches (vectorized popcount over uint64)
+    # Build lookup for fast 8-bit popcount
+    popcount_lut = np.array([bin(x).count("1") for x in range(256)], dtype=np.uint8)
+    for i in range(n - 1):
+        xor_vals = np.bitwise_xor(phashes[i], phashes[i + 1 :])
+        bytes_view = xor_vals.view(np.uint8).reshape(-1, 8)
+        dists = popcount_lut[bytes_view].sum(axis=1)
+        matches = np.where(dists <= phash_threshold)[0]
+        for offset in matches:
+            j = i + 1 + int(offset)
+            union(i, j)
+
+    # Normalize group IDs deterministically
+    comp_map: Dict[int, int] = {}
+    group_ids = []
+    for i in range(n):
+        root = find(i)
+        if root not in comp_map:
+            comp_map[root] = len(comp_map)
+        group_ids.append(comp_map[root])
+
+    out = df.copy()
+    out["md5"] = md5s
+    out["phash"] = [f"{int(h):016x}" for h in phashes]
+    out["dup_group_id"] = group_ids
+
+    # Build duplicate report for all groups with >= 2 images
+    report_rows = []
+    for gid, grp in out.groupby("dup_group_id"):
+        if len(grp) < 2:
+            continue
+        unique_md5 = grp["md5"].nunique()
+        unique_labels = sorted(grp["diagnosis"].unique().tolist())
+        match_type = "exact_md5" if unique_md5 == 1 else "near_phash_or_mixed"
+        report_rows.append(
+            {
+                "dup_group_id": int(gid),
+                "size": int(len(grp)),
+                "match_type": match_type,
+                "image_ids": "|".join(grp["image_id"].astype(str).tolist()),
+                "diagnoses": "|".join(grp["diagnosis"].astype(str).tolist()),
+                "has_label_conflict": len(unique_labels) > 1,
+                "md5s": "|".join(grp["md5"].unique().tolist()),
+                "phashes": "|".join(grp["phash"].unique().tolist()),
+            }
+        )
+
+    dup_report_df = pd.DataFrame(
+        report_rows,
+        columns=[
+            "dup_group_id",
+            "size",
+            "match_type",
+            "image_ids",
+            "diagnoses",
+            "has_label_conflict",
+            "md5s",
+            "phashes",
+        ],
+    )
+    return out, dup_report_df
+
+
+def assign_group_splits(
+    df: pd.DataFrame,
+    n_splits: int = 5,
+    seed: int = 42,
+) -> pd.DataFrame:
+    """Assign duplicate-group-aware outer_fold and per-fold train/selection/calibration/test splits.
+
+    Requires columns: `diagnosis`, `dup_group_id`.
+    """
+    out = df.copy().reset_index(drop=True)
+    sgkf_outer = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    out["outer_fold"] = -1
+    for fold_idx, (_, test_idx) in enumerate(sgkf_outer.split(out, out["diagnosis"], out["dup_group_id"])):
+        out.loc[test_idx, "outer_fold"] = fold_idx
+
+    # For each outer fold k, split the remaining 4 folds into:
+    #   selection (~10% of remaining), calibration (~10% of remaining), train (~80% of remaining)
+    # using StratifiedGroupKFold(n_splits=10) so no dup_group_id ever crosses splits.
+    for k in range(n_splits):
+        col = f"fold{k}"
+        out[col] = ""
+        test_mask = out["outer_fold"] == k
+        out.loc[test_mask, col] = "test"
+
+        rest_idx = out.index[~test_mask].to_numpy()
+        rest_df = out.loc[rest_idx]
+        sgkf_inner = StratifiedGroupKFold(n_splits=10, shuffle=True, random_state=seed + k)
+        for inner_fold, (_, val_pos) in enumerate(
+            sgkf_inner.split(rest_df, rest_df["diagnosis"], rest_df["dup_group_id"])
+        ):
+            target_idx = rest_idx[val_pos]
+            if inner_fold == 0:
+                out.loc[target_idx, col] = "selection"
+            elif inner_fold == 1:
+                out.loc[target_idx, col] = "calibration"
+            else:
+                out.loc[target_idx, col] = "train"
+
+    return out
+
+
 def build_aptos_5fold_splits(
     train_csv: Path,
     img_dir: Path,
     out_csv: Path,
     n_splits: int = 5,
     seed: int = 42,
+    phash_threshold: int = 6,
+    dup_report_csv: Optional[Path] = None,
 ) -> pd.DataFrame:
-    """Create deterministic stratified 5-fold CSV for APTOS 2019."""
+    """Create deterministic, duplicate-group-aware stratified 5-fold splits.csv for APTOS 2019."""
     df = pd.read_csv(train_csv)
     if "id_code" not in df.columns or "diagnosis" not in df.columns:
         raise ValueError(f"Expected columns ['id_code', 'diagnosis'] in {train_csv}, got {list(df.columns)}")
@@ -42,14 +218,18 @@ def build_aptos_5fold_splits(
     df["diagnosis"] = df["diagnosis"].astype(int)
     df["dataset"] = "aptos2019"
 
-    skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    df["fold"] = -1
-    for fold_idx, (_, val_idx) in enumerate(skf.split(df, df["diagnosis"])):
-        df.loc[val_idx, "fold"] = fold_idx
+    df, dup_report_df = find_duplicate_groups(df, phash_threshold=phash_threshold)
+    df = assign_group_splits(df, n_splits=n_splits, seed=seed)
 
     out_csv.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["image_id", "image_path", "diagnosis", "fold", "dataset"]
+    fold_cols = [f"fold{k}" for k in range(n_splits)]
+    cols = ["image_id", "image_path", "diagnosis", "md5", "phash", "dup_group_id", "outer_fold", *fold_cols, "dataset"]
     df[cols].to_csv(out_csv, index=False)
+
+    if dup_report_csv is not None:
+        dup_report_csv.parent.mkdir(parents=True, exist_ok=True)
+        dup_report_df.to_csv(dup_report_csv, index=False)
+
     return df[cols]
 
 

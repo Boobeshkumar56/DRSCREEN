@@ -39,8 +39,42 @@ def pre_cache_split(df: pd.DataFrame, cache_dir: Path, cfg: TrainConfig) -> pd.D
     return df
 
 
+def write_duplicate_report_md(dup_csv: Path, out_md: Path, total_images: int) -> None:
+    """Write human-readable Markdown summary of exact/near duplicates and label conflicts."""
+    dup_df = pd.read_csv(dup_csv) if dup_csv.exists() and dup_csv.stat().st_size > 0 else pd.DataFrame()
+    lines = [
+        "# APTOS 2019 Duplicate & Near-Duplicate Report",
+        "",
+        f"- Total images: **{total_images}**",
+        f"- Multi-image duplicate groups: **{len(dup_df)}**",
+    ]
+    if not dup_df.empty:
+        n_exact = int((dup_df["match_type"] == "exact_md5").sum())
+        n_near = int((dup_df["match_type"] != "exact_md5").sum())
+        n_extra = int((dup_df["size"] - 1).sum())
+        conflicts = dup_df[dup_df["has_label_conflict"] == True]  # noqa: E712
+        lines.extend(
+            [
+                f"- Exact MD5 groups: **{n_exact}**",
+                f"- Near-duplicate (pHash) or mixed groups: **{n_near}**",
+                f"- Redundant images inside duplicate groups: **{n_extra}**",
+                f"- Groups with conflicting labels: **{len(conflicts)}**",
+                "",
+                "## Groups with Conflicting Labels",
+                "",
+            ]
+        )
+        if conflicts.empty:
+            lines.append("None.")
+        else:
+            lines.append(conflicts[["dup_group_id", "size", "match_type", "image_ids", "diagnoses"]].to_markdown(index=False))
+    else:
+        lines.append("- Groups with conflicting labels: **0**")
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build APTOS 5-fold and IDRiD external splits.")
+    parser = argparse.ArgumentParser(description="Build APTOS duplicate-aware 5-fold splits.csv and IDRiD external splits.")
     parser.add_argument("--aptos-csv", type=Path, required=True, help="Path to APTOS train.csv")
     parser.add_argument("--aptos-images", type=Path, required=True, help="Path to APTOS train_images dir")
     parser.add_argument("--idrid-train-csv", type=Path, default=None, help="Optional IDRiD train grading CSV")
@@ -48,27 +82,39 @@ def main() -> None:
     parser.add_argument("--idrid-test-csv", type=Path, default=None, help="Optional IDRiD test grading CSV")
     parser.add_argument("--idrid-test-images", type=Path, default=None, help="Optional IDRiD test images dir")
     parser.add_argument("--out-dir", type=Path, default=Path("data/processed"), help="Output splits & cache dir")
+    parser.add_argument("--phash-threshold", type=int, default=6, help="Max 64-bit pHash Hamming distance for near-dups")
     parser.add_argument("--pre-cache", action="store_true", help="Save preprocessed 224x224 PNGs for fast training")
     args = parser.parse_args()
 
     cfg = TrainConfig()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    aptos_csv_out = args.out_dir / "aptos_5fold.csv"
+    aptos_csv_out = args.out_dir / "splits.csv"
+    dup_csv_out = args.out_dir / "duplicate_report.csv"
+    dup_md_out = args.out_dir / "duplicate_report.md"
+
     aptos_df = build_aptos_5fold_splits(
         train_csv=args.aptos_csv,
         img_dir=args.aptos_images,
         out_csv=aptos_csv_out,
         n_splits=cfg.num_folds,
         seed=cfg.seed,
+        phash_threshold=args.phash_threshold,
+        dup_report_csv=dup_csv_out,
     )
+    write_duplicate_report_md(dup_csv_out, dup_md_out, total_images=len(aptos_df))
+
     print("\nAPTOS 2019 Class Distribution:")
     print(aptos_df["diagnosis"].value_counts().sort_index())
+    print("\nPer-Fold Split Counts:")
+    for k in range(cfg.num_folds):
+        counts = aptos_df[f"fold{k}"].value_counts().to_dict()
+        print(f"  fold{k}: {counts}")
 
     if args.pre_cache:
         aptos_df = pre_cache_split(aptos_df, args.out_dir / "cache_aptos", cfg)
-        aptos_df.to_csv(args.out_dir / "aptos_5fold_cached.csv", index=False)
-        print(f"Saved pre-cached APTOS split -> {args.out_dir / 'aptos_5fold_cached.csv'}")
+        aptos_df.to_csv(args.out_dir / "splits_cached.csv", index=False)
+        print(f"Saved pre-cached APTOS splits -> {args.out_dir / 'splits_cached.csv'}")
 
     csv_list = []
     dir_list = []

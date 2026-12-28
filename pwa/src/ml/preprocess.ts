@@ -29,8 +29,21 @@ export function buildGaussianKernel(sigma: number): Float32Array {
 }
 
 /**
+ * OpenCV BORDER_REFLECT_101 index mapping: d c b | a b c d | c b a
+ */
+export function reflect101(idx: number, length: number): number {
+  if (length <= 1) return 0;
+  let i = idx;
+  while (i < 0 || i >= length) {
+    if (i < 0) i = -i;
+    if (i >= length) i = 2 * length - 2 - i;
+  }
+  return i;
+}
+
+/**
  * Separable 1D horizontal + vertical Gaussian blur over a single Float32 channel.
- * Uses edge-clamped (replicate) boundary padding to match OpenCV BORDER_REPLICATE.
+ * Uses BORDER_REFLECT_101 to match OpenCV cv2.GaussianBlur default border mode.
  */
 export function gaussianBlurChannel(
   src: Float32Array,
@@ -48,7 +61,7 @@ export function gaussianBlurChannel(
     for (let x = 0; x < width; x++) {
       let acc = 0;
       for (let k = -radius; k <= radius; k++) {
-        const sx = x + k < 0 ? 0 : x + k >= width ? width - 1 : x + k;
+        const sx = reflect101(x + k, width);
         acc += src[rowOff + sx] * kernel[k + radius];
       }
       temp[rowOff + x] = acc;
@@ -61,7 +74,7 @@ export function gaussianBlurChannel(
     for (let x = 0; x < width; x++) {
       let acc = 0;
       for (let k = -radius; k <= radius; k++) {
-        const sy = y + k < 0 ? 0 : y + k >= height ? height - 1 : y + k;
+        const sy = reflect101(y + k, height);
         acc += temp[sy * width + x] * kernel[k + radius];
       }
       dst[rowOff + x] = acc;
@@ -72,7 +85,7 @@ export function gaussianBlurChannel(
 }
 
 /**
- * Finds the tight bounding box of pixels whose luminance exceeds `tol`.
+ * Finds the tight bounding box of pixels whose OpenCV-matched uint8 grayscale exceeds `tol`.
  * Falls back to full frame if no pixels pass the threshold.
  */
 export function findForegroundCropBox(
@@ -90,7 +103,8 @@ export function findForegroundCropBox(
     const rowOff = y * width;
     for (let x = 0; x < width; x++) {
       const idx = (rowOff + x) * 4;
-      const luma = 0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2];
+      // Match OpenCV cv2.cvtColor(RGB2GRAY) uint8 rounding
+      const luma = Math.round(0.299 * rgba[idx] + 0.587 * rgba[idx + 1] + 0.114 * rgba[idx + 2]);
       if (luma > tol) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -113,8 +127,125 @@ export function findForegroundCropBox(
 }
 
 /**
+ * Crop to `cropBox` and symmetrically pad with black pixels to a square `(side x side)` RGBA buffer,
+ * matching Python's `crop_image_from_gray` + `pad_to_square`.
+ */
+export function cropAndPadToSquare(
+  rgba: Uint8ClampedArray,
+  srcW: number,
+  cropBox: { x: number; y: number; width: number; height: number },
+): { squareRgba: Uint8ClampedArray; side: number } {
+  const { x: cx, y: cy, width: cw, height: ch } = cropBox;
+  const side = Math.max(cw, ch);
+  const top = (side - ch) >> 1;
+  const left = (side - cw) >> 1;
+  const squareRgba = new Uint8ClampedArray(side * side * 4);
+  for (let i = 3; i < squareRgba.length; i += 4) {
+    squareRgba[i] = 255;
+  }
+
+  for (let y = 0; y < ch; y++) {
+    const srcRow = ((cy + y) * srcW + cx) * 4;
+    const dstRow = ((top + y) * side + left) * 4;
+    for (let x = 0; x < cw; x++) {
+      const s = srcRow + x * 4;
+      const d = dstRow + x * 4;
+      squareRgba[d] = rgba[s];
+      squareRgba[d + 1] = rgba[s + 1];
+      squareRgba[d + 2] = rgba[s + 2];
+    }
+  }
+
+  return { squareRgba, side };
+}
+
+/**
+ * Area-averaging resize matching OpenCV `cv2.resize(..., (dstSize, dstSize), interpolation=cv2.INTER_AREA)`.
+ * Falls back to bilinear interpolation when upscaling (srcSide < dstSize).
+ */
+export function resizeAreaRgba(
+  srcRgba: Uint8ClampedArray,
+  srcW: number,
+  srcH: number,
+  dstSize: number,
+): Uint8ClampedArray {
+  const dst = new Uint8ClampedArray(dstSize * dstSize * 4);
+  const scaleX = srcW / dstSize;
+  const scaleY = srcH / dstSize;
+
+  if (scaleX < 1.0 || scaleY < 1.0) {
+    // Bilinear fallback for tiny inputs
+    for (let dy = 0; dy < dstSize; dy++) {
+      const fy = (dy + 0.5) * scaleY - 0.5;
+      const y0 = Math.max(0, Math.min(srcH - 1, Math.floor(fy)));
+      const y1 = Math.max(0, Math.min(srcH - 1, y0 + 1));
+      const wy = fy - y0;
+      for (let dx = 0; dx < dstSize; dx++) {
+        const fx = (dx + 0.5) * scaleX - 0.5;
+        const x0 = Math.max(0, Math.min(srcW - 1, Math.floor(fx)));
+        const x1 = Math.max(0, Math.min(srcW - 1, x0 + 1));
+        const wx = fx - x0;
+        const dIdx = (dy * dstSize + dx) * 4;
+        for (let c = 0; c < 3; c++) {
+          const v00 = srcRgba[(y0 * srcW + x0) * 4 + c];
+          const v01 = srcRgba[(y0 * srcW + x1) * 4 + c];
+          const v10 = srcRgba[(y1 * srcW + x0) * 4 + c];
+          const v11 = srcRgba[(y1 * srcW + x1) * 4 + c];
+          const val = (v00 * (1 - wx) + v01 * wx) * (1 - wy) + (v10 * (1 - wx) + v11 * wx) * wy;
+          dst[dIdx + c] = Math.min(255, Math.max(0, Math.round(val)));
+        }
+        dst[dIdx + 3] = 255;
+      }
+    }
+    return dst;
+  }
+
+  for (let dy = 0; dy < dstSize; dy++) {
+    const sy0 = dy * scaleY;
+    const sy1 = (dy + 1) * scaleY;
+    const iy0 = Math.floor(sy0);
+    const iy1 = Math.min(srcH - 1, Math.floor(sy1 - 1e-9));
+
+    for (let dx = 0; dx < dstSize; dx++) {
+      const sx0 = dx * scaleX;
+      const sx1 = (dx + 1) * scaleX;
+      const ix0 = Math.floor(sx0);
+      const ix1 = Math.min(srcW - 1, Math.floor(sx1 - 1e-9));
+
+      let sumR = 0;
+      let sumG = 0;
+      let sumB = 0;
+      let sumW = 0;
+
+      for (let sy = iy0; sy <= iy1; sy++) {
+        const wy = Math.min(sy + 1, sy1) - Math.max(sy, sy0);
+        const rowOff = sy * srcW;
+        for (let sx = ix0; sx <= ix1; sx++) {
+          const wx = Math.min(sx + 1, sx1) - Math.max(sx, sx0);
+          const w = wx * wy;
+          const sIdx = (rowOff + sx) * 4;
+          sumR += w * srcRgba[sIdx];
+          sumG += w * srcRgba[sIdx + 1];
+          sumB += w * srcRgba[sIdx + 2];
+          sumW += w;
+        }
+      }
+
+      const dIdx = (dy * dstSize + dx) * 4;
+      const invW = sumW > 0 ? 1.0 / sumW : 1.0;
+      dst[dIdx] = Math.min(255, Math.max(0, Math.round(sumR * invW)));
+      dst[dIdx + 1] = Math.min(255, Math.max(0, Math.round(sumG * invW)));
+      dst[dIdx + 2] = Math.min(255, Math.max(0, Math.round(sumB * invW)));
+      dst[dIdx + 3] = 255;
+    }
+  }
+
+  return dst;
+}
+
+/**
  * Pure pixel-level Ben Graham local contrast enhancement + ImageNet NCHW normalization.
- * Runs identically in browser and Node/Vitest environments.
+ * Matches Python `cv2.GaussianBlur(uint8)` + `cv2.addWeighted(src, 4, blurred, -4, 128)`.
  */
 export function applyBenGrahamAndNormalize(
   rgba: Uint8ClampedArray,
@@ -147,9 +278,16 @@ export function applyBenGrahamAndNormalize(
   const bOffset = 2 * numPixels;
 
   for (let i = 0; i < numPixels; i++) {
-    const er = rBlur ? Math.min(255, Math.max(0, Math.round(4.0 * r[i] - 4.0 * rBlur[i] + 128.0))) : Math.round(r[i]);
-    const eg = gBlur ? Math.min(255, Math.max(0, Math.round(4.0 * g[i] - 4.0 * gBlur[i] + 128.0))) : Math.round(g[i]);
-    const eb = bBlur ? Math.min(255, Math.max(0, Math.round(4.0 * b[i] - 4.0 * bBlur[i] + 128.0))) : Math.round(b[i]);
+    // OpenCV GaussianBlur on uint8 rounds blurred channel to uint8 before addWeighted
+    const er = rBlur
+      ? Math.min(255, Math.max(0, Math.round(4.0 * r[i] - 4.0 * Math.round(rBlur[i]) + 128.0)))
+      : Math.round(r[i]);
+    const eg = gBlur
+      ? Math.min(255, Math.max(0, Math.round(4.0 * g[i] - 4.0 * Math.round(gBlur[i]) + 128.0)))
+      : Math.round(g[i]);
+    const eb = bBlur
+      ? Math.min(255, Math.max(0, Math.round(4.0 * b[i] - 4.0 * Math.round(bBlur[i]) + 128.0)))
+      : Math.round(b[i]);
 
     const p = i * 4;
     enhancedRgba[p] = er;
@@ -163,6 +301,24 @@ export function applyBenGrahamAndNormalize(
   }
 
   return { tensor, enhancedRgba };
+}
+
+/**
+ * Full pixel-level preprocessing pipeline matching Python `preprocess_fundus_rgb` + `normalize_for_model`.
+ * Works identically in browser and Node/Vitest without canvas resampling differences.
+ */
+export function preprocessFundusPixels(
+  rgba: Uint8ClampedArray,
+  srcW: number,
+  srcH: number,
+  metadata: ModelMetadata = DEFAULT_MODEL_METADATA,
+): { tensor: Float32Array; enhancedRgba: Uint8ClampedArray; cropBox: { x: number; y: number; width: number; height: number } } {
+  const size = metadata.input_size || MODEL_INPUT_SIZE;
+  const cropBox = findForegroundCropBox(rgba, srcW, srcH, metadata.crop_tol);
+  const { squareRgba, side } = cropAndPadToSquare(rgba, srcW, cropBox);
+  const resized = resizeAreaRgba(squareRgba, side, side, size);
+  const { tensor, enhancedRgba } = applyBenGrahamAndNormalize(resized, size, metadata);
+  return { tensor, enhancedRgba, cropBox };
 }
 
 function getSourceDimensions(source: CanvasImageSource): { width: number; height: number } {
@@ -181,11 +337,11 @@ function getSourceDimensions(source: CanvasImageSource): { width: number; height
 }
 
 /**
- * Full preprocessing pipeline matching PWA_BACKEND_INTEGRATION_SPEC.md §2.2:
- *  1. Border crop (Y > crop_tol bounding box)
+ * Full browser preprocessing pipeline matching Python `preprocess_fundus_rgb`:
+ *  1. Full-resolution border crop (gray > crop_tol)
  *  2. Symmetric black square pad to max(w, h)
- *  3. Resize to 224x224
- *  4. Ben Graham local contrast (sigma = 10.0)
+ *  3. Area-averaging resize to 224x224
+ *  4. Ben Graham local contrast (sigma = 10.0, reflect-101, uint8 rounding)
  *  5. ImageNet NCHW Float32Array[150528]
  */
 export function preprocessFundusImage(
@@ -195,69 +351,17 @@ export function preprocessFundusImage(
   const size = metadata.input_size || MODEL_INPUT_SIZE;
   const { width: srcW, height: srcH } = getSourceDimensions(source);
 
-  // Downscale very large phone camera frames before scanning crop box to stay fast on mobile.
-  const maxScan = 512;
-  const scale = Math.min(1, maxScan / Math.max(srcW, srcH));
-  const scanW = Math.max(1, Math.round(srcW * scale));
-  const scanH = Math.max(1, Math.round(srcH * scale));
-
-  const scanCanvas = document.createElement('canvas');
-  scanCanvas.width = scanW;
-  scanCanvas.height = scanH;
-  const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
-  if (!scanCtx) {
-    throw new Error('Could not initialize 2D canvas for border cropping.');
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = srcW;
+  srcCanvas.height = srcH;
+  const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+  if (!srcCtx) {
+    throw new Error('Could not initialize 2D canvas for full-resolution preprocessing.');
   }
-  scanCtx.drawImage(source, 0, 0, scanW, scanH);
-  const scanData = scanCtx.getImageData(0, 0, scanW, scanH);
-  const scaledCrop = findForegroundCropBox(scanData.data, scanW, scanH, metadata.crop_tol);
+  srcCtx.drawImage(source, 0, 0, srcW, srcH);
+  const srcData = srcCtx.getImageData(0, 0, srcW, srcH);
 
-  const cropBox = {
-    x: Math.round(scaledCrop.x / scale),
-    y: Math.round(scaledCrop.y / scale),
-    width: Math.max(1, Math.round(scaledCrop.width / scale)),
-    height: Math.max(1, Math.round(scaledCrop.height / scale)),
-  };
-
-  // Clamp to original source bounds
-  cropBox.x = Math.min(Math.max(0, cropBox.x), Math.max(0, srcW - 1));
-  cropBox.y = Math.min(Math.max(0, cropBox.y), Math.max(0, srcH - 1));
-  cropBox.width = Math.min(cropBox.width, srcW - cropBox.x);
-  cropBox.height = Math.min(cropBox.height, srcH - cropBox.y);
-
-  // Symmetric black square pad + resize directly into 224x224 canvas
-  const squareCanvas = document.createElement('canvas');
-  squareCanvas.width = size;
-  squareCanvas.height = size;
-  const sqCtx = squareCanvas.getContext('2d', { willReadFrequently: true });
-  if (!sqCtx) {
-    throw new Error('Could not initialize 2D canvas for resizing.');
-  }
-  sqCtx.fillStyle = '#000000';
-  sqCtx.fillRect(0, 0, size, size);
-  sqCtx.imageSmoothingEnabled = true;
-  sqCtx.imageSmoothingQuality = 'high';
-
-  const side = Math.max(cropBox.width, cropBox.height);
-  const destW = (cropBox.width / side) * size;
-  const destH = (cropBox.height / side) * size;
-  const destX = (size - destW) / 2;
-  const destY = (size - destH) / 2;
-
-  sqCtx.drawImage(
-    source,
-    cropBox.x,
-    cropBox.y,
-    cropBox.width,
-    cropBox.height,
-    destX,
-    destY,
-    destW,
-    destH,
-  );
-
-  const resized = sqCtx.getImageData(0, 0, size, size);
-  const { tensor, enhancedRgba } = applyBenGrahamAndNormalize(resized.data, size, metadata);
+  const { tensor, enhancedRgba, cropBox } = preprocessFundusPixels(srcData.data, srcW, srcH, metadata);
   const preprocessedImageData = new ImageData(new Uint8ClampedArray(enhancedRgba), size, size);
 
   return { tensor, preprocessedImageData, cropBox };
