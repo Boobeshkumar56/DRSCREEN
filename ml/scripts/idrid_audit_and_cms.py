@@ -31,13 +31,14 @@ def main() -> None:
 
     # 1. Verify label mapping on 20 random IDRiD images against official raw CSVs
     raw_frames = []
-    for p in (args.idrid_train_csv, args.idrid_test_csv):
+    for split_tag, p in [("Training Set", args.idrid_train_csv), ("Testing Set", args.idrid_test_csv)]:
         r = pd.read_csv(p)
         r.columns = [c.strip() for c in r.columns]
         id_col = next(c for c in r.columns if "image" in c.lower())
         gr_col = next(c for c in r.columns if "retinopathy" in c.lower() or "grade" in c.lower())
         sub = r[[id_col, gr_col]].dropna().copy()
         sub.columns = ["image_id", "raw_grade"]
+        sub["split_tag"] = split_tag
         sub["image_id"] = sub["image_id"].astype(str).str.strip()
         sub["raw_grade"] = sub["raw_grade"].astype(int)
         raw_frames.append(sub)
@@ -45,15 +46,18 @@ def main() -> None:
 
     ext_df = pd.read_csv(args.idrid_external_csv)
     ext_df["image_id"] = ext_df["image_id"].astype(str).str.strip()
-    merged = ext_df.merge(raw_idrid, on="image_id", how="inner")
+    ext_df["split_tag"] = ext_df["image_path"].apply(
+        lambda s: "Training Set" if "Training Set" in str(s) else "Testing Set"
+    )
+    merged = ext_df.merge(raw_idrid, on=["split_tag", "image_id"], how="inner")
     assert len(merged) == len(ext_df), f"Label merge mismatch: {len(merged)} vs {len(ext_df)}"
     assert (merged["diagnosis"] == merged["raw_grade"]).all(), "Found label mapping mismatch!"
 
-    sample20 = merged.sample(n=20, random_state=42)[["image_id", "raw_grade", "diagnosis", "image_path"]].copy()
+    sample20 = merged.sample(n=20, random_state=42)[["split_tag", "image_id", "raw_grade", "diagnosis", "image_path"]].copy()
     sample20["match"] = sample20["raw_grade"] == sample20["diagnosis"]
     sample20.to_csv(args.out_dir / "idrid_label_verification_20.csv", index=False)
     print(f"Verified 20/20 random IDRiD labels match official raw CSVs (total {len(merged)}/516):")
-    print(sample20[["image_id", "raw_grade", "diagnosis", "match"]].to_string(index=False))
+    print(sample20[["split_tag", "image_id", "raw_grade", "diagnosis", "match"]].to_string(index=False))
 
     # 2. Save sheet of raw and preprocessed IDRiD images beside APTOS examples (Grades 0-4)
     aptos_df = pd.read_csv(args.aptos_splits_raw)

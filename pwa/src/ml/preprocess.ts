@@ -127,15 +127,53 @@ export function findForegroundCropBox(
 }
 
 /**
- * Crop to `cropBox` and symmetrically pad with black pixels to a square `(side x side)` RGBA buffer,
- * matching Python's `crop_image_from_gray` + `pad_to_square`.
+ * Crop using exact row/col foreground masks (matching Python `np.ix_(mask.any(1), mask.any(0))`)
+ * and symmetrically pad with black pixels to a square `(side x side)` RGBA buffer.
  */
-export function cropAndPadToSquare(
+export function cropMaskAndPadToSquare(
   rgba: Uint8ClampedArray,
   srcW: number,
-  cropBox: { x: number; y: number; width: number; height: number },
-): { squareRgba: Uint8ClampedArray; side: number } {
-  const { x: cx, y: cy, width: cw, height: ch } = cropBox;
+  srcH: number,
+  tol = 7,
+): { squareRgba: Uint8ClampedArray; side: number; cropBox: { x: number; y: number; width: number; height: number } } {
+  const rowActive = new Uint8Array(srcH);
+  const colActive = new Uint8Array(srcW);
+  let activeRowCount = 0;
+  let activeColCount = 0;
+
+  for (let y = 0; y < srcH; y++) {
+    const rowOff = y * srcW;
+    for (let x = 0; x < srcW; x++) {
+      const idx = (rowOff + x) * 4;
+      // Match OpenCV cv2.cvtColor(RGB2GRAY) 14-bit fixed-point rounding
+      const luma = (rgba[idx] * 4899 + rgba[idx + 1] * 9617 + rgba[idx + 2] * 1868 + 8192) >> 14;
+      if (luma > tol) {
+        if (!rowActive[y]) {
+          rowActive[y] = 1;
+          activeRowCount++;
+        }
+        if (!colActive[x]) {
+          colActive[x] = 1;
+          activeColCount++;
+        }
+      }
+    }
+  }
+
+  let keptRows: number[];
+  let keptCols: number[];
+  if (activeRowCount === 0 || activeColCount === 0) {
+    keptRows = Array.from({ length: srcH }, (_, i) => i);
+    keptCols = Array.from({ length: srcW }, (_, i) => i);
+  } else {
+    keptRows = [];
+    for (let y = 0; y < srcH; y++) if (rowActive[y]) keptRows.push(y);
+    keptCols = [];
+    for (let x = 0; x < srcW; x++) if (colActive[x]) keptCols.push(x);
+  }
+
+  const ch = keptRows.length;
+  const cw = keptCols.length;
   const side = Math.max(cw, ch);
   const top = (side - ch) >> 1;
   const left = (side - cw) >> 1;
@@ -144,19 +182,26 @@ export function cropAndPadToSquare(
     squareRgba[i] = 255;
   }
 
-  for (let y = 0; y < ch; y++) {
-    const srcRow = ((cy + y) * srcW + cx) * 4;
-    const dstRow = ((top + y) * side + left) * 4;
-    for (let x = 0; x < cw; x++) {
-      const s = srcRow + x * 4;
-      const d = dstRow + x * 4;
+  for (let dy = 0; dy < ch; dy++) {
+    const sy = keptRows[dy];
+    const srcRow = sy * srcW;
+    const dstRow = (top + dy) * side + left;
+    for (let dx = 0; dx < cw; dx++) {
+      const s = (srcRow + keptCols[dx]) * 4;
+      const d = (dstRow + dx) * 4;
       squareRgba[d] = rgba[s];
       squareRgba[d + 1] = rgba[s + 1];
       squareRgba[d + 2] = rgba[s + 2];
     }
   }
 
-  return { squareRgba, side };
+  const cropBox = {
+    x: keptCols[0],
+    y: keptRows[0],
+    width: keptCols[keptCols.length - 1] - keptCols[0] + 1,
+    height: keptRows[keptRows.length - 1] - keptRows[0] + 1,
+  };
+  return { squareRgba, side, cropBox };
 }
 
 /**
@@ -314,8 +359,7 @@ export function preprocessFundusPixels(
   metadata: ModelMetadata = DEFAULT_MODEL_METADATA,
 ): { tensor: Float32Array; enhancedRgba: Uint8ClampedArray; cropBox: { x: number; y: number; width: number; height: number } } {
   const size = metadata.input_size || MODEL_INPUT_SIZE;
-  const cropBox = findForegroundCropBox(rgba, srcW, srcH, metadata.crop_tol);
-  const { squareRgba, side } = cropAndPadToSquare(rgba, srcW, cropBox);
+  const { squareRgba, side, cropBox } = cropMaskAndPadToSquare(rgba, srcW, srcH, metadata.crop_tol);
   const resized = resizeAreaRgba(squareRgba, side, side, size);
   const { tensor, enhancedRgba } = applyBenGrahamAndNormalize(resized, size, metadata);
   return { tensor, enhancedRgba, cropBox };
