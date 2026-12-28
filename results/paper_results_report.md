@@ -92,6 +92,20 @@ Evaluated across all 5 fold models using APTOS-fitted $T$ and $t$ (no training, 
 | **Student_KD (Hybrid)** | uncal | **0.7441 ± 0.0097** | **0.5202 ± 0.0132** | **0.4658 ± 0.0092** | 0.8601 ± 0.0224 | 0.9016 ± 0.0267 | 0.8601 ± 0.0224 | 0.9016 ± 0.0267 | **0.9439 ± 0.0088** | **0.1846 ± 0.0381** |
 | **Student_KD (Hybrid)** | cal | **0.7441 ± 0.0097** | **0.5202 ± 0.0132** | **0.4658 ± 0.0092** | 0.8879 ± 0.0171 | **0.8560 ± 0.0517** | 0.8588 ± 0.0235 | 0.9016 ± 0.0264 | **0.9438 ± 0.0088** | 0.1924 ± 0.0097 |
 
+### 3.1 IDRiD 5-Fold Ensemble Analysis (Separate from Per-Fold Means, Probabilities Averaged per Image, `N = 516`)
+
+| Model | QWK | Acc | Macro-F1 | Ref-AUROC | ECE |
+|---|---:|---:|---:|---:|---:|
+| **Teacher_ResNet152** | **0.7758** | 0.5426 | **0.4838** | 0.9475 | 0.1064 |
+| **Student_Baseline** | 0.7421 | 0.5097 | 0.4403 | 0.9383 | 0.1245 |
+| **Student_LogitOnly** | 0.7406 | 0.5233 | 0.4658 | 0.9437 | 0.1513 |
+| **Student_FeatOnly** | 0.7449 | 0.5252 | 0.4509 | 0.9428 | **0.0950** |
+| **Student_KD (Hybrid)** | 0.7638 | **0.5446** | 0.4834 | **0.9502** | 0.1249 |
+
+- **Paired Image Bootstrap (`Student_KD` vs. `Student_Baseline`, `n_boot = 2,000`, `seed = 42`):**
+  - **$\Delta$QWK:** `+0.0218` (`95% CI: [-0.0012, 0.0442]`, two-sided $p = 0.068$)
+  - **$\Delta$Ref-AUROC:** `+0.0118` (`95% CI: [0.0054, 0.0190]`, two-sided $p < 0.0005$ / `0.0` in 2,000 resamples)
+
 ---
 
 ## 4. Deployment & Preprocessing Parity (Fold 0 `Student_KD`)

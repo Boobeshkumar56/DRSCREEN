@@ -98,3 +98,16 @@
   - Pixel max abs diff: `4` (mean `0.0734`), pixel exact-match fraction: `0.9816`
   - Tensor max abs diff: `0.070028` (mean `0.001271`), FP16 ONNX logit max abs diff: `0.114258`
   - Top-1 grade agreement: `98.00%` (`49/50`), Referral-flag agreement: `98.00%` (`49/50`)
+
+## IDRiD 5-Fold Ensemble Analysis (Separate from Per-Fold Means, `N = 516` Unique Images)
+- **Method:** Calibrated probabilities (`p0..p4`) averaged per image across the 5 fold models; paired image bootstrap (`n_boot = 2,000`, `seed = 42`).
+- **Ensemble metrics (`N = 516`):**
+  - `Teacher_ResNet152`: QWK `0.7758`, Acc `0.5426`, Macro-F1 `0.4838`, Ref-AUROC `0.9475`, ECE `0.1064`
+  - `Student_Baseline`: QWK `0.7421`, Acc `0.5097`, Macro-F1 `0.4403`, Ref-AUROC `0.9383`, ECE `0.1245`
+  - `Student_LogitOnly`: QWK `0.7406`, Acc `0.5233`, Macro-F1 `0.4658`, Ref-AUROC `0.9437`, ECE `0.1513`
+  - `Student_FeatOnly`: QWK `0.7449`, Acc `0.5252`, Macro-F1 `0.4509`, Ref-AUROC `0.9428`, ECE `0.0950`
+  - `Student_KD`: QWK `0.7638`, Acc `0.5446`, Macro-F1 `0.4834`, Ref-AUROC `0.9502`, ECE `0.1249`
+- **Paired bootstrap (`Student_KD` vs. `Student_Baseline`, ensemble):**
+  - $\Delta$QWK = `+0.0218` (`95% CI: [-0.0012, 0.0442]`, $p = 0.068$)
+  - $\Delta$Ref-AUROC = `+0.0118` (`95% CI: [0.0054, 0.0190]`, $p < 0.0005$ (`0/2000` bootstrap crossovers))
+- **Confusion matrices exported (300 dpi):** `cm_Student_Baseline_IDRiD_ensemble_516.png`, `cm_Student_KD_IDRiD_ensemble_516.png`, `cm_Student_Baseline_IDRiD_5fold_pooled_fixed.png`, `cm_Student_KD_IDRiD_5fold_pooled_fixed.png`.
