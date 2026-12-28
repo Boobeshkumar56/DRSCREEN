@@ -78,3 +78,23 @@
   - Tensor max abs diff: `4.464286` -> **`0.070028`** (mean `0.108673` -> **`0.001271`**)
   - ONNX logit max abs diff: `1.127477` -> **`0.114354`**
   - ONNX top-1 prediction agreement: `98.00%` (`49/50`) -> **`98.00%` (`49/50`)**
+
+## IDRiD Cache Collision Bug Fix & Old vs. New Metrics (`516` Unique Images)
+- **Bug found:** `ml/scripts/prepare_datasets.py:21` wrote `cache_dir / f"{row['dataset']}_{row['image_id']}.png"`. Because `IDRiD_001`–`IDRiD_103` appear in both `a. Training Set` and `b. Testing Set`, only `413` unique cached files were created for `516` rows (Testing Set rows evaluated Training Set images `IDRiD_001`–`IDRiD_103`).
+- **Fix:** Updated `pre_cache_split` to use `f"{row['dataset']}_{idx:05d}_{row['image_id']}.png"` with `assert len(set(new_paths)) == len(df)`, rebuilt into `/content/data_processed/cache_idrid_unique` (`516` unique paths), and re-evaluated all 5 models × 5 folds (no retraining/tuning).
+- **Old (413 colliding) -> New (516 unique) Calibrated 5-Fold Mean ± SD:**
+  - `Teacher_ResNet152`: QWK `0.6078 -> 0.7326 ± 0.0353`, Acc `0.4570 -> 0.4957 ± 0.0149`, Macro-F1 `0.3946 -> 0.4326 ± 0.0108`, Ref-AUROC `0.8577 -> 0.9382 ± 0.0119`.
+  - `Student_Baseline`: QWK `0.5909 -> 0.7054 ± 0.0141`, Acc `0.4423 -> 0.4740 ± 0.0344`, Macro-F1 `0.3760 -> 0.4148 ± 0.0210`, Ref-AUROC `0.8536 -> 0.9293 ± 0.0117`.
+  - `Student_LogitOnly`: QWK `0.6193 -> 0.7308 ± 0.0236`, Acc `0.4705 -> 0.4984 ± 0.0126`, Macro-F1 `0.4033 -> 0.4358 ± 0.0214`, Ref-AUROC `0.8619 -> 0.9371 ± 0.0073`.
+  - `Student_FeatOnly`: QWK `0.6060 -> 0.7130 ± 0.0229`, Acc `0.4667 -> 0.5012 ± 0.0266`, Macro-F1 `0.3912 -> 0.4288 ± 0.0225`, Ref-AUROC `0.8531 -> 0.9302 ± 0.0082`.
+  - `Student_KD`: QWK `0.6288 -> 0.7441 ± 0.0097`, Acc `0.4814 -> 0.5202 ± 0.0132`, Macro-F1 `0.4205 -> 0.4658 ± 0.0092`, Ref-Sens(`t`) `0.9077 -> 0.8879 ± 0.0171` (Spec `0.7192 -> 0.8560 ± 0.0517`), Ref-AUROC `0.8669 -> 0.9438 ± 0.0088`, ECE `0.2279 -> 0.1924 ± 0.0097`.
+
+## Disagreeing Parity Image (`00e4ddff966a`) & Real Chromium (Playwright) FP16 Parity
+- **Disagreeing image (`00e4ddff966a`):**
+  - Python: `pred = 1`, `referral_flag = False`, `probs = [0.0113, 0.4987, 0.4777, 0.0046, 0.0076]`
+  - TypeScript: `pred = 2`, `referral_flag = True`, `probs = [0.0107, 0.4837, 0.4939, 0.0044, 0.0073]`
+  - (`pixel_max_abs_diff = 4`, `pixel_exact_match_frac = 0.962485`, `logit_max_abs_diff = 0.064099`)
+- **Real Chromium (Playwright) built PWA (`pwa/dist`, `drscreen_student_fp16.onnx`, 50 non-IDRiD APTOS images):**
+  - Pixel max abs diff: `4` (mean `0.0734`), pixel exact-match fraction: `0.9816`
+  - Tensor max abs diff: `0.070028` (mean `0.001271`), FP16 ONNX logit max abs diff: `0.114258`
+  - Top-1 grade agreement: `98.00%` (`49/50`), Referral-flag agreement: `98.00%` (`49/50`)
