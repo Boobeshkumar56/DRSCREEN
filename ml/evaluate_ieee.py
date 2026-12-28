@@ -365,6 +365,7 @@ def main() -> None:
 
     summary_df = pd.DataFrame(table_rows)
     summary_df.to_csv(args.out_dir / "metrics.csv", index=False)
+    summary_df.to_csv(args.out_dir / f"metrics_fold{args.fold}.csv", index=False)
     summary_df.to_csv(args.out_dir / "ieee_ablation_table.csv", index=False)
     with open(args.out_dir / "ieee_ablation_table.md", "w", encoding="utf-8") as f:
         f.write(summary_df.to_markdown(index=False))
