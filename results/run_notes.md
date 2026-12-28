@@ -63,3 +63,18 @@
 - **IDRiD Zero-Shot (`N = 516`, 5-fold mean ± SD, calibrated):**
   - `Student_LogitOnly`: QWK `0.6193 ± 0.0271`, Acc `0.4705 ± 0.0059`, Macro-F1 `0.4033 ± 0.0158`, Ref-Sens(`t`) `0.9114 ± 0.0081`, Ref-Spec(`t`) `0.6943 ± 0.0172`, Ref-AUROC `0.8619 ± 0.0080`, ECE `0.2418 ± 0.0169`.
   - `Student_FeatOnly`: QWK `0.6060 ± 0.0196`, Acc `0.4667 ± 0.0181`, Macro-F1 `0.3912 ± 0.0151`, Ref-Sens(`t`) `0.9139 ± 0.0138`, Ref-Spec(`t`) `0.6653 ± 0.0433`, Ref-AUROC `0.8531 ± 0.0068`, ECE `0.2137 ± 0.0220`.
+
+## IDRiD Label Audit, Visual Comparison & Confusion Matrices
+- **Label mapping verification:** `516/516` IDRiD images matched official raw CSVs (`a. IDRiD_Disease Grading_Training Labels.csv` + `b. IDRiD_Disease Grading_Testing Labels.csv`, keyed by `(split_tag, image_id)` since `IDRiD_001`–`IDRiD_103` appear in both sets); `20/20` random sample logged in `results_idrid/idrid_label_verification_20.csv`.
+- **Visual comparison sheet:** `results_idrid/idrid_vs_aptos_sheet.png` (raw & Ben-Graham preprocessed IDRiD beside APTOS across Grades 0–4).
+- **Confusion matrices (300 dpi, pooled 5 fold models `N = 2,580`):** Saved in `results_idrid/` for all 5 models (`Teacher_ResNet152`, `Student_Baseline`, `Student_LogitOnly`, `Student_FeatOnly`, `Student_KD`).
+
+## TypeScript Preprocessing Parity Fix (Before vs. After on 50 APTOS Images)
+- **Execution environment:** Ran `preprocessFundusPixels` in **Node.js** (`esbuild` + `pwa/scripts/compare_preprocess.mjs`), not in a real browser `<canvas>`.
+- **Root cause of `pixel_max_abs_diff = 255`:** On real APTOS images with isolated border specks (`all_cols_nonempty=False` on `005b95c28852`), Python's `np.ix_(mask.any(1), mask.any(0))` drops all-black columns/rows between the speck and the retina, whereas TypeScript's bounding box kept them (shifting the crop). Fixed in `pwa/src/ml/preprocess.ts` via `cropMaskAndPadToSquare` using OpenCV's 14-bit fixed-point `RGB2GRAY` (`(R*4899 + G*9617 + B*1868 + 8192) >> 14`) and exact row/col mask filtering.
+- **Before vs. After (50 non-IDRiD APTOS images):**
+  - Pixel max abs diff: `255` -> **`4`** (mean `6.2777` -> **`0.0734`**)
+  - Pixel exact-match fraction: `0.7895` -> **`0.9816`**
+  - Tensor max abs diff: `4.464286` -> **`0.070028`** (mean `0.108673` -> **`0.001271`**)
+  - ONNX logit max abs diff: `1.127477` -> **`0.114354`**
+  - ONNX top-1 prediction agreement: `98.00%` (`49/50`) -> **`98.00%` (`49/50`)**
