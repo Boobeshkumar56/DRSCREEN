@@ -1,3 +1,4 @@
+import { messages, tamilGrades } from '../messages';
 import React, { useEffect, useState } from 'react';
 import {
   AlertOctagon,
@@ -39,12 +40,14 @@ export const ResultView: React.FC<ResultViewProps> = ({
   onBack,
   onRecordUpdated,
 }) => {
+  const t = messages[language];
   const [alphaPct, setAlphaPct] = useState(45);
   const [blendedUrl, setBlendedUrl] = useState(record.gradcamImageDataUrl);
   const [syncing, setSyncing] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
+  const gradeName = language === 'ta' ? tamilGrades[record.grade] : record.className;
   const meta = GRADE_META[record.grade] ?? GRADE_META[0];
   const displayReport =
     record.ragReport && record.ragReport.language === language
@@ -105,9 +108,9 @@ export const ResultView: React.FC<ResultViewProps> = ({
         lastSyncError: undefined,
       };
       onRecordUpdated(updated);
-      setToast('Synced to backend and updated clinical report.');
+      setToast(t.updated);
     } else {
-      setToast(res.error || 'Sync failed.');
+      setToast(language === 'ta' && !navigator.onLine ? t.queued : res.error || t.syncError);
     }
     setSyncing(false);
   };
@@ -124,12 +127,14 @@ export const ResultView: React.FC<ResultViewProps> = ({
       if (report) {
         await updateScreeningRecord(record.clientId, { ragReport: report });
         onRecordUpdated({ ...record, ragReport: report });
-        setToast(`Loaded ${report.source === 'groq_rag' ? 'Groq RAG' : 'grounded fallback'} report.`);
+        setToast(language === 'ta'
+          ? `${report.source === 'groq_rag' ? 'Groq RAG' : t.fallback} அறிக்கை ஏற்றப்பட்டது.`
+          : `Loaded ${report.source === 'groq_rag' ? 'Groq RAG' : 'grounded fallback'} report.`);
       } else {
-        setToast('Could not reach report endpoint. Showing offline clinical protocol.');
+        setToast(t.endpoint);
       }
     } catch {
-      setToast('Report refresh failed — offline template remains available.');
+      setToast(t.refreshError);
     } finally {
       setUpgrading(false);
     }
@@ -144,14 +149,16 @@ export const ResultView: React.FC<ResultViewProps> = ({
           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          New / Back
+          {t.back}
         </button>
         <div className="text-right">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-900">
             {record.patientCode}
           </p>
           <p className="text-[11px] text-slate-500">
-            {record.eye} · {record.age}y · DM {record.diabetesYears}y · {record.inferenceMs} ms
+            {record.eye} · {language === 'ta'
+              ? `வயது ${record.age} · நீரிழிவு ${record.diabetesYears} ஆண்டுகள்`
+              : `${record.age}y · DM ${record.diabetesYears}y`} · {record.inferenceMs} ms
           </p>
         </div>
       </div>
@@ -165,7 +172,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
           <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
           <div>
             <p className="text-sm font-bold">
-              Referable DR Detected (Score: {(record.referableScore * 100).toFixed(1)}%)
+              {t.detected} {(record.referableScore * 100).toFixed(1)}%)
             </p>
             <p className="mt-0.5 text-xs leading-relaxed text-red-900">
               {displayReport.referralWindow}
@@ -176,7 +183,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
         <div className="flex items-start gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 p-3.5 text-emerald-950">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
           <div>
-            <p className="text-sm font-bold">Non-Referable Routine Screening</p>
+            <p className="text-sm font-bold">{t.routine}</p>
             <p className="mt-0.5 text-xs text-emerald-900">{displayReport.referralWindow}</p>
           </div>
         </div>
@@ -187,12 +194,12 @@ export const ResultView: React.FC<ResultViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${meta.badgeClass}`}>
-              {meta.shortLabel}
+              {language === 'ta' ? `நிலை ${record.grade}` : meta.shortLabel}
             </span>
-            <h2 className="mt-1.5 text-xl font-extrabold text-slate-900">{record.className}</h2>
+            <h2 className="mt-1.5 text-xl font-extrabold text-slate-900">{gradeName}</h2>
           </div>
           <div className="text-right">
-            <p className="text-[11px] font-medium uppercase text-slate-500">Confidence</p>
+            <p className="text-[11px] font-medium uppercase text-slate-500">{t.confidence}</p>
             <p className="text-2xl font-extrabold text-slate-900">
               {(record.confidence * 100).toFixed(1)}%
             </p>
@@ -201,7 +208,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
 
         {record.lowQualityOverride && (
           <p className="mt-2.5 rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
-            Flagged: Clinician override used on a sub-threshold quality capture.
+            {t.flag}
           </p>
         )}
       </section>
@@ -209,14 +216,14 @@ export const ResultView: React.FC<ResultViewProps> = ({
       {/* Interactive Grad-CAM Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="mb-2.5 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-slate-900">Zero-Backprop Grad-CAM</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{t.cam}</h3>
           <span className="text-xs font-semibold text-teal-800">{alphaPct}% overlay</span>
         </div>
 
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-black">
           <img
             src={blendedUrl}
-            alt={`Grad-CAM attention overlay for ${record.className}`}
+            alt={language === 'ta' ? `${gradeName} Grad-CAM கவன வரைபடம்` : `Grad-CAM attention overlay for ${gradeName}`}
             className="mx-auto aspect-square w-full max-w-[300px] object-contain"
           />
         </div>
@@ -228,19 +235,19 @@ export const ResultView: React.FC<ResultViewProps> = ({
             max={100}
             value={alphaPct}
             onChange={(e) => setAlphaPct(Number(e.target.value))}
-            aria-label="Grad-CAM heatmap overlay opacity"
+            aria-label={t.opacity}
             className="cam-slider"
           />
           <div className="mt-1 flex justify-between text-[11px] text-slate-500">
-            <span>Preprocessed Retina (0%)</span>
-            <span>Attention Map (100%)</span>
+            <span>{t.retina}</span>
+            <span>{t.map}</span>
           </div>
         </div>
       </section>
 
       {/* Class Probability Bars */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h3 className="mb-3 text-sm font-semibold text-slate-900">Calibrated Class Probabilities</h3>
+        <h3 className="mb-3 text-sm font-semibold text-slate-900">{t.probs}</h3>
         <div className="space-y-2.5">
           {record.probs.map((p, idx) => {
             const gm = GRADE_META[idx] ?? GRADE_META[0];
@@ -249,7 +256,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
               <div key={idx}>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className={idx === record.grade ? 'font-bold text-slate-900' : 'text-slate-600'}>
-                    G{idx} — {gm.label}
+                    G{idx} — {language === 'ta' ? tamilGrades[idx] : gm.label}
                   </span>
                   <span className="font-mono font-semibold text-slate-800">{pct.toFixed(1)}%</span>
                 </div>
@@ -270,7 +277,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-teal-700" aria-hidden="true" />
-            <h3 className="text-sm font-semibold text-slate-900">Clinical Triage Report</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{t.report}</h3>
           </div>
           <span
             className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
@@ -282,8 +289,8 @@ export const ResultView: React.FC<ResultViewProps> = ({
             {displayReport.source === 'groq_rag'
               ? 'Groq RAG'
               : displayReport.source === 'template_fallback'
-                ? 'Backend Fallback'
-                : 'Offline Template'}
+                ? t.fallback
+                : t.template}
           </span>
         </div>
 
@@ -310,7 +317,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
               className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
             >
               {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CloudUpload className="h-4 w-4" />}
-              Sync &amp; Generate RAG
+              {t.generate}
             </button>
           )}
 
@@ -327,7 +334,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                 ) : (
                   <RefreshCw className="h-4 w-4" />
                 )}
-                Refresh ({language.toUpperCase()})
+                {t.refresh}{language.toUpperCase()})
               </button>
 
               <a
@@ -337,7 +344,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                 className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Download PDF
+                {t.download}
               </a>
             </>
           )}

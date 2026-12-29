@@ -3,27 +3,28 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  define: {
+    __BUILD_VERSION__: JSON.stringify(new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'),
+  },
   plugins: [
     react(),
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
-      includeAssets: ['icons/*.png', 'models/*', 'ort/*'],
+      registerType: 'prompt',
+      injectRegister: false,
+      includeManifestIcons: false,
       injectManifest: {
-        // Allow ONNX model (~11-12 MB) and core ORT WASM runtime (~15 MB) to precache offline.
+        // Allow ONNX model (~5.7 MiB) and core ORT WASM runtime (~14.2 MiB) to precache offline.
         maximumFileSizeToCacheInBytes: 30 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,wasm,mjs,onnx}'],
         globIgnores: [
           '**/ort/*.asyncify.*',
           '**/ort/*.jsep.*',
           '**/ort/*.jspi.*',
-          '**/ort/ort.all*.mjs',
-          '**/ort/ort.webgpu*.mjs',
-          '**/ort/ort.webgl*.mjs',
-          '**/ort/ort.node*.mjs',
+          '**/ort/ort.*.mjs',
+          '**/ort/ort.mjs',
         ],
       },
       manifest: {
@@ -42,13 +43,25 @@ export default defineConfig({
             src: '/icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
           },
           {
             src: '/icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },
@@ -69,8 +82,28 @@ export default defineConfig({
     headers: {
       'Cache-Control': 'no-cache',
     },
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+      '/health': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port: 4173,
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+      '/health': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
 });

@@ -1,12 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
+import { startUpdates } from './services/updates';
 import App from './App';
 import './index.css';
 
-// Register Workbox injectManifest Service Worker for offline caching & Web Push.
 if ('serviceWorker' in navigator) {
-  registerSW({ immediate: true });
+  startUpdates();
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

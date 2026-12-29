@@ -16,6 +16,7 @@ export interface ClinicalReport {
 }
 
 export interface ScreeningRecord {
+  clinicId?: string;
   id?: number;
   clientId: string; // UUID generated client-side for idempotent sync
   serverScreeningId?: string;

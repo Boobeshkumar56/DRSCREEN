@@ -1,79 +1,90 @@
-"""Web Push subscription management and Referable DR notification trigger."""
+"""Register browser subscriptions and send a fixed test only to the caller."""
+from base64 import urlsafe_b64decode
+from secrets import compare_digest
+from threading import Lock
+from time import monotonic
+from typing import Literal
 
-from __future__ import annotations
-
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
-from app.knowledge_base import CLASS_NAMES
-from app.models import PushSubscription, Screening
-from app.push_service import send_referable_push_alerts
+from app.models import PushSubscription
+from app.push_service import deliver, supported_endpoint
 
 router = APIRouter(prefix="/api/v1/push", tags=["push"])
+_recent: dict[str, float] = {}
+_lock = Lock()
 
 
 class PushKeys(BaseModel):
-    p256dh: str = Field(..., min_length=1)
-    auth: str = Field(..., min_length=1)
+    p256dh: str = Field(pattern=r"^[A-Za-z0-9_-]{87}$")
+    auth: str = Field(pattern=r"^[A-Za-z0-9_-]{22}$")
 
 
-class PushSubscribeRequest(BaseModel):
-    endpoint: str = Field(..., min_length=1)
+class Device(BaseModel):
+    endpoint: str = Field(max_length=4096)
     keys: PushKeys
-    clinic_id: str = "PHC-DEFAULT"
 
 
-class NotifyReferableRequest(BaseModel):
-    screening_id: str | None = None
-    patient_code: str | None = None
-    grade: int | None = Field(None, ge=0, le=4)
-    clinic_id: str | None = None
+class PushSubscribeRequest(Device):
+    clinic_id: str = Field("PHC-DEFAULT", max_length=64)
+
+
+class TestRequest(Device):
+    language: Literal["en", "ta"] = "en"
+
+
+def matches(sub: PushSubscription, device: Device) -> bool:
+    return compare_digest(sub.auth, device.keys.auth) and compare_digest(sub.p256dh, device.keys.p256dh)
 
 
 @router.post("/subscribe")
 def subscribe_push(payload: PushSubscribeRequest, db: Session = Depends(get_db)) -> dict:
-    existing = (
-        db.query(PushSubscription)
-        .filter(PushSubscription.endpoint == payload.endpoint)
-        .first()
-    )
-    if existing is None:
-        sub = PushSubscription(
-            endpoint=payload.endpoint,
-            p256dh=payload.keys.p256dh,
-            auth=payload.keys.auth,
-            clinic_id=payload.clinic_id.strip() or "PHC-DEFAULT",
+    if not supported_endpoint(payload.endpoint):
+        raise HTTPException(422, "Unsupported push service.")
+    try:
+        ec.EllipticCurvePublicKey.from_encoded_point(
+            ec.SECP256R1(), urlsafe_b64decode(payload.keys.p256dh + "=")
         )
+    except ValueError:
+        raise HTTPException(422, "Invalid subscription key.") from None
+    if not get_settings().push_enabled:
+        raise HTTPException(503, "Web Push unavailable.")
+    sub = db.query(PushSubscription).filter_by(endpoint=payload.endpoint).first()
+    if sub is None:
+        sub = PushSubscription(endpoint=payload.endpoint, **payload.keys.model_dump())
         db.add(sub)
-    else:
-        existing.p256dh = payload.keys.p256dh
-        existing.auth = payload.keys.auth
-        existing.clinic_id = payload.clinic_id.strip() or "PHC-DEFAULT"
-
+    elif not matches(sub, payload):
+        raise HTTPException(409, "Subscription does not match this device.")
+    sub.clinic_id = payload.clinic_id.strip() or "PHC-DEFAULT"
     db.commit()
     return {"subscribed": True}
 
 
-@router.post("/notify-referable")
-def notify_referable(payload: NotifyReferableRequest, db: Session = Depends(get_db)) -> dict:
-    patient_code = payload.patient_code or "TEST-CASE"
-    grade = payload.grade if payload.grade is not None else 2
-
-    if payload.screening_id:
-        screening = db.query(Screening).filter(Screening.id == payload.screening_id).first()
-        if screening is None:
-            raise HTTPException(status_code=404, detail="Screening record not found.")
-        patient_code = screening.patient_code
-        grade = screening.grade
-
-    class_name = CLASS_NAMES.get(grade, f"Grade {grade}")
-    sent, failed = send_referable_push_alerts(
-        db,
-        patient_code=patient_code,
-        grade=grade,
-        class_name=class_name,
-        clinic_id=payload.clinic_id,
-    )
-    return {"sent": sent, "failed": failed}
+@router.post("/test")
+def test_device(payload: TestRequest, db: Session = Depends(get_db)) -> dict:
+    sub = db.query(PushSubscription).filter_by(endpoint=payload.endpoint).first()
+    if not sub or not matches(sub, payload):
+        raise HTTPException(404, "Enable notifications on this device first.")
+    with _lock:
+        now = monotonic()
+        for key in list(_recent):
+            if _recent[key] <= now:
+                del _recent[key]
+        if sub.id in _recent:
+            raise HTTPException(429, "Wait 30 seconds before retrying.")
+        _recent[sub.id] = now + 30
+    tamil = payload.language == "ta"
+    accepted = deliver(db, sub, {
+        "title": "DRScreen — TEST",
+        "body": "சோதனை அறிவிப்பு மட்டும். நோயாளர் முடிவு அல்ல." if tamil else
+                "Test notification only. No patient screening or result.",
+        "tag": "drscreen-device-test", "url": "/",
+    })
+    if not accepted:
+        raise HTTPException(502, "Push service did not accept the test.")
+    return {"accepted": True}

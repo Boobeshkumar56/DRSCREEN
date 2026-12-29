@@ -5,9 +5,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/api/v1/screenings", tags=["screenings"])
 
 
 class ScreeningSyncRequest(BaseModel):
+    clinic_id: str = Field("PHC-DEFAULT", max_length=64)
     client_id: str = Field(..., min_length=4, max_length=64)
     patient_code: str = Field(..., min_length=2, max_length=64)
     age: int = Field(0, ge=0, le=120)
@@ -63,7 +65,7 @@ def _serialize_screening(row: Screening) -> Dict[str, Any]:
 
 
 @router.post("/sync")
-def sync_screening(payload: ScreeningSyncRequest, db: Session = Depends(get_db)) -> dict:
+def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
     class_name = payload.class_name or CLASS_NAMES[payload.grade]
     now = datetime.now(timezone.utc)
     captured_at = payload.captured_at or now
@@ -125,16 +127,24 @@ def sync_screening(payload: ScreeningSyncRequest, db: Session = Depends(get_db))
             language=payload.language,
         )
 
-    db.commit()
-    db.refresh(record)
+    try:
+        db.commit()
+        db.refresh(record)
+    except IntegrityError:
+        db.rollback()
+        existing_row = db.query(Screening).filter(Screening.client_id == payload.client_id).first()
+        if existing_row is None:
+            raise
+        record = existing_row
+        is_new_record = False
 
     # Notify subscribed clinics automatically when a new referable DR case syncs.
-    if is_new_record and record.referable:
-        send_referable_push_alerts(
-            db,
-            patient_code=record.patient_code,
+    if is_new_record and record.grade >= 2:
+        background.add_task(
+            send_referable_push_alerts,
+            clinic_id=payload.clinic_id.strip() or "PHC-DEFAULT",
             grade=record.grade,
-            class_name=record.class_name,
+            language=payload.language,
         )
 
     return {
