@@ -256,6 +256,8 @@ export const App: React.FC = () => {
             onClick={() => {
               setActiveResult(null);
               setTab('settings');
+              // Tabs share the document scroll position, including on a repeat tap.
+              window.scrollTo(0, 0);
             }}
           />
         </div>

@@ -12,8 +12,39 @@ Gallery uploads test software functionality only. Camera performance and clinica
 | Airplane Mode inference, Grad-CAM and local screening history | Passed |
 | Synchronization after reconnecting and PDF download | Passed |
 | English to Tamil switching in Chrome through HTTPS | Passed |
-| Installed Home Screen app | Earlier release remained in English. Retest the updated build and offline preference persistence. |
-| Web Push | Earlier release displayed the missing VAPID key warning. Permission, registration and delivery on the updated iPhone app remain unconfirmed. |
+| Installed Home Screen app | Passed. Tamil persisted after closing and reopening the installed PWA offline. |
+| Web Push permission and subscription | Passed on the physical iPhone. |
+| Test notification delivery and tap behavior | Passed on the physical iPhone. The tester received the test notification and confirmed tap behavior. |
+
+## Settings build visibility fix — `20261230T052743Z`
+
+**Physical iPhone observation** — the tester could not see the build version in the installed PWA. The exact installed version and cache state were unavailable for inspection.
+
+**Reproduction and fix** — on build `20261230T052139Z` the version existed in Settings, but the bottom tabs shared the document scroll position. After scrolling to the bottom of Screen and tapping Settings in Tamil at 375 × 667, the version started 143.5 CSS pixels above the viewport in WebKit and 159.5 above it in Chromium. Tapping Settings again did not return to the top. A stale bundle was unnecessary to reproduce the issue. Settings now returns to the top on every tap and highlights the running build directly below the heading in both languages.
+
+**Verified on desktop and through HTTPS**
+
+- TypeScript passed, Vitest passed 13/13, and the production build generated 11 precache entries. Playwright passed 8/8, including English and Tamil version visibility after scrolling, repeated Settings taps and an offline reload. The test checks that the sticky header does not cover the version.
+- Four isolated upgrades passed from `20261229T183706Z` and `20261230T052139Z` to `20261230T052743Z` in Chromium and WebKit. Invalid downloads were rejected. Both synthetic screening records (pending and synced) and Tamil preferences survived activation and offline reload.
+- A fresh WebKit session on the existing HTTPS origin showed both languages' update controls on `20261230T052139Z`. Tapping the Tamil update button activated `20261230T052743Z`. The version was visible after tapping Settings again and the app reopened offline in Tamil with the model ready. Public HTML, JS, CSS, manifest and worker matched the local release. The server reported push enabled. The public push key and model assets were unchanged.
+
+**Physical iPhone retest pending** — follow the procedure below with target version `20261230T052743Z`. On older builds, swipe down within Settings to return to the top manually. On the corrected build, scroll to the bottom, tap Settings again, and check the highlighted version in English and Tamil. Restore your preferred language. Verify history, pending or newly synced records, offline reopening and TEST delivery without registering again. A desktop profile cannot verify the phone's subscription.
+
+## Earlier version-only update test
+
+The physical results above precede this deployment. The following version pair describes the earlier test, not the current target.
+
+- Previous build `20261229T183706Z` → new build `20261230T052139Z`. The JavaScript matched after substituting the version. The public push key, manifest, model files and runtime assets were unchanged. The existing HTTPS origin and service worker registration path were retained.
+- Isolated Chromium and WebKit upgrade tests passed. A deliberately invalid download left the old build active. A valid retry displayed the update prompt. Both synthetic records (pending and synced) and the saved Tamil preference matched before and after activation and offline reload.
+- A fresh WebKit session loaded the previous build through the live tunnel before deployment. A simulated foreground event triggered the Tamil prompt. The English prompt and button were also visible. The Tamil update button activated the new build, which reopened offline in Tamil with the model ready. This session did not use the iPhone subscription.
+
+## Test on the installed iPhone PWA
+
+1. Finish active work. Open the existing Home Screen icon, preferably offline first. Note the version under **Settings → Build version** or **அமைப்புகள் → செயலி பதிப்பு**, the language, history count, and pending count. Keep identifiers private.
+2. If still on the old build, keep the app open and reconnect. If already online, briefly switch apps and return without swiping DRScreen away. Wait for **Update Available** or **புதிய பதிப்பு கிடைக்கிறது**. Reconnection may also sync pending records. Verify they remain in history.
+3. Confirm the previous version is still visible before tapping **Update Now** or **இப்போது புதுப்பிக்கவும்** once. After reload, verify the new version and **Model Ready**. If the new version was already active, note automatic activation and leave the manual prompt test unverified. A waiting worker can activate after all windows close.
+4. Verify language and history. While online, use **Send Test Notification** or **சோதனை அறிவிப்பை அனுப்பவும்** without enabling push again. Confirm receipt and tap behavior. Record any missing button or permission prompt before troubleshooting. This test creates no screening.
+5. Enable Airplane Mode with Wi-Fi off, close and reopen the installed app, then verify the new build, Tamil, history and model readiness. Restore connectivity. Never uninstall or clear storage to force an update.
 
 **Automated and desktop verification**
 
@@ -21,9 +52,9 @@ Gallery uploads test software functionality only. Camera performance and clinica
 - Vitest passed 13/13, pytest passed 5/5 and Playwright passed 6/6. Tests covered language persistence, mobile layout, offline reload, synthetic alerts, sync, reports and PDF export. A fresh public WebKit session reached model readiness in Tamil offline.
 - Four earlier Chromium and WebKit upgrade scenarios passed. The prior release activated after the last window closed. The new prompt handled a failed download and a subsequent successful update. Synthetic pending and synced history and Tamil settings survived offline reload.
 - Explicitly synthetic grades 0 and 1 produced no alerts. Grades 2–4 produced one clinic alert per new sync, with no duplicates on repeat sync. The isolated database test checked subscription storage, device matching and rate limiting. Provider HTTP responses were simulated for this suite.
-- A disposable Chrome profile registered with an isolated FastAPI database. The live provider accepted the fixed TEST message and a minimal worker received it. Separately, the production worker handled an injected TEST push and Chrome resolved `showNotification` without creating any screening. A persistent desktop Chrome profile failed to cache the full app during the live test. End-to-end delivery with the full installed worker and physical iPhone still needs verification.
+- A disposable Chrome profile registered with an isolated FastAPI database. The live provider accepted the fixed TEST message and a minimal worker received it. Separately, the production worker handled an injected TEST push and Chrome resolved `showNotification` without creating any screening. A persistent desktop Chrome profile failed to cache the full app during the live test. The subsequent physical iPhone delivery result is recorded above.
 
-## Physical iPhone retest
+## Initial iPhone setup and regression checklist
 
 1. With internet access, open the existing DRScreen Home Screen icon on iOS 16.4 or later. Keep the same HTTPS origin. Do not uninstall, clear storage, reset caches or clear the local database.
 2. Finish any active screening. Tap **Update Now** if offered. For the legacy release, close all DRScreen windows after the download and reopen the installed app. Check **Settings → Build version** against the checkpoint above or the latest deployed build.
@@ -33,7 +64,7 @@ Gallery uploads test software functionality only. Camera performance and clinica
 6. Tap **Send Test Notification** once. Look for **DRScreen — TEST** in Notification Center. Provider acceptance and visible delivery are separate observations. Tap the notification to return to DRScreen. Verify history is unchanged. No sample screening is required. Wait at least 30 seconds between tests.
 7. Record device and iOS version, app build, permission outcome, subscription confirmation, provider acceptance, observed delivery and tap behavior separately. Do not paste subscription URLs, credentials or patient information.
 
-**Remaining work** includes the physical checks above, Android validation, image parity and memory measurements below. Review clinic authorization before use with real data. The test endpoint targets one subscription and replaces the earlier unrestricted manual notification route.
+**Remaining work** includes the physical version-only update check, Android validation, image parity and memory measurements below. Review clinic authorization before use with real data. The test endpoint targets one subscription and replaces the earlier unrestricted manual notification route.
 
 ## Earlier language verification
 
@@ -48,7 +79,7 @@ The physical iPhone tester confirmed online inference, Airplane Mode inference, 
 
 The usual Playwright preview startup timed out. All five browser tests passed in 7.1 seconds using a dedicated local Vite production preview with fresh browser contexts. No existing device data was used.
 
-**Pending on the physical iPhone** — reopen the updated app online without clearing site data. Select Settings → App and Report Language → தமிழ் (TA). Verify அமைப்புகள், வரலாறு and பரிசோதனை, then reopen in Airplane Mode and check a saved result. Switch back to English offline and reopen. Verify report wording and notification delivery separately. Desktop WebKit does not establish these device results.
+**Physical follow-up** — the tester subsequently confirmed Tamil persistence offline and notification delivery. Separate review of report wording and switching back to English offline remains pending.
 
 ## 0. Earlier Automated Pre-Flight Verification (Desktop / Build)
 

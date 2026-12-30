@@ -1,0 +1,31 @@
+relative_path,bytes,sha256,width_px,height_px,dpi,source
+figures/calibration_ece.png,100698,decfaad2e1b5bbde9a987a879b81b157826beceb7acfde50a70ac6e2b59a4114,3000,1230,300,ml/results/ieee_ablation_table.csv ECE column
+figures/calibration_ece.svg,1646,2ac6f02e25bf40a650032134c2ca8d5055a3e12869fabebee775e90202b6edb0,,,,ml/results/ieee_ablation_table.csv ECE column
+figures/cm_Student_Baseline_APTOS_val_f0.png,91596,dc6570840de034ef835a52e7949865a35a847a80934c97a07d056cc44a196080,1625,1375,300,ml/results/cm_Student_Baseline_APTOS_val_f0.png (print density set to 300 dpi)
+figures/cm_Student_KD_APTOS_val_f0.png,90275,66358b8d01630f28cfb5e0c1f7fb50c7e93c97f7126236f3d3741a0cffce433f,1625,1375,300,ml/results/cm_Student_KD_APTOS_val_f0.png (print density set to 300 dpi)
+figures/cm_Teacher_ResNet152_APTOS_val_f0.png,96591,623c33a80f2f3fe148681595ce0c4317921f0e9c6880f6db1094eaa3d9d2b15f,1625,1375,300,ml/results/cm_Teacher_ResNet152_APTOS_val_f0.png (print density set to 300 dpi)
+figures/gradcam_Student_Baseline.png,598160,afe6e8f810c0a798a9fcb6c6de790b64a9e58ff4526bc8c7c3fd723ae4e04ed2,4000,780,300,ml/results/gradcam_Student_Baseline.png overlay panel only (print density set to 300 dpi)
+figures/gradcam_Student_KD.png,596872,2401cd91fdb95d9d8b839e3aa123c376c025c21df07239e2d1574764388d9a96,4000,780,300,ml/results/gradcam_Student_KD.png overlay panel only (print density set to 300 dpi)
+figures/gradcam_Teacher_ResNet152.png,582303,bb1f146fac0edb9476660560d7ba3a1cd8c7b40cc2c55b86eb46eb9075a5725a,4000,780,300,ml/results/gradcam_Teacher_ResNet152.png overlay panel only (print density set to 300 dpi)
+figures/pipeline.png,285363,b3db1d113bcc0d39ff70152256b669f27ba0447e19b866366507607b08f59d69,3000,1950,300,PWA and backend source code summarized in pwa_facts.md
+figures/pipeline.svg,4466,1ad9c94e4b015e7e3b53525cada0fcf18c4629b535b3474012526db052791837,,,,PWA and backend source code summarized in pwa_facts.md
+figures/roc_referable_APTOS_val_f0.png,140487,10842a4d06a78f09263bbe376b1df65c6ae3ec4c414698c044f344d477e7a6f9,1625,1375,300,ml/results/roc_referable_APTOS_val_f0.png (print density set to 300 dpi)
+figures.md,3349,2311a1b09d3fb8ab7b2d095544d9fb91886569a2b315040d199a64ac52bb9988,,,,Repository evidence review with source references
+metrics/confusion_counts.csv,725,7211d096b62c73f1af1777138d99d3f10a377a0bada1b08a4206822756064d08,,,,Transcribed cells of ml/results/cm_*.png with computed support and recall
+metrics/ieee_ablation_table.csv,389,86a1184bfd7b71eb899ef0d65e591e878ba79620ba985e7f57d68a667831ef7d,,,,ml/results/ieee_ablation_table.csv
+metrics/ieee_ablation_table.md,838,d62c9ffdf7cd243dfeadac9fb0e3574ee8a5138e513355dc2de5f3860d6cb215,,,,ml/results/ieee_ablation_table.md
+metrics/onnx_benchmark.csv,380,4b13cad1afd103a6c1bff6f94937b23a572dee8950481e567c2841a75da331a0,,,,ml/export_bundle/onnx_benchmark.csv
+missing.md,3781,e3596a1ba9497b7afc02a611e4887683d147a62325c7adf7f503f9886ce856ca,,,,Repository evidence review with source references
+parity.md,1534,85b5718da24a8fe74b8deed45ad1c7eaf3a27b6d4d596427140dd13214558fea,,,,Repository evidence review with source references
+phone_test.md,27560,4bdbb8d0851447def20ec274cf565578894316570874462dcc7bebebae0f0634,,,,Unmodified copy of phone_test.md
+pwa_facts.md,18064,dbadd643f2c41702cd955833e7daf496fe5ca918c127a180f9b156875846387d,,,,Repository evidence review with source references
+README.md,1699,48580de39fe4d6d43bd8e7d27c5019bbfe1e3617f54d9b1aee00662f997be959,,,,Repository evidence review with source references
+results_report.md,4923,366e71a9083ddce52d1bee0f9c6182dd514811a8c63528e22f892c9e6780c056,,,,Repository evidence review with source references
+run_notes.md,3773,70055e018f65acfdf3b52db1853292ae5a092095d0e2dfb74daeca0b4d9ca504,,,,Repository evidence review with source references
+screenshots/01-intake.png,120592,aecbd60354950c1126d9f7ef78ad86be8d6ddde26464a32382441594cfa04e51,780,1688,,Chromium mobile emulation of isolated build 20261230T054348Z
+screenshots/02-settings-en.png,131256,8d9e9ffba4b45957a673a0fed10ae84302d74ae4b17f3ab43af68648a024684f,780,1688,,Chromium mobile emulation of isolated build 20261230T054348Z
+screenshots/03-settings-ta.png,183718,024ce2bfb90bb5acd3dfe5a7b1348c58d0e57aaee09132d9a82c7a79a19fd725,780,1688,,Chromium mobile emulation of isolated build 20261230T054348Z
+screenshots/04-history-offline-ta.png,149852,3a79c9873d3b8fb7f6c2a31996e088cf216e8a43a9b47a9a83fbefa3fd667088,780,1688,,Chromium mobile emulation of isolated build 20261230T054348Z
+significance.md,1029,d97f2fcbb2b43d24aa9dee16583fc4080c7f85402b34010ffb90c98c2f9e8df9,,,,Repository evidence review with source references
+tests.md,10496,fae00600d888921be0b30d92596142e115e4886ceb75a620f74045d8528cb730,,,,Local verification commands and captured output
+tools_used.md,1711,d245c803281a8815b8f3929f1e1611092f3e0c39fb7153eb0ab48fb03bafdb45,,,,Repository evidence review with source references

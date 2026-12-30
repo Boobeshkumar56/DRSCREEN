@@ -92,9 +92,12 @@ export const Settings: React.FC<SettingsProps> = ({
   return (
     <div className="space-y-4">
       <h2 className="text-base font-bold text-slate-900">{t.diagnostics}</h2>
-      <p className="text-xs text-slate-600">
-        {t.version} <code data-testid="build-version">{__BUILD_VERSION__}</code>
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-teal-950">
+        <span className="text-sm font-semibold">{t.version}</span>
+        <code dir="ltr" data-testid="build-version" className="break-all text-base font-bold">
+          {__BUILD_VERSION__}
+        </code>
+      </div>
 
       {/* Language Toggle */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
