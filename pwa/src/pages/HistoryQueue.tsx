@@ -1,3 +1,4 @@
+import { messages, tamilGrades } from '../messages';
 import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
@@ -28,6 +29,7 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
   onSelectRecord,
   onQueueChanged,
 }) => {
+  const t = messages[language];
   const [records, setRecords] = useState<ScreeningRecord[]>([]);
   const [filter, setFilter] = useState<FilterMode>('all');
   const [syncing, setSyncing] = useState(false);
@@ -49,11 +51,13 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
     await reload();
     onQueueChanged();
     if (!navigator.onLine) {
-      setSummaryMsg('Device is offline — records remain safely queued in IndexedDB.');
+      setSummaryMsg(t.queued);
     } else if (synced === 0 && failed === 0) {
-      setSummaryMsg('All screenings are already synced.');
+      setSummaryMsg(t.upToDate);
     } else {
-      setSummaryMsg(`Synced ${synced} record(s)${failed > 0 ? `, ${failed} failed` : ''}.`);
+      setSummaryMsg(language === 'ta'
+        ? `ஒத்திசைத்த பதிவுகள் ${synced} · தோல்வி ${failed}`
+        : `Synced ${synced} record(s)${failed > 0 ? `, ${failed} failed` : ''}.`);
     }
     setSyncing(false);
   };
@@ -71,9 +75,11 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Screening History &amp; Queue</h2>
+          <h2 className="text-base font-bold text-slate-900">{t.queue}</h2>
           <p className="text-xs text-slate-500">
-            {records.length} total · {pendingCount} pending sync
+            {language === 'ta'
+              ? `மொத்தம் ${records.length} · ஒத்திசைக்க வேண்டியவை ${pendingCount}`
+              : `${records.length} total · ${pendingCount} pending sync`}
           </p>
         </div>
         <button
@@ -87,7 +93,7 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
           ) : (
             <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
           )}
-          Sync All Now
+          {t.syncAll}
         </button>
       </div>
 
@@ -100,10 +106,10 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
       <div className="flex gap-1.5 overflow-x-auto pb-1">
         {(
           [
-            ['all', 'All'],
-            ['referable', 'Referable'],
-            ['pending', 'Pending'],
-            ['synced', 'Synced'],
+            ['all', t.all],
+            ['referable', t.referable],
+            ['pending', t.pending],
+            ['synced', t.synced],
           ] as Array<[FilterMode, string]>
         ).map(([mode, label]) => (
           <button
@@ -122,7 +128,7 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
         <button
           type="button"
           onClick={() => void reload()}
-          aria-label="Refresh screening list"
+          aria-label={t.refreshList}
           className="ml-auto inline-flex min-h-[36px] w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -131,9 +137,9 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-slate-700">No screenings in this view</p>
+          <p className="text-sm font-semibold text-slate-700">{t.empty}</p>
           <p className="mt-1 text-xs text-slate-500">
-            Completed offline screenings are stored safely on this device until synced.
+            {t.emptyInfo}
           </p>
         </div>
       ) : (
@@ -166,20 +172,20 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
                         </span>
                         {record.isReferable && (
                           <span className="rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-800">
-                            REFER
+                            {t.refer}
                           </span>
                         )}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${gm.badgeClass}`}>
-                          G{record.grade} {gm.label}
+                          G{record.grade} {language === 'ta' ? tamilGrades[record.grade] : gm.label}
                         </span>
                         <span className="text-[11px] text-slate-500">
                           {(record.confidence * 100).toFixed(0)}%
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] text-slate-400">
-                        {new Date(record.createdAt).toLocaleString()}
+                        {new Date(record.createdAt).toLocaleString(language === 'ta' ? 'ta-IN' : undefined)}
                       </p>
                     </div>
                   </button>
@@ -197,7 +203,7 @@ export const HistoryQueue: React.FC<HistoryQueueProps> = ({
                       ) : (
                         <Clock className="h-3 w-3" aria-hidden="true" />
                       )}
-                      {record.syncStatus === 'synced' ? 'Synced' : 'Pending'}
+                      {record.syncStatus === 'synced' ? t.synced : t.pending}
                     </span>
 
                     {record.serverScreeningId && (

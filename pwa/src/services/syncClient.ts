@@ -5,6 +5,7 @@ import {
   type ReportLanguage,
   type ScreeningRecord,
 } from '../db/dexie';
+import { loadPreferences } from './platform';
 
 export interface BackendHealth {
   ok: boolean;
@@ -84,6 +85,7 @@ export async function syncScreeningRecord(
   try {
     const body = {
       client_id: record.clientId,
+      clinic_id: record.clinicId ?? loadPreferences().clinicId,
       patient_code: record.patientCode,
       age: record.age,
       diabetes_years: record.diabetesYears,
@@ -137,6 +139,8 @@ export async function syncScreeningRecord(
   }
 }
 
+let syncAllInFlight: Promise<{ synced: number; failed: number }> | null = null;
+
 export async function syncAllPendingScreenings(
   apiBaseUrl: string,
   language: ReportLanguage = 'en',
@@ -144,16 +148,26 @@ export async function syncAllPendingScreenings(
   if (!navigator.onLine) {
     return { synced: 0, failed: 0 };
   }
-  const pending = await db.screenings.where('syncStatus').equals('pending').toArray();
-  let synced = 0;
-  let failed = 0;
-
-  for (const record of pending) {
-    const result = await syncScreeningRecord(record, apiBaseUrl, language);
-    if (result.ok) synced++;
-    else failed++;
+  if (syncAllInFlight) {
+    return syncAllInFlight;
   }
-  return { synced, failed };
+
+  syncAllInFlight = (async () => {
+    const pending = await db.screenings.where('syncStatus').equals('pending').toArray();
+    let synced = 0;
+    let failed = 0;
+
+    for (const record of pending) {
+      const result = await syncScreeningRecord(record, apiBaseUrl, language);
+      if (result.ok) synced++;
+      else failed++;
+    }
+    return { synced, failed };
+  })().finally(() => {
+    syncAllInFlight = null;
+  });
+
+  return syncAllInFlight;
 }
 
 export async function requestRagReport(

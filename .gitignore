@@ -6,6 +6,17 @@ access_token
 .env.*
 !.env.example
 *.pem
+*.key
+*.p12
+*.pfx
+
+# Local-only validation notes, IDE state and test output
+/.local-validation/
+.idea/
+.vscode/
+pwa/test-results/
+pwa/playwright-report/
+pwa/blob-report/
 
 # Raw datasets & caches
 ml/data/raw/

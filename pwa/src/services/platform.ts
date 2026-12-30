@@ -27,6 +27,40 @@ export function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+/**
+ * Memory-efficient mobile image loader:
+ * - Applies EXIF orientation via createImageBitmap({ imageOrientation: 'from-image' })
+ * - Downscales oversized camera photos (> maxDim) to prevent mobile OOM crashes
+ * - Falls back to readFileAsDataUrl if createImageBitmap is unavailable
+ */
+export async function readFileToSafeDataUrl(file: File, maxDim = 1280): Promise<string> {
+  if (typeof createImageBitmap !== 'function') {
+    return readFileAsDataUrl(file);
+  }
+  let bitmap: ImageBitmap | null = null;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const { width, height } = bitmap;
+    const scale = Math.max(width, height) > maxDim ? maxDim / Math.max(width, height) : 1;
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return readFileAsDataUrl(file);
+    }
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+    return canvas.toDataURL('image/jpeg', 0.92);
+  } catch {
+    return readFileAsDataUrl(file);
+  } finally {
+    bitmap?.close();
+  }
+}
+
 export function loadImageElement(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -45,8 +79,24 @@ export interface AppPreferences {
   clinicId: string;
 }
 
-const DEFAULT_API_URL =
-  (import.meta.env?.VITE_API_BASE_URL as string | undefined) || 'http://localhost:8000';
+const DEFAULT_API_URL = ((import.meta.env?.VITE_API_BASE_URL as string | undefined) ?? '')
+  .trim()
+  .replace(/\/+$/, '');
+
+function resolveApiBaseUrl(raw?: string): string {
+  const trimmed = typeof raw === 'string' ? raw.trim().replace(/\/+$/, '') : '';
+  if (!trimmed) return DEFAULT_API_URL;
+  // On HTTPS origins (e.g. ngrok mobile preview), legacy http://localhost:8000 points
+  // at the phone itself and is blocked as mixed content — fall back to same-origin proxy.
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    /^http:\/\/(localhost|127\.0\.0\.1)(:8000)?$/i.test(trimmed)
+  ) {
+    return DEFAULT_API_URL;
+  }
+  return trimmed;
+}
 
 export function loadPreferences(): AppPreferences {
   try {
@@ -57,10 +107,7 @@ export function loadPreferences(): AppPreferences {
     const parsed = JSON.parse(raw) as Partial<AppPreferences>;
     return {
       language: parsed.language === 'ta' ? 'ta' : 'en',
-      apiBaseUrl:
-        typeof parsed.apiBaseUrl === 'string' && parsed.apiBaseUrl.trim()
-          ? parsed.apiBaseUrl.trim().replace(/\/+$/, '')
-          : DEFAULT_API_URL,
+      apiBaseUrl: resolveApiBaseUrl(parsed.apiBaseUrl),
       clinicId:
         typeof parsed.clinicId === 'string' && parsed.clinicId.trim()
           ? parsed.clinicId.trim()

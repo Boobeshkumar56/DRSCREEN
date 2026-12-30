@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
+import { startUpdates } from './services/updates';
 import App from './App';
 import './index.css';
 import { preprocessFundusImage } from './ml/preprocess';
@@ -13,9 +13,8 @@ import { getLoadedMetadata, initModelSession, runOnnxInference } from './ml/onnx
   getLoadedMetadata,
 };
 
-// Register Workbox injectManifest Service Worker for offline caching & Web Push.
 if ('serviceWorker' in navigator) {
-  registerSW({ immediate: true });
+  startUpdates();
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

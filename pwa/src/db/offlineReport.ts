@@ -143,13 +143,13 @@ export function generateOfflineReport(
   let summary = entry.summary;
   let referralWindow = entry.referralWindow;
 
-  // Sensitivity-first safeguard: if predicted Grade 0/1 but referable probability sum >= 0.50
+  // Sensitivity-first safeguard: if predicted Grade 0/1 but referable score meets the model cutoff
   if (isReferableOverride && clamped < 2) {
     if (language === 'ta') {
-      summary = `${entry.summary} இருப்பினும் மொத்த பரிந்துரை நிகழ்தகவு ≥ 50% என்பதால் பாதுகாப்பிற்காக 4–6 வாரங்களுக்குள் கண் மருத்துவர் பரிசோதனை பரிந்துரைக்கப்படுகிறது.`;
+      summary = `${entry.summary} இருப்பினும் மொத்த பரிந்துரை நிகழ்தகவு பரிந்துரை வரம்பை எட்டியதால் பாதுகாப்பிற்காக 4–6 வாரங்களுக்குள் கண் மருத்துவர் பரிசோதனை பரிந்துரைக்கப்படுகிறது.`;
       referralWindow = 'எச்சரிக்கை பரிந்துரை — 4–6 வாரங்களுக்குள் கண் மருத்துவர் மதிப்பீடு';
     } else {
-      summary = `${entry.summary} However, combined referable DR probability is ≥ 50%; a precautionary ophthalmologist review is recommended within 4–6 weeks.`;
+      summary = `${entry.summary} However, combined referable DR probability meets the referral threshold; a precautionary ophthalmologist review is recommended within 4–6 weeks.`;
       referralWindow = 'Precautionary Referable Flag — Ophthalmologist review within 4–6 weeks';
     }
   }

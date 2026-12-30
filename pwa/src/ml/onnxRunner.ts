@@ -74,11 +74,11 @@ export function softmaxWithTemperature(logits: ArrayLike<number>, temperature: n
 }
 
 /**
- * Sensitivity-first clinical triage rule from PWA_BACKEND_INTEGRATION_SPEC.md §1.3.
+ * Only legacy bundles without a calibrated cutoff use the grade override (§1.3).
  */
 export function evaluateTriageFromProbs(
   probs: number[],
-  referableThreshold = 0.5,
+  referableThreshold?: number,
 ): { predGrade: number; confidence: number; referableScore: number; isReferable: boolean } {
   let predGrade = 0;
   let confidence = -1;
@@ -89,7 +89,9 @@ export function evaluateTriageFromProbs(
     }
   }
   const referableScore = (probs[2] ?? 0) + (probs[3] ?? 0) + (probs[4] ?? 0);
-  const isReferable = predGrade >= 2 || referableScore >= referableThreshold;
+  const isReferable = referableThreshold === undefined
+    ? predGrade >= 2 || referableScore >= 0.5
+    : referableScore >= referableThreshold;
   return { predGrade, confidence, referableScore, isReferable };
 }
 
@@ -154,10 +156,11 @@ export async function initModelSession(modelFile: string = DEFAULT_MODEL_FILE): 
         fetchJsonOptional<HeadWeights>('/models/head_weights.json'),
       ]);
 
-      if (rawMeta) {
-        metadataCache = normalizeMetadata(rawMeta);
-        bundleStatus.metadataLoaded = true;
-      }
+      if (!rawMeta) throw new Error('Model metadata unavailable');
+      metadataCache = normalizeMetadata(rawMeta);
+      if (modelFile.endsWith('drscreen_student_fp16.onnx') && metadataCache.referable_threshold === undefined)
+        throw new Error('Missing calibrated FP16 referral threshold');
+      bundleStatus.metadataLoaded = true;
       if (rawHead && Array.isArray(rawHead.weights) && rawHead.weights.length === NUM_CLASSES) {
         headWeightsCache = rawHead;
         bundleStatus.headWeightsLoaded = true;
