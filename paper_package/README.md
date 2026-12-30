@@ -1,5 +1,7 @@
 # DRScreen research evidence
 
+**Current release** — [Fold 0 distilled FP16 and five-fold research outputs](fold0_release/README.md). The material below and the other original top-level reports describe the earlier baseline. Use the release folder for updated thresholds, metrics, parity status, figures and screenshots.
+
 **Scope** — Phase 1 saved APTOS validation fold 0 results and Phase 2 software verification. This package supports screening research only. It does not establish a diagnosis, clinical safety or generalization to new populations.
 
 1. [Results report](results_report.md) compares the saved models and separates browser behavior from the Python benchmark.

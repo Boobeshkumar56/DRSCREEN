@@ -9,7 +9,8 @@
     "Severe NPDR",
     "Proliferative DR"
   ],
-  "temperature": 0.9894,
+  "temperature": 1.0336,
+  "referable_threshold": 0.493593,
   "imagenet_mean": [
     0.485,
     0.456,

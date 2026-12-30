@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { computeCam7x7, jetColormap, upscaleHeatmapBilinear } from './gradcam';
 import { evaluateTriageFromProbs, softmaxWithTemperature } from './onnxRunner';
 import { applyBenGrahamAndNormalize, findForegroundCropBox } from './preprocess';
@@ -165,6 +166,32 @@ describe('onnxRunner math', () => {
     // Higher temperature flattens peak probability
     expect(pCold[0]).toBeGreaterThan(pRef[0]);
     expect(pRef[0]).toBeGreaterThan(pHot[0]);
+  });
+
+  it('uses an explicit score cutoff inclusively without a grade override', () => {
+    // Synthetic unit inputs only.
+    const probs = [0.3, 0.25, 0.45, 0, 0];
+    const legacy = normalizeMetadata({});
+    expect(evaluateTriageFromProbs(probs, legacy.referable_threshold).isReferable).toBe(true);
+    for (const cutoff of [0.45, 0.46]) {
+      const meta = normalizeMetadata({ temperature: 1, referable_threshold: cutoff });
+      expect(evaluateTriageFromProbs(probs, meta.referable_threshold).isReferable).toBe(cutoff === 0.45);
+    }
+    expect(evaluateTriageFromProbs([0.6, 0, 0.4, 0, 0], 0.4).isReferable).toBe(true);
+  });
+
+  it('loads the fold 0 Student_KD calibration from the shipped metadata', () => {
+    const meta = normalizeMetadata(JSON.parse(readFileSync('public/models/model_metadata.json', 'utf8')));
+    expect(meta.temperature).toBe(1.0336);
+    expect(meta.referable_threshold).toBe(0.493593);
+    expect(evaluateTriageFromProbs([0.505, 0, 0.495, 0, 0], meta.referable_threshold).isReferable).toBe(true);
+  });
+
+  it('rejects invalid calibration metadata', () => {
+    for (const value of [-1, 1.1, NaN, null, '0.4']) {
+      expect(() => normalizeMetadata({ temperature: 1, referable_threshold: value })).toThrow();
+    }
+    expect(() => normalizeMetadata({ referable_threshold: 0.4 })).toThrow();
   });
 
   it('implements sensitivity-first referable DR triage rule', () => {

@@ -1,0 +1,5 @@
+Model,Stage,N_Folds,QWK_mean,QWK_sd,Acc_mean,Acc_sd,Macro-F1_mean,Macro-F1_sd,Ref-Sens (at t)_mean,Ref-Sens (at t)_sd,Ref-Spec (at t)_mean,Ref-Spec (at t)_sd,Ref-Sens (t=0.5)_mean,Ref-Sens (t=0.5)_sd,Ref-Spec (t=0.5)_mean,Ref-Spec (t=0.5)_sd,Ref-AUROC_mean,Ref-AUROC_sd,ECE_mean,ECE_sd
+Student_LogitOnly,uncalibrated,5,0.6193,0.0271,0.4705,0.0059,0.4033,0.0158,0.8563,0.0217,0.7617,0.0151,0.8563,0.0217,0.7617,0.0151,0.8618,0.0081,0.2297,0.0448
+Student_LogitOnly,calibrated,5,0.6193,0.0271,0.4705,0.0059,0.4033,0.0158,0.9114,0.0081,0.6943,0.0172,0.857,0.0223,0.7637,0.0166,0.8619,0.008,0.2418,0.0169
+Student_FeatOnly,uncalibrated,5,0.606,0.0196,0.4667,0.0181,0.3912,0.0151,0.8854,0.0175,0.7099,0.0393,0.8854,0.0175,0.7099,0.0393,0.853,0.0068,0.2577,0.0556
+Student_FeatOnly,calibrated,5,0.606,0.0196,0.4667,0.0181,0.3912,0.0151,0.9139,0.0138,0.6653,0.0433,0.8873,0.0166,0.7088,0.0409,0.8531,0.0068,0.2137,0.022
