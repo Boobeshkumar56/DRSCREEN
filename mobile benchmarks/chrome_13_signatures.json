@@ -1,0 +1,275 @@
+[
+  {
+    "filename": "deepdrid_2_r2.jpg",
+    "id": 1,
+    "grade": 0,
+    "isReferable": false,
+    "referableScore": 0.28364212883228535,
+    "probs": [
+      0.6149572889437375,
+      0.10140058222397726,
+      0.21293695062374954,
+      0.019311280173946326,
+      0.051393898034589505
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6859255420918368,
+      "meanBrightness": 89.02011799401711,
+      "overexposedFrac": 0,
+      "laplacianVar": 225.12730467296922
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "deepdrid_311_r2.jpg",
+    "id": 2,
+    "grade": 0,
+    "isReferable": false,
+    "referableScore": 0.14154069788905185,
+    "probs": [
+      0.7943253461000238,
+      0.06413395601092421,
+      0.09626713857535121,
+      0.019733450190220915,
+      0.025540109123479742
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6460459183673469,
+      "meanBrightness": 19.660007218658702,
+      "overexposedFrac": 0,
+      "laplacianVar": 7.491421997767038
+    },
+    "lowQualityOverride": true
+  },
+  {
+    "filename": "deepdrid_5_l1.jpg",
+    "id": 3,
+    "grade": 0,
+    "isReferable": false,
+    "referableScore": 0.025835688434801878,
+    "probs": [
+      0.9179450472355948,
+      0.056219264329603336,
+      0.01678300157350097,
+      0.002954475482093819,
+      0.0060982113792070886
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6861049107142857,
+      "meanBrightness": 112.85587062104122,
+      "overexposedFrac": 0,
+      "laplacianVar": 158.9163557040101
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "deepdrid_6_r1.jpg",
+    "id": 4,
+    "grade": 2,
+    "isReferable": true,
+    "referableScore": 0.6268837212830742,
+    "probs": [
+      0.3020096324733493,
+      0.0711066462435763,
+      0.43093022277345056,
+      0.09860158872235565,
+      0.09735190978726807
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6777941645408163,
+      "meanBrightness": 45.78358149313486,
+      "overexposedFrac": 0,
+      "laplacianVar": 20.18071467989364
+    },
+    "lowQualityOverride": true
+  },
+  {
+    "filename": "deepdrid_87_l2.jpg",
+    "id": 5,
+    "grade": 4,
+    "isReferable": true,
+    "referableScore": 0.6618174590126956,
+    "probs": [
+      0.29457939618100343,
+      0.043603144806300884,
+      0.0902336033649643,
+      0.027186511409282643,
+      0.5443973442384487
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6805644132653061,
+      "meanBrightness": 75.21804987115279,
+      "overexposedFrac": 0,
+      "laplacianVar": 27.231798779505326
+    },
+    "lowQualityOverride": true
+  },
+  {
+    "filename": "idrid_train_IDRiD_003.jpg",
+    "id": 6,
+    "grade": 2,
+    "isReferable": true,
+    "referableScore": 0.9403996566060903,
+    "probs": [
+      0.0009579285243051992,
+      0.05864241486960448,
+      0.888853094304817,
+      0.0424357597331786,
+      0.009110802568094701
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6916055484693877,
+      "meanBrightness": 75.52333718517613,
+      "overexposedFrac": 0,
+      "laplacianVar": 68.46534316315292
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_005.jpg",
+    "id": 7,
+    "grade": 4,
+    "isReferable": true,
+    "referableScore": 0.9694929448516363,
+    "probs": [
+      0.0032141469173562185,
+      0.027292908231007502,
+      0.14341247976474372,
+      0.011805606185039135,
+      0.8142748589018534
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6924426020408163,
+      "meanBrightness": 102.00862505756909,
+      "overexposedFrac": 0,
+      "laplacianVar": 130.80643562876415
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_006.jpg",
+    "id": 8,
+    "grade": 2,
+    "isReferable": true,
+    "referableScore": 0.9476588797708593,
+    "probs": [
+      0.009889373283131563,
+      0.042451746946009124,
+      0.5127813817611905,
+      0.3807840246494294,
+      0.05409347336023943
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6916055484693877,
+      "meanBrightness": 81.82245020459959,
+      "overexposedFrac": 0,
+      "laplacianVar": 94.89432538959123
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_028.jpg",
+    "id": 9,
+    "grade": 3,
+    "isReferable": true,
+    "referableScore": 0.9974648119637761,
+    "probs": [
+      0.001638479471088142,
+      0.0008967085651358383,
+      0.05740081885815356,
+      0.6619857868464939,
+      0.27807820625912866
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6921436543367347,
+      "meanBrightness": 87.99081997754254,
+      "overexposedFrac": 0,
+      "laplacianVar": 125.96095657134346
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_079.jpg",
+    "id": 10,
+    "grade": 1,
+    "isReferable": false,
+    "referableScore": 0.15097812328973806,
+    "probs": [
+      0.06965724280151507,
+      0.779364633908747,
+      0.14121033185445445,
+      0.00689375857640712,
+      0.0028740328588765097
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6921835140306123,
+      "meanBrightness": 89.816820765313,
+      "overexposedFrac": 0,
+      "laplacianVar": 139.05413346285908
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_111.jpg",
+    "id": 11,
+    "grade": 1,
+    "isReferable": true,
+    "referableScore": 0.5677794852912761,
+    "probs": [
+      0.06874896388646375,
+      0.36347155082226007,
+      0.31085727128355456,
+      0.05794242529460716,
+      0.19897978871311442
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6921037946428571,
+      "meanBrightness": 73.30161203098181,
+      "overexposedFrac": 0,
+      "laplacianVar": 63.265592720502255
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_138.jpg",
+    "id": 12,
+    "grade": 0,
+    "isReferable": false,
+    "referableScore": 0.012533497615728252,
+    "probs": [
+      0.8971501318268493,
+      0.09031637055742256,
+      0.009221949892986908,
+      0.0017666801459240867,
+      0.0015448675768172568
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6918845663265306,
+      "meanBrightness": 83.60313192764164,
+      "overexposedFrac": 0,
+      "laplacianVar": 103.64803884694436
+    },
+    "lowQualityOverride": false
+  },
+  {
+    "filename": "idrid_train_IDRiD_248.jpg",
+    "id": 13,
+    "grade": 0,
+    "isReferable": false,
+    "referableScore": 0.2989963337956007,
+    "probs": [
+      0.4361589719344812,
+      0.264844694269918,
+      0.2798952341633398,
+      0.009288933242924537,
+      0.009812166389336394
+    ],
+    "qualityMetrics": {
+      "retinaCoverage": 0.6919642857142857,
+      "meanBrightness": 105.40205648041352,
+      "overexposedFrac": 0,
+      "laplacianVar": 231.8912527621696
+    },
+    "lowQualityOverride": false
+  }
+]

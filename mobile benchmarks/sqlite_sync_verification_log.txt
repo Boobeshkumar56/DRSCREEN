@@ -1,0 +1,40 @@
+=== SQLITE SYNCHRONIZATION VERIFICATION LOG ===
+Database path: /tmp/drscreen_phone_bench.db
+Tables: ['push_subscriptions', 'screenings']
+Total rows in screenings: 26
+Total rows in push_subscriptions: 0
+Mobile 1 Track B (online) synced: 13 / 13
+Mobile 2 Track B (online) synced: 13 / 13
+Mobile 1 Track A (offline) premature syncs: 0 / 10
+Mobile 2 Track A (offline) premature syncs: 0 / 10
+Mobile 1 Track B: isReferable=5/13, notificationEligible=5/13, pushDeliveryEnabled=0/13, referable==notifEligible mismatches=0
+Mobile 2 Track B: isReferable=7/13, notificationEligible=7/13, pushDeliveryEnabled=0/13, referable==notifEligible mismatches=0
+
+--- Synced SQLite Rows (26 rows, ordered by synced_at) ---
+idx | source_device | client_id | patient_code | grade | class_name | conf | referable | lq_ovr | inf_ms | captured_at | synced_at
+01 | Mobile 2 (Track B) | 6c4ea8c0-ea62-4671-b7ab-9dbaf35396e8 | PHC-2026-7023 | G0 | No DR        | 0.847285 | False | False | 130.50 | 2026-12-30 12:59:48.082000 | 2026-12-30 13:01:41.729011
+02 | Mobile 2 (Track B) | 2e5800d1-54c8-4a1d-873e-ca56c9023959 | PHC-2026-5064 | G0 | No DR        | 0.443045 | False | False |  99.40 | 2026-12-30 13:00:07.937000 | 2026-12-30 13:01:42.654680
+03 | Mobile 2 (Track B) | e9fdee3f-c28a-4815-82f9-a5903e546afa | PHC-2026-3987 | G0 | No DR        | 0.847401 | False | True  | 129.90 | 2026-12-30 13:00:25.912000 | 2026-12-30 13:01:43.007553
+04 | Mobile 2 (Track B) | cb2e2496-1904-4887-90c7-d376a2921668 | PHC-2026-5479 | G1 | Mild NPDR    | 0.369052 | True  | False |  99.20 | 2026-12-30 13:00:38.351000 | 2026-12-30 13:01:43.288083
+05 | Mobile 2 (Track B) | 1123a340-e4d9-4e9a-a231-d601d8c56b47 | PHC-2026-8689 | G0 | No DR        | 0.918968 | False | False |  99.90 | 2026-12-30 13:00:51.412000 | 2026-12-30 13:01:43.612659
+06 | Mobile 2 (Track B) | d6d05601-6eb9-4d9e-a821-e65a8cc01b81 | PHC-2026-4681 | G0 | No DR        | 0.633278 | False | True  | 152.70 | 2026-12-30 13:01:10.417000 | 2026-12-30 13:01:43.971922
+07 | Mobile 2 (Track B) | 219a9589-6309-4a10-8d02-9dcfc1c60897 | PHC-2026-5270 | G4 | Proliferative DR | 0.553625 | True  | True  | 156.20 | 2026-12-30 12:57:32.640000 | 2026-12-30 13:02:17.417704
+08 | Mobile 2 (Track B) | 55b9edaf-1d25-49b8-90aa-b264ceb30a77 | PHC-2026-1590 | G2 | Moderate NPDR | 0.893070 | True  | False |  99.80 | 2026-12-30 12:58:04.703000 | 2026-12-30 13:02:17.999375
+09 | Mobile 2 (Track B) | e8128161-0e5c-4598-b753-c9fc305c0fa1 | PHC-2026-7316 | G2 | Moderate NPDR | 0.607081 | True  | False | 130.60 | 2026-12-30 12:58:28.563000 | 2026-12-30 13:02:18.288954
+10 | Mobile 2 (Track B) | 0dbfa3b5-ff94-472e-96ef-724fa20d2480 | PHC-2026-2989 | G4 | Proliferative DR | 0.907909 | True  | False | 105.30 | 2026-12-30 12:58:48.573000 | 2026-12-30 13:02:18.571041
+11 | Mobile 2 (Track B) | 2505f010-fab5-449d-8f07-8f572e264784 | PHC-2026-5595 | G4 | Proliferative DR | 0.907909 | True  | False | 129.40 | 2026-12-30 12:59:03.553000 | 2026-12-30 13:02:18.853253
+12 | Mobile 2 (Track B) | 3ed77aa5-1952-4034-90a1-b139912aadd8 | PHC-2026-3885 | G3 | Severe NPDR  | 0.683917 | True  | False | 129.50 | 2026-12-30 12:59:19.685000 | 2026-12-30 13:02:19.154740
+13 | Mobile 2 (Track B) | 0ef702ce-576e-474d-929d-b7b702ab5e61 | PHC-2026-7912 | G1 | Mild NPDR    | 0.758384 | False | False | 102.30 | 2026-12-30 12:59:36.212000 | 2026-12-30 13:02:19.485374
+14 | Mobile 1 (Track B) | 8130301f-748f-44ee-b6e9-08e722df0463 | PHC-2026-7814 | G0 | No DR        | 0.847401 | False | True  |  92.80 | 2026-12-30 12:57:33.867000 | 2026-12-30 13:02:20.636061
+15 | Mobile 1 (Track B) | 4acf4b84-4396-4286-abc8-4de44ae32b1b | PHC-2026-1738 | G0 | No DR        | 0.635924 | False | False |  94.50 | 2026-12-30 12:58:06.099000 | 2026-12-30 13:02:21.227688
+16 | Mobile 1 (Track B) | b58d2724-a01c-4ef6-8411-eb149898fce2 | PHC-2026-4321 | G0 | No DR        | 0.918968 | False | False |  93.50 | 2026-12-30 12:58:32.518000 | 2026-12-30 13:02:21.948536
+17 | Mobile 1 (Track B) | ce00042a-f311-4187-ac5e-25b5db4968d6 | PHC-2026-9007 | G0 | No DR        | 0.633278 | False | True  |  93.50 | 2026-12-30 12:58:49.631000 | 2026-12-30 13:02:22.446845
+18 | Mobile 1 (Track B) | 805ae9b0-0104-4666-900a-2f9195c916c8 | PHC-2026-8463 | G0 | No DR        | 0.633278 | False | True  |  94.20 | 2026-12-30 12:59:05.423000 | 2026-12-30 13:02:22.926214
+19 | Mobile 1 (Track B) | 288ef3f4-2044-4c4c-a112-e2deea7e2db3 | PHC-2026-2700 | G4 | Proliferative DR | 0.553625 | True  | True  |  93.70 | 2026-12-30 12:59:21.351000 | 2026-12-30 13:02:23.353046
+20 | Mobile 1 (Track B) | 627c3b2a-af93-4ddf-8a08-3981b1b984e8 | PHC-2026-9066 | G2 | Moderate NPDR | 0.893070 | True  | False |  93.60 | 2026-12-30 12:59:37.527000 | 2026-12-30 13:02:23.842827
+21 | Mobile 1 (Track B) | 275d11f3-2c1b-401c-844f-c59885b713a5 | PHC-2026-6589 | G4 | Proliferative DR | 0.907909 | True  | False |  95.00 | 2026-12-30 12:59:49.403000 | 2026-12-30 13:02:24.275412
+22 | Mobile 1 (Track B) | e695ceef-3a23-4d02-9f0d-55cd3c04f14d | PHC-2026-4157 | G3 | Severe NPDR  | 0.683917 | True  | False |  95.70 | 2026-12-30 13:00:09.319000 | 2026-12-30 13:02:24.726588
+23 | Mobile 1 (Track B) | 54528cb1-465e-4316-b659-57db2ef7cc8a | PHC-2026-9715 | G1 | Mild NPDR    | 0.758384 | False | False |  93.10 | 2026-12-30 13:00:27.197000 | 2026-12-30 13:02:25.211787
+24 | Mobile 1 (Track B) | ae615bf6-e585-4c4d-be0e-35bef93bcd56 | PHC-2026-3490 | G1 | Mild NPDR    | 0.369052 | True  | False |  93.60 | 2026-12-30 13:00:39.130000 | 2026-12-30 13:02:25.653471
+25 | Mobile 1 (Track B) | 815792ab-9772-4207-ba2e-5e329e463791 | PHC-2026-6667 | G0 | No DR        | 0.847285 | False | False |  93.50 | 2026-12-30 13:00:52.919000 | 2026-12-30 13:02:26.964087
+26 | Mobile 1 (Track B) | 4d185668-2703-458c-9c13-828170a61d8a | PHC-2026-8356 | G0 | No DR        | 0.443045 | False | False |  94.30 | 2026-12-30 13:01:10.522000 | 2026-12-30 13:02:27.446574
