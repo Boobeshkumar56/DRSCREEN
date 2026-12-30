@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRScreen Physical-Device Mobile Benchmark Recorder (JMBE)</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#38bdf8; --ok:#22c55e; --warn:#f59e0b; --border:#334155; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    h1 { font-size: 1.25rem; margin: 0 0 6px; color: var(--accent); }
+    h2 { font-size: 1.05rem; margin: 18px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    p.note { font-size: 0.85rem; color: var(--muted); margin: 4px 0 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 2px; }
+    input, select, textarea { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: #0b1220; color: var(--text); font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 5px; text-align: left; }
+    th { background: #0b1220; color: var(--accent); }
+    .btn { display: inline-block; background: var(--accent); color: #082f49; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 0.9rem; margin-right: 8px; margin-top: 8px; }
+    .btn.ok { background: var(--ok); color: #052e16; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #0b1220; border: 1px solid var(--border); font-size: 0.8rem; margin-right: 6px; }
+    .scroll { overflow-x: auto; }
+    pre { background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 10px; overflow-x: auto; font-size: 0.78rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>DRScreen Physical-Device Mobile Benchmark Recorder</h1>
+  <p class="note">Run manually on physical <strong>Android Chrome</strong> and <strong>iOS Safari</strong>. Never substitute desktop DevTools emulation. Repeated runs (precision) and independent public retinal images (agreement &amp; generalization) are kept strictly separate.</p>
+
+  <div class="card">
+    <h2>1. Device, OS, Browser &amp; Build Metadata</h2>
+    <div class="grid">
+      <div><label>Device Model (exact)</label><input id="deviceModel" placeholder="e.g., Pixel 7a / iPhone 15" /></div>
+      <div><label>Processor / SoC</label><input id="soc" placeholder="e.g., Tensor G2 / A16 Bionic" /></div>
+      <div><label>System RAM (GB)</label><input id="ramGb" type="number" step="0.5" placeholder="e.g., 8" /></div>
+      <div><label>OS Version</label><input id="osVersion" placeholder="e.g., Android 14 / iOS 18.2" /></div>
+      <div><label>Browser &amp; Exact Version</label><input id="browserVer" placeholder="e.g., Chrome 131.0 / Safari 18.2" /></div>
+      <div><label>Launch Mode</label><select id="launchMode"><option value="installed_pwa">Installed PWA (Standalone)</option><option value="browser_tab">Browser Tab</option></select></div>
+      <div><label>App Build Identifier (from Settings)</label><input id="appBuildId" placeholder="e.g., 20261230T..." /></div>
+      <div><label>Deployed Model SHA-256 Prefix</label><input id="modelHash" value="ca00c12c5b235f89" /></div>
+    </div>
+    <p class="note" id="autoUa"></p>
+  </div>
+
+  <div class="card">
+    <h2>2. Lifecycle Timings (ms)</h2>
+    <div class="grid">
+      <div><label>Cold Model Loading Time (ms, clean profile / Incognito)</label><input id="coldLoadMs" type="number" step="1" /></div>
+      <div><label>Offline Restart Time (ms, Airplane Mode reopen to Model Ready)</label><input id="offlineRestartMs" type="number" step="1" /></div>
+      <div><label>Offline Report Render Time (ms)</label><input id="offlineReportMs" type="number" step="1" /></div>
+      <div><label>Online Backend Sync Behavior</label><select id="syncBehavior"><option value="not_run">Not Tested</option><option value="pass_no_dup">Synced Online + Zero Duplicates on Retry</option><option value="failed">Failed (describe below)</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Track A — Repeated Timing Runs (1 Fixed Image × 10 Runs)</h2>
+    <p class="note">Record 10 consecutive runs on the same reference image (e.g., <code>IDRiD_028.jpg</code>) without clearing caches, starting after warm model ready. Used ONLY for latency distribution (median &amp; p95).</p>
+    <div class="scroll">
+      <table id="repeatTable">
+        <thead><tr><th>Run</th><th>Quality Gate (ms)</th><th>Preprocess (ms)</th><th>Inference (ms)</th><th>CAM (ms)</th><th>End-to-End (ms)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="repeatSummary" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>4. Track B — Independent Public Retinal Image Pack</h2>
+    <p class="note">Load <code>mobile_benchmark_reference_pack.json</code> (optional, auto-fills expected Python FP16 predictions) or record results for each independent image.</p>
+    <input type="file" id="packFile" accept=".json" />
+    <div class="scroll">
+      <table id="indepTable">
+        <thead><tr><th>Image ID</th><th>Expected Qual / Grade / Ref</th><th>Obs Quality Pass?</th><th>Obs Grade</th><th>Obs Ref?</th><th>Qual (ms)</th><th>Inf (ms)</th><th>CAM (ms)</th><th>Total (ms)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div id="indepSummary" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <h2>5. Notes &amp; Export</h2>
+    <textarea id="notes" rows="3" placeholder="Thermal throttling, memory pressure, Tamil report rendering, Web Push delivery, or UI notes..."></textarea>
+    <button class="btn" onclick="recomputeAll()">Compute Summary</button>
+    <button class="btn ok" onclick="downloadJson()">Download Benchmark JSON</button>
+    <button class="btn" onclick="copyMarkdown()">Copy Markdown Summary</button>
+    <pre id="outputPreview"></pre>
+  </div>
+</div>
+
+<script>
+const DEFAULT_PACK = [
+  { image_id: 'pack_01_grade0', license: 'CC-BY-4.0 / CC-BY-SA-4.0', expected_quality_pass: true, expected_grade: 0, expected_referable: false }
+];
+let currentPack = DEFAULT_PACK;
+
+document.getElementById('autoUa').textContent =
+  `Navigator detected: UA="${navigator.userAgent}" | hardwareConcurrency=${navigator.hardwareConcurrency ?? 'N/A'} | deviceMemory=${navigator.deviceMemory ?? 'N/A'} GB | online=${navigator.onLine}`;
+
+function percentile(arr, p) {
+  const nums = arr.filter(Number.isFinite).slice().sort((a, b) => a - b);
+  if (!nums.length) return null;
+  const idx = (nums.length - 1) * (p / 100);
+  const lo = Math.floor(idx), hi = Math.ceil(idx);
+  if (lo === hi) return nums[lo];
+  return nums[lo] + (nums[hi] - nums[lo]) * (idx - lo);
+}
+
+function stats(arr) {
+  const nums = arr.filter(Number.isFinite);
+  if (!nums.length) return { n: 0, median_ms: null, p95_ms: null, min_ms: null, max_ms: null };
+  return {
+    n: nums.length,
+    median_ms: Number(percentile(nums, 50).toFixed(2)),
+    p95_ms: Number(percentile(nums, 95).toFixed(2)),
+    min_ms: Number(Math.min(...nums).toFixed(2)),
+    max_ms: Number(Math.max(...nums).toFixed(2))
+  };
+}
+
+function buildRepeatRows() {
+  const tb = document.querySelector('#repeatTable tbody');
+  tb.innerHTML = '';
+  for (let i = 1; i <= 10; i++) {
+    tb.insertAdjacentHTML('beforeend',
+      `<tr><td>#${i}</td>` +
+      `<td><input type="number" step="0.1" class="r-q" data-i="${i}"></td>` +
+      `<td><input type="number" step="0.1" class="r-p" data-i="${i}"></td>` +
+      `<td><input type="number" step="0.1" class="r-inf" data-i="${i}"></td>` +
+      `<td><input type="number" step="0.1" class="r-cam" data-i="${i}"></td>` +
+      `<td><input type="number" step="0.1" class="r-tot" data-i="${i}"></td></tr>`);
+  }
+}
+
+function buildIndepRows(pack) {
+  currentPack = pack;
+  const tb = document.querySelector('#indepTable tbody');
+  tb.innerHTML = '';
+  pack.forEach((item, idx) => {
+    const exp = `${item.expected_quality_pass ? 'PASS' : 'FAIL'} / G${item.expected_grade ?? '?'} / ${item.expected_referable === null ? '?' : (item.expected_referable ? 'REF' : 'NON-REF')}`;
+    tb.insertAdjacentHTML('beforeend',
+      `<tr><td><strong>${item.image_id}</strong><br><small>${item.condition || ''}</small></td>` +
+      `<td>${exp}</td>` +
+      `<td><select class="i-qpass" data-idx="${idx}"><option value="">--</option><option value="true">PASS</option><option value="false">FAIL</option></select></td>` +
+      `<td><select class="i-grade" data-idx="${idx}"><option value="">--</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="NA">Rejected/NA</option></select></td>` +
+      `<td><select class="i-ref" data-idx="${idx}"><option value="">--</option><option value="true">REF</option><option value="false">NON-REF</option><option value="NA">NA</option></select></td>` +
+      `<td><input type="number" step="0.1" class="i-qms" data-idx="${idx}"></td>` +
+      `<td><input type="number" step="0.1" class="i-ims" data-idx="${idx}"></td>` +
+      `<td><input type="number" step="0.1" class="i-cms" data-idx="${idx}"></td>` +
+      `<td><input type="number" step="0.1" class="i-tms" data-idx="${idx}"></td></tr>`);
+  });
+}
+
+document.getElementById('packFile').addEventListener('change', async (e) => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const parsed = JSON.parse(await f.text());
+  buildIndepRows(parsed.images || parsed);
+  recomputeAll();
+});
+
+function numOrNull(el) {
+  const v = el?.value?.trim();
+  return v === '' || v == null ? null : Number(v);
+}
+
+function collectPayload() {
+  const repeatRuns = [];
+  for (let i = 1; i <= 10; i++) {
+    repeatRuns.push({
+      run: i,
+      quality_gate_ms: numOrNull(document.querySelector(`.r-q[data-i="${i}"]`)),
+      preprocess_ms: numOrNull(document.querySelector(`.r-p[data-i="${i}"]`)),
+      inference_ms: numOrNull(document.querySelector(`.r-inf[data-i="${i}"]`)),
+      cam_ms: numOrNull(document.querySelector(`.r-cam[data-i="${i}"]`)),
+      end_to_end_ms: numOrNull(document.querySelector(`.r-tot[data-i="${i}"]`)),
+    });
+  }
+  const indepRuns = currentPack.map((item, idx) => {
+    const qv = document.querySelector(`.i-qpass[data-idx="${idx}"]`).value;
+    const gv = document.querySelector(`.i-grade[data-idx="${idx}"]`).value;
+    const rv = document.querySelector(`.i-ref[data-idx="${idx}"]`).value;
+    const obs_qpass = qv === '' ? null : qv === 'true';
+    const obs_grade = (gv === '' || gv === 'NA') ? null : Number(gv);
+    const obs_ref = (rv === '' || rv === 'NA') ? null : rv === 'true';
+    return {
+      image_id: item.image_id,
+      expected_quality_pass: item.expected_quality_pass,
+      expected_grade: item.expected_grade,
+      expected_referable: item.expected_referable,
+      observed_quality_pass: obs_qpass,
+      observed_grade: obs_grade,
+      observed_referable: obs_ref,
+      quality_gate_ms: numOrNull(document.querySelector(`.i-qms[data-idx="${idx}"]`)),
+      inference_ms: numOrNull(document.querySelector(`.i-ims[data-idx="${idx}"]`)),
+      cam_ms: numOrNull(document.querySelector(`.i-cms[data-idx="${idx}"]`)),
+      end_to_end_ms: numOrNull(document.querySelector(`.i-tms[data-idx="${idx}"]`)),
+    };
+  });
+
+  const qAgreeList = indepRuns.filter(r => r.observed_quality_pass !== null && r.expected_quality_pass !== null);
+  const gAgreeList = indepRuns.filter(r => r.observed_grade !== null && r.expected_grade !== null);
+  const refAgreeList = indepRuns.filter(r => r.observed_referable !== null && r.expected_referable !== null);
+
+  return {
+    schema_version: 'drscreen_jmbe_mobile_benchmark_v1',
+    recorded_at_iso: new Date().toISOString(),
+    device: {
+      device_model: document.getElementById('deviceModel').value.trim(),
+      processor_soc: document.getElementById('soc').value.trim(),
+      ram_gb: numOrNull(document.getElementById('ramGb')),
+      os_version: document.getElementById('osVersion').value.trim(),
+      browser_version: document.getElementById('browserVer').value.trim(),
+      launch_mode: document.getElementById('launchMode').value,
+      user_agent: navigator.userAgent,
+      app_build_id: document.getElementById('appBuildId').value.trim(),
+      model_sha256_prefix: document.getElementById('modelHash').value.trim(),
+    },
+    lifecycle_ms: {
+      cold_model_load_ms: numOrNull(document.getElementById('coldLoadMs')),
+      offline_restart_ms: numOrNull(document.getElementById('offlineRestartMs')),
+      offline_report_render_ms: numOrNull(document.getElementById('offlineReportMs')),
+      online_sync_status: document.getElementById('syncBehavior').value,
+    },
+    track_a_repeated_runs: {
+      runs: repeatRuns,
+      summary: {
+        quality_gate_ms: stats(repeatRuns.map(r => r.quality_gate_ms)),
+        preprocess_ms: stats(repeatRuns.map(r => r.preprocess_ms)),
+        inference_ms: stats(repeatRuns.map(r => r.inference_ms)),
+        cam_ms: stats(repeatRuns.map(r => r.cam_ms)),
+        end_to_end_ms: stats(repeatRuns.map(r => r.end_to_end_ms)),
+      }
+    },
+    track_b_independent_images: {
+      evaluations: indepRuns,
+      summary: {
+        n_images: indepRuns.length,
+        quality_gate_agreement_frac: qAgreeList.length ? qAgreeList.filter(r => r.observed_quality_pass === r.expected_quality_pass).length / qAgreeList.length : null,
+        prediction_grade_agreement_frac: gAgreeList.length ? gAgreeList.filter(r => r.observed_grade === r.expected_grade).length / gAgreeList.length : null,
+        referral_agreement_frac: refAgreeList.length ? refAgreeList.filter(r => r.observed_referable === r.expected_referable).length / refAgreeList.length : null,
+        quality_gate_ms: stats(indepRuns.map(r => r.quality_gate_ms)),
+        inference_ms: stats(indepRuns.map(r => r.inference_ms)),
+        cam_ms: stats(indepRuns.map(r => r.cam_ms)),
+        end_to_end_ms: stats(indepRuns.map(r => r.end_to_end_ms)),
+      }
+    },
+    notes: document.getElementById('notes').value.trim(),
+  };
+}
+
+function recomputeAll() {
+  const payload = collectPayload();
+  const rs = payload.track_a_repeated_runs.summary;
+  document.getElementById('repeatSummary').innerHTML =
+    `<span class="pill">Repeat Inf median=${rs.inference_ms.median_ms ?? '--'} ms / p95=${rs.inference_ms.p95_ms ?? '--'} ms</span>` +
+    `<span class="pill">Repeat Total median=${rs.end_to_end_ms.median_ms ?? '--'} ms / p95=${rs.end_to_end_ms.p95_ms ?? '--'} ms</span>`;
+  const is = payload.track_b_independent_images.summary;
+  document.getElementById('indepSummary').innerHTML =
+    `<span class="pill">Grade Agree=${is.prediction_grade_agreement_frac !== null ? (is.prediction_grade_agreement_frac * 100).toFixed(1) + '%' : '--'}</span>` +
+    `<span class="pill">Referral Agree=${is.referral_agreement_frac !== null ? (is.referral_agreement_frac * 100).toFixed(1) + '%' : '--'}</span>` +
+    `<span class="pill">Indep Total median=${is.end_to_end_ms.median_ms ?? '--'} ms / p95=${is.end_to_end_ms.p95_ms ?? '--'} ms</span>`;
+  document.getElementById('outputPreview').textContent = JSON.stringify(payload, null, 2);
+  return payload;
+}
+
+function downloadJson() {
+  const payload = recomputeAll();
+  const slug = (payload.device.device_model || 'device').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `drscreen_mobile_benchmark_${slug}.json`;
+  a.click();
+}
+
+async function copyMarkdown() {
+  const p = recomputeAll();
+  const rs = p.track_a_repeated_runs.summary;
+  const is = p.track_b_independent_images.summary;
+  const md = [
+    `### Physical Device: ${p.device.device_model} (${p.device.os_version}, ${p.device.browser_version})`,
+    `- SoC/RAM: ${p.device.processor_soc} / ${p.device.ram_gb} GB | Mode: ${p.device.launch_mode} | Build: ${p.device.app_build_id} | Model: ${p.device.model_sha256_prefix}`,
+    `- Cold Load: ${p.lifecycle_ms.cold_model_load_ms} ms | Offline Restart: ${p.lifecycle_ms.offline_restart_ms} ms | Offline Report: ${p.lifecycle_ms.offline_report_render_ms} ms | Sync: ${p.lifecycle_ms.online_sync_status}`,
+    `- Track A Repeat (${rs.end_to_end_ms.n} runs): Quality med=${rs.quality_gate_ms.median_ms} p95=${rs.quality_gate_ms.p95_ms} ms; Inf med=${rs.inference_ms.median_ms} p95=${rs.inference_ms.p95_ms} ms; CAM med=${rs.cam_ms.median_ms} p95=${rs.cam_ms.p95_ms} ms; Total med=${rs.end_to_end_ms.median_ms} p95=${rs.end_to_end_ms.p95_ms} ms`,
+    `- Track B Independent (${is.n_images} imgs): Grade agree=${is.prediction_grade_agreement_frac}; Ref agree=${is.referral_agreement_frac}; Total med=${is.end_to_end_ms.median_ms} p95=${is.end_to_end_ms.p95_ms} ms`,
+  ].join('\n');
+  await navigator.clipboard?.writeText(md);
+  document.getElementById('outputPreview').textContent = md + '\n\n' + JSON.stringify(p, null, 2);
+}
+
+buildRepeatRows();
+buildIndepRows(DEFAULT_PACK);
+</script>
+</body>
+</html>

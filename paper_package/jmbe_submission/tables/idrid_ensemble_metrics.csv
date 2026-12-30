@@ -1,0 +1,6 @@
+Model,qwk,accuracy,macro_f1,ref_auroc,ece
+Teacher_ResNet152,0.7758,0.5426,0.4838,0.9475,0.1064
+Student_Baseline,0.7421,0.5097,0.4403,0.9383,0.1245
+Student_LogitOnly,0.7406,0.5233,0.4658,0.9437,0.1513
+Student_FeatOnly,0.7449,0.5252,0.4509,0.9428,0.095
+Student_KD,0.7638,0.5446,0.4834,0.9502,0.1249

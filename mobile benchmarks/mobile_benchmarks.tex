@@ -1,0 +1,159 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=14mm,top=14mm,bottom=15mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{array}
+
+\definecolor{accent}{HTML}{1E3A8A}
+\definecolor{muted}{HTML}{4B5563}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  pdftitle={DRScreen Physical Mobile Device Benchmark Report},
+  pdfauthor={DRScreen Validation Package}
+}
+
+\pagestyle{plain}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+
+\begin{document}
+
+{\LARGE\bfseries\color{accent} DRScreen Physical Smartphone Benchmark Report}\\[4pt]
+{\small\color{muted}
+Standalone On-Device Validation Report (Android 15 Physical Hardware vs.\ Desktop Emulation Baseline) \\
+Application Build: \texttt{20261230T120751Z} \quad|\quad Model: \texttt{/models/drscreen\_student\_fp16.onnx} (5.71 MiB / 5,991,308 B) \\
+ONNX SHA-256: \texttt{\footnotesize ca00c12c5b235f899a628bbcfaac432871da3d7ef95d10a7f5e04ecebb44fe0c}
+}
+
+\vspace{4pt}
+\hrule
+\vspace{6pt}
+
+\section*{1. Evaluated Hardware, Software Build, and Startup Telemetry}
+
+Two physical Android 15 smartphones executed the production DRScreen Progressive Web App (\texttt{buildVersion = 20261230T120751Z}) running the deployed single-model Fold-0 student FP16 ONNX graph (\texttt{drscreen\_student\_fp16.onnx}) on the client-side WebAssembly SIMD runtime (\texttt{ort-wasm-simd-threaded.wasm}). Both devices completed Track~A (10 repeated offline screenings on \texttt{idrid\_train\_IDRiD\_028.jpg} with wireless radios off after Service Worker installation) and Track~B (13 online screening runs across the multi-grade reference kit with automatic FastAPI SQLite synchronization). Desktop Linux headless Chrome telemetry is reported strictly as a reference emulation baseline; iOS Safari physical benchmarking remains unmeasured.
+
+\begin{table}[h!]
+\centering
+\caption{Physical device specifications, browser versions, and offline session initialization timings.}
+\vspace{3pt}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{2.45cm} >{\raggedright\arraybackslash}p{3.1cm} r @{}}
+\toprule
+\textbf{Platform} & \textbf{Hardware / RAM} & \textbf{Processor / SoC} & \textbf{OS / Browser} & \textbf{Execution Mode} & \textbf{Init: Load / Ready} \\
+\midrule
+Mobile 1 & Tecno 50s (6 GB + 12 GB vRAM) & MediaTek Dimensity$^{*}$ & Android 15 / Chrome 159.0 & Physical Device (HTTPS + Offline SW) & 2,230.7 / 2,316.6 ms \\
+Mobile 2 & Infinix Hot 30 (4 GB RAM) & Unspecified by tester & Android 15 / Chrome 158.0 & Physical Device (HTTPS + Offline SW) & 1,684.9 / 1,897.0 ms \\
+Desktop Ref$^{\S}$ & Linux PC (16 GB RAM) & AMD Ryzen 3 3250U & Linux / Chrome 159.0 & Headless Emul.\ (390$\times$844) & 2,763.5$^{\mathrm{c}}$ / 1,879.1$^{\mathrm{r}}$ ms \\
+iOS Safari & \multicolumn{5}{l}{\textcolor{muted}{MISSING --- No physical iOS device available during benchmark collection.}} \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\raggedright\scriptsize
+$^{*}$Tester reported MediaTek Dimensity family without exact SKU number. \quad
+$^{\S}$Desktop Chrome CPU emulation only; never substituted for physical hardware claims. \quad
+$^{\mathrm{c}}$Desktop uncached cold model load; $^{\mathrm{r}}$Desktop warm offline restart load. For physical phones, exported JSON \texttt{online=false} telemetry recorded the active offline session's model load and startup-to-ready time; a separate first-visit uncached cold load was not exported independently.
+\end{table}
+
+\section*{2. Track A: Offline Stage-by-Stage Latency (\textit{n} = 10 Repeated Runs)}
+
+Table~2 summarizes per-stage and end-to-end screening latency measured completely offline on \texttt{idrid\_train\_IDRiD\_028.jpg} (ground truth Grade 4 PDR; predicted Grade 3 by both Python FP16 and Android WASM FP16), alongside Figure~1. Because $n=10$, both linear-interpolated 95th percentile (\texttt{p95\_lin}, NumPy default) and upper rank-order sample maximum (\texttt{p95\_max}) are shown. Every offline Track~A run on both smartphones produced bit-for-bit identical class probabilities (\texttt{intra\_exact = True}), \texttt{Grade = 3}, \texttt{isReferable = True} (\texttt{score = 0.9979} vs.\ Python \texttt{0.9976}), and \texttt{lowQualityOverride = False}.
+
+\begin{table}[h!]
+\centering
+\caption{Track A offline pipeline stage latencies (ms) across physical Android 15 phones ($n=10$) and Desktop Reference ($n=15$).}
+\vspace{3pt}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{} l r r r r r r r @{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Mobile 1: Tecno 50s ($n=10$)}} & \multicolumn{3}{c}{\textbf{Mobile 2: Infinix Hot 30 ($n=10$)}} & \textbf{Desktop ($n=15$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-8}
+\textbf{Pipeline Stage} & \textbf{Med} & \textbf{Mean $\pm$ SD} & \textbf{p95 (Max)} & \textbf{Med} & \textbf{Mean $\pm$ SD} & \textbf{p95 (Max)} & \textbf{Med / p95} \\
+\midrule
+Quality Gate (Canvas) & 18.7 & 23.6 $\pm$ 9.6 & 41.6 (43.5) & 19.2 & 25.0 $\pm$ 12.0 & 45.6 (51.9) & -- \\
+JS Preprocess ($256\times 256$) & 211.6 & 234.5 $\pm$ 70.3 & 341.1 (432.3) & 228.8 & 259.8 $\pm$ 83.1 & 403.9 (446.5) & 370.4 / 874.7 \\
+ONNX WASM FP16 & 94.9 & 116.2 $\pm$ 47.9 & 205.2 (235.8) & 133.7 & 179.0 $\pm$ 107.3 & 355.1 (451.0) & 103.9 / 160.1 \\
+CAM Heatmap & 20.8 & 24.2 $\pm$ 9.2 & 40.8 (43.0) & 34.0 & 30.8 $\pm$ 14.7 & 51.9 (59.2) & 16.7 / 35.7 \\
+Offline Report Prep & 0.1 & 0.7 $\pm$ 2.0 & 3.6 (6.5) & 0.1 & 1.0 $\pm$ 2.8 & 5.4 (8.9) & -- \\
+\midrule
+\textbf{End-to-End Screening} & 370.2 & 421.2 $\pm$ 103.3 & 608.9 (609.5) & 452.2 & 518.4 $\pm$ 182.1 & 805.3 (949.5) & 549.8 / 1149.1 \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\raggedright\scriptsize
+Desktop Reference standalone quality-gate check on blurred input was timed separately (median 385.4 ms, p95 916.3 ms); inside \texttt{total\_ui\_screening\_ms}, quality gate + report overhead accounts for the 58.8 ms residual between stage sum and 549.8 ms. Track B online 13-run medians (end-to-end): Mobile 1 = 362.9 ms (p95 394.6 ms, max 413.4 ms); Mobile 2 = 413.9 ms (p95 517.6 ms, max 521.7 ms).
+\end{table}
+
+\newpage
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig_mobile_benchmarks.png}
+\caption{\textbf{A.} Offline screening pipeline stage breakdown comparing both Android 15 smartphones against the x86\_64 desktop emulation baseline. \textbf{B.} Individual run distributions for Track~A ($n=10$ offline) and Track~B ($n=13$ online); Run~1 captures initial WASM/JIT warm-up (609.5 ms Tecno 50s; 949.5 ms Infinix Hot 30), after which steady-state latency remains $\sim$350--460 ms.}
+\end{figure}
+
+\section*{3. Track B: Multi-Grade Reference Kit, Cross-Runtime Agreement, and Sync Verification}
+
+Each phone uploaded benchmark images in Track~B ($13$ total online runs per phone, $12/13$ unique images per phone: Mobile~1 ran \texttt{deepdrid\_6\_r1.jpg} twice and omitted \texttt{IDRiD\_006.jpg}; Mobile~2 ran \texttt{IDRiD\_005.jpg} twice and omitted \texttt{deepdrid\_2\_r2.jpg}). Post-run matching against desktop Chrome image/quality signatures achieved unambiguous 1:1 identification (\texttt{distance $\le 1.86$} vs.\ next-nearest candidate $\ge 2.98$). Across all 11 unique kit images evaluated on both smartphones, Tecno 50s (Chrome 159) and Infinix Hot 30 (Chrome 158) produced bit-for-bit identical probabilities, quality metrics, grades, and referral decisions.
+
+\begin{table}[h!]
+\centering
+\caption{Track B kit-level agreement comparing Mobile~1 (Tecno 50s) and Mobile~2 (Infinix Hot 30) against Python ONNX FP16 reference.}
+\vspace{3pt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l l l l l r @{}}
+\toprule
+\textbf{Image ID} & \textbf{Source (GT)} & \textbf{Python FP16} & \textbf{Mobile 1 (Tecno 50s)} & \textbf{Mobile 2 (Infinix Hot 30)} & \textbf{E2E ms (M1/M2)} \\
+\midrule
+IDRiD\_138 & IDRiD (G0) & G0 / NoRef (0.01) / Pass & G0 / NoRef (0.02) / Pass & G0 / NoRef (0.02) / Pass & 351 / 436 \\
+IDRiD\_079 & IDRiD (G1) & G1 / NoRef (0.20) / Pass & G1 / NoRef (0.20) / Pass & G1 / NoRef (0.20) / Pass & 364 / 363 \\
+IDRiD\_111 & IDRiD (G4) & G1 / Ref (0.59) / Pass & G1 / Ref (0.58) / Pass & G1 / Ref (0.58) / Pass & 345 / 367 \\
+IDRiD\_248 & IDRiD (G2) & G2 / Ref (0.45) / Pass & G0 / NoRef (0.33) / Pass$^{\dagger}$ & G0 / NoRef (0.33) / Pass$^{\dagger}$ & 354 / 354 \\
+IDRiD\_003 & IDRiD (G2) & G2 / Ref (0.94) / Pass & G2 / Ref (0.94) / Pass & G2 / Ref (0.94) / Pass & 360 / 368 \\
+IDRiD\_028 & IDRiD (G4) & G3 / Ref (1.00) / Pass & G3 / Ref (1.00) / Pass & G3 / Ref (1.00) / Pass & 348 / 429 \\
+IDRiD\_005 & IDRiD (G4) & G4 / Ref (0.96) / Pass & G4 / Ref (0.99) / Pass & G4 / Ref (0.99) / Pass ($\times$2) & 380 / 368 \\
+IDRiD\_006 & IDRiD (G4) & G2 / Ref (0.92) / Pass & \textcolor{muted}{Omitted} & G2 / Ref (0.90) / Pass & -- / 476 \\
+deepdrid\_5\_l1 & DeepDRiD (G0) & G0 / NoRef (0.03) / Pass & G0 / NoRef (0.02) / Pass & G0 / NoRef (0.02) / Pass & 413 / 392 \\
+deepdrid\_6\_r1 & DeepDRiD (G2) & G0 / Ref (0.52) / Fail & G0 / NoRef (0.30) / Fail$^{\dagger}$ ($\times$2) & G0 / NoRef (0.30) / Fail$^{\dagger}$ & 358 / 515 \\
+deepdrid\_311\_r2 & DeepDRiD (G3) & G0 / NoRef (0.25) / Fail & G0 / NoRef (0.10) / Fail & G0 / NoRef (0.10) / Fail & 382 / 466 \\
+deepdrid\_87\_l2 & DeepDRiD (G4) & G4 / Ref (0.82) / Fail & G4 / Ref (0.67) / Fail & G4 / Ref (0.67) / Fail & 378 / 522 \\
+deepdrid\_2\_r2 & DeepDRiD (G2) & G0 / NoRef (0.40) / Pass & G0 / NoRef (0.27) / Pass & \textcolor{muted}{Omitted} & 381 / -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]
+\raggedright\scriptsize
+Cell format: \texttt{Grade / Referable (Score) / QualityGate}; GT = dataset ground-truth DR grade. $^{\dagger}$Discordance vs.\ Python \texttt{INTER\_AREA} FP16 reference due to Canvas 1280px + JPEG 0.92 pre-resize on two borderline images (see Section~4). Score-only referral threshold = 0.493593.
+\end{table}
+
+\newpage
+\section*{4. Quantitative Summary, Offline/Online Sync Audit, and Observed Limitations}
+
+\begin{itemize}
+\item \textbf{Latency Advantage on Modern ARM SoCs:} Once cached offline via the Service Worker, both Android 15 smartphones outperformed the older x86\_64 desktop emulation baseline on median end-to-end screening latency (370.2 ms Tecno 50s; 452.2 ms Infinix Hot 30 vs.\ 549.8 ms desktop), driven primarily by faster mobile JavaScript Ben Graham preprocessing (211.6--228.8 ms vs.\ 370.4 ms) and compact ONNX WASM inference (94.9 ms and 133.7 ms).
+\item \textbf{Quality-Gate Consistency (100\%):} On both devices, Track~B quality-gate pass/fail decisions matched the Python reference across 13/13 runs (12/12 unique images per device), reliably flagging low-quality DeepDRiD acquisitions (\texttt{311\_r2}, \texttt{6\_r1}, \texttt{87\_l2}) for clinician override while passing all 8 clear IDRiD acquisitions and clean DeepDRiD acquisitions.
+\item \textbf{Cross-Runtime Prediction Agreement \& Canvas Borderline Sensitivity:} Relative to direct Python \texttt{INTER\_AREA} FP16 evaluation, Track~B DR grade agreed in 12/13 runs (11/12 unique) on Mobile~1 and 12/13 runs (11/12 unique) on Mobile~2; binary referral agreed in 10/13 runs (10/12 unique) on Mobile~1 and 11/13 runs (10/12 unique) on Mobile~2. Both discordances occurred on borderline cases where the browser's 1280px Canvas + JPEG (quality 0.92) downscaling shifted output probabilities: (i) on \texttt{IDRiD\_248.jpg} (ground truth Grade~2), Python predicted Grade~2 / score 0.4492 (referable via \texttt{grade >= 2}), whereas desktop Chrome x86\_64 and both Android phones predicted Grade~0 / score 0.2990--0.3319 (non-referable); (ii) on low-quality blurred \texttt{deepdrid\_6\_r1.jpg} (ground truth Grade~2), Python scored 0.5176 vs.\ Android 0.3012 (flagged \texttt{Retake Recommended}).
+\item \textbf{Score-Only Referral Verification:} \texttt{IDRiD\_111.jpg} (predicted Grade~1 with referable score 0.5768 $\ge 0.493593$) correctly triggered \texttt{isReferable = True} and \texttt{notificationEligible = True} on both physical phones, verifying unified score-OR-grade referral logic end-to-end.
+\item \textbf{Offline Persistence \& Backend Sync Integrity:} All 20/20 offline Track~A runs remained queued locally (\texttt{syncStatus = "pending"}, 0 rows pushed prematurely). All 26/26 online Track~B runs (13 Mobile~1 + 13 Mobile~2) synchronized cleanly to the backend SQLite database (\texttt{/tmp/drscreen\_phone\_bench.db}, verified 26 rows), with \texttt{notificationEligible = True} matching \texttt{isReferable} in 26/26 cases (5/13 Mobile~1, 7/13 Mobile~2) and \texttt{pushDeliveryEnabled = False} (0 Web Push subscriptions registered).
+\item \textbf{Honest Scope Limits:} Separate cold first-visit uncached startup vs.\ separate airplane-mode restart times were not logged as two distinct JSON fields; Mobile~2 SoC SKU was not reported; Track~B included one duplicate image and one omitted image per device; and physical iOS Safari telemetry was not collected.
+\end{itemize}
+
+\vfill
+{\scriptsize\color{muted}
+Source artifacts verified in repository:\\
+\texttt{mobile benchmarks/mobile 1/*.json}, \texttt{mobile benchmarks/mobile 2/*.json},\\
+\texttt{\nolinkurl{paper_package/jmbe_submission/tables/physical_mobile_benchmark_summary.json}},\\
+\texttt{\nolinkurl{paper_package/jmbe_submission/mobile_benchmark_kit/mobile_benchmark_reference_pack.json}}.
+}
+
+\end{document}

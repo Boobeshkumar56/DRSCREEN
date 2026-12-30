@@ -17,6 +17,7 @@ import {
 } from '../db/dexie';
 import { GRADE_META, generateOfflineReport } from '../db/offlineReport';
 import { blendHeatmapOnImageData, imageDataToDataUrl, upscaleHeatmapBilinear } from '../ml/gradcam';
+import type { ModelBundleStatus } from '../ml/onnxRunner';
 import { CONV_SPATIAL, MODEL_INPUT_SIZE } from '../ml/types';
 import { loadImageElement } from '../services/platform';
 import {
@@ -29,6 +30,8 @@ interface ResultViewProps {
   record: ScreeningRecord;
   language: ReportLanguage;
   apiBaseUrl: string;
+  modelStatus?: ModelBundleStatus;
+  startupToReadyMs?: number;
   onBack: () => void;
   onRecordUpdated: (updated: ScreeningRecord) => void;
 }
@@ -37,6 +40,8 @@ export const ResultView: React.FC<ResultViewProps> = ({
   record,
   language,
   apiBaseUrl,
+  modelStatus,
+  startupToReadyMs,
   onBack,
   onRecordUpdated,
 }) => {
@@ -105,6 +110,8 @@ export const ResultView: React.FC<ResultViewProps> = ({
         syncStatus: 'synced',
         serverScreeningId: res.serverScreeningId,
         ragReport: res.ragReport,
+        notificationEligible: res.notificationEligible,
+        pushDeliveryEnabled: res.pushDeliveryEnabled,
         lastSyncError: undefined,
       };
       onRecordUpdated(updated);
@@ -128,8 +135,8 @@ export const ResultView: React.FC<ResultViewProps> = ({
         await updateScreeningRecord(record.clientId, { ragReport: report });
         onRecordUpdated({ ...record, ragReport: report });
         setToast(language === 'ta'
-          ? `${report.source === 'groq_rag' ? 'Groq RAG' : t.fallback} அறிக்கை ஏற்றப்பட்டது.`
-          : `Loaded ${report.source === 'groq_rag' ? 'Groq RAG' : 'grounded fallback'} report.`);
+          ? `${report.source === 'groq_rag' ? 'AI மருத்துவ' : t.fallback} அறிக்கை ஏற்றப்பட்டது.`
+          : `Loaded ${report.source === 'groq_rag' ? 'AI Clinical Report' : 'grounded fallback'} report.`);
       } else {
         setToast(t.endpoint);
       }
@@ -287,7 +294,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
             }`}
           >
             {displayReport.source === 'groq_rag'
-              ? 'Groq RAG'
+              ? 'AI Clinical Report'
               : displayReport.source === 'template_fallback'
                 ? t.fallback
                 : t.template}
@@ -356,6 +363,71 @@ export const ResultView: React.FC<ResultViewProps> = ({
           </p>
         )}
       </section>
+
+      {/* Non-invasive Stage Timing & Benchmark Telemetry Export */}
+      <details
+        data-testid="benchmark-telemetry"
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+      >
+        <summary className="cursor-pointer text-xs font-semibold text-slate-700">
+          {language === 'ta'
+            ? 'சாதன செயல்திறன் & அளவீட்டு JSON'
+            : 'Device Stage Timing & Benchmark Export'}
+        </summary>
+        <div className="mt-3 space-y-2 text-[11px] text-slate-600">
+          <div className="grid grid-cols-2 gap-1.5 font-mono">
+            <span>Build: {record.stageTimings?.buildVersion ?? (typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : 'dev')}</span>
+            <span>Model: {modelStatus?.modelFile ?? '/models/drscreen_student_fp16.onnx'}</span>
+            <span>Model Load: {record.stageTimings?.modelLoadMs ?? modelStatus?.loadMs ?? '—'} ms</span>
+            <span>Boot Ready: {record.stageTimings?.startupToReadyMs ?? startupToReadyMs ?? '—'} ms</span>
+            <span>Quality Gate: {record.stageTimings?.qualityGateMs ?? '—'} ms</span>
+            <span>Preprocess: {record.stageTimings?.preprocessMs ?? '—'} ms</span>
+            <span>Inference: {record.stageTimings?.inferenceMs ?? record.inferenceMs} ms</span>
+            <span>Grad-CAM: {record.stageTimings?.camMs ?? '—'} ms</span>
+            <span>Offline Report: {record.stageTimings?.offlineReportMs ?? '—'} ms</span>
+            <span>End-to-End: {record.stageTimings?.endToEndMs ?? '—'} ms</span>
+            <span>Grade / Ref: G{record.grade} / {String(record.isReferable)}</span>
+            <span>Ref Score: {record.referableScore.toFixed(6)}</span>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                const payload = {
+                  exportedAt: new Date().toISOString(),
+                  userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+                  online: typeof navigator !== 'undefined' ? navigator.onLine : null,
+                  buildVersion: record.stageTimings?.buildVersion ?? (typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : 'dev'),
+                  modelFile: modelStatus?.modelFile ?? '/models/drscreen_student_fp16.onnx',
+                  clientId: record.clientId,
+                  patientCode: record.patientCode,
+                  grade: record.grade,
+                  referableScore: record.referableScore,
+                  isReferable: record.isReferable,
+                  probs: record.probs,
+                  qualityMetrics: record.qualityMetrics,
+                  lowQualityOverride: record.lowQualityOverride,
+                  syncStatus: record.syncStatus,
+                  notificationEligible: record.notificationEligible ?? null,
+                  pushDeliveryEnabled: record.pushDeliveryEnabled ?? null,
+                  stageTimings: record.stageTimings ?? { inferenceMs: record.inferenceMs },
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `drscreen_run_${record.patientCode}_${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              {language === 'ta' ? 'JSON பதிவிறக்கம்' : 'Download Run JSON'}
+            </button>
+          </div>
+        </div>
+      </details>
     </div>
   );
 };

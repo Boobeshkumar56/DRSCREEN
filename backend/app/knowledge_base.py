@@ -106,7 +106,7 @@ SEVERITY_PROTOCOLS: Dict[int, GradeProtocol] = {
         "en": {
             "summary": "Moderate NPDR flagged — Referable DR. Schedule an ophthalmologist evaluation within 4–6 weeks.",
             "severity_explanation": (
-                "Grade 2 (Moderate NPDR): Findings exceed mild NPDR. Per KG Hospital protocol, "
+                "Grade 2 (Moderate NPDR): Findings exceed mild NPDR. Per ophthalmology referral protocol, "
                 "specialist assessment with OCT is required to rule out diabetic macular edema, "
                 "alongside conservative metabolic management and 4–6 month specialist follow-up."
             ),

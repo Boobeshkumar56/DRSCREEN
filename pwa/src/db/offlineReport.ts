@@ -6,8 +6,7 @@ interface ProtocolEntry {
 }
 
 /**
- * Deterministic KG Hospital + ICDR clinical triage protocols for Grades 0–4.
- * Matches PWA_BACKEND_INTEGRATION_SPEC.md §4.3 exactly.
+ * Deterministic ICDR clinical ophthalmology triage protocols for Grades 0–4.
  */
 const SEVERITY_PROTOCOLS: Record<number, ProtocolEntry> = {
   0: {
@@ -62,7 +61,7 @@ const SEVERITY_PROTOCOLS: Record<number, ProtocolEntry> = {
     en: {
       summary: 'Moderate NPDR flagged — REFERABLE DR. Schedule an ophthalmologist evaluation within 4–6 weeks.',
       severityExplanation:
-        'Grade 2 (Moderate NPDR): Progression beyond mild microaneurysms detected. KG Hospital protocol requires specialist assessment and OCT screening to rule out macular edema.',
+        'Grade 2 (Moderate NPDR): Progression beyond mild microaneurysms detected. Clinical referral protocol requires specialist assessment and OCT screening to rule out macular edema.',
       precautions: [
         'Book an ophthalmologist appointment within 4–6 weeks for dilated exam and OCT.',
         'Strictly adhere to prescribed diabetes and blood pressure medications.',

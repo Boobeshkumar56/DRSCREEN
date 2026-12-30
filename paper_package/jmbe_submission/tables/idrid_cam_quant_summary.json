@@ -1,0 +1,732 @@
+{
+  "model": "pwa/public/models/drscreen_student_fp16.onnx",
+  "total_images_found": 81,
+  "images_with_nonempty_lesion_union": 81,
+  "n_boot": 2000,
+  "n_random_cam_trials": 500,
+  "seed": 42,
+  "all_lesion_images": {
+    "n": 81,
+    "pointing_hit": {
+      "n": 81,
+      "mean": 0.16049382716049382,
+      "sd": 0.3693504475243258,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.08641975308641975,
+      "ci95_high": 0.24691358024691357
+    },
+    "energy_inside": {
+      "n": 81,
+      "mean": 0.054026943716011556,
+      "sd": 0.05081349205026347,
+      "median": 0.03791010900936062,
+      "iqr_low": 0.01719554633084889,
+      "iqr_high": 0.07371696167556362,
+      "ci95_low": 0.04356248524709655,
+      "ci95_high": 0.0655382537205633
+    },
+    "iou_top20": {
+      "n": 81,
+      "mean": 0.05839612799331156,
+      "sd": 0.055129585232084305,
+      "median": 0.04248080101094344,
+      "iqr_low": 0.01765878667044749,
+      "iqr_high": 0.08187699140669896,
+      "ci95_low": 0.047155196280976246,
+      "ci95_high": 0.07054612663628412
+    },
+    "posclass_pointing_hit": {
+      "n": 81,
+      "mean": 0.16049382716049382,
+      "sd": 0.3693504475243258,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.08641975308641975,
+      "ci95_high": 0.24691358024691357
+    },
+    "posclass_energy_inside": {
+      "n": 81,
+      "mean": 0.05403442782114133,
+      "sd": 0.05080572720281506,
+      "median": 0.03791010900936062,
+      "iqr_low": 0.01719554633084889,
+      "iqr_high": 0.07371696167556362,
+      "ci95_low": 0.0435845633572294,
+      "ci95_high": 0.0655382537205633
+    },
+    "posclass_iou_top20": {
+      "n": 81,
+      "mean": 0.058436489279027504,
+      "sd": 0.055087771603941446,
+      "median": 0.04248080101094344,
+      "iqr_low": 0.01765878667044749,
+      "iqr_high": 0.08187699140669896,
+      "ci95_low": 0.04727527110598119,
+      "ci95_high": 0.07058001632747313
+    },
+    "lesion_area_frac_224_mean": 0.02223260542642983,
+    "lesion_area_frac_fov_mean": 0.03159416515568204,
+    "uniform_iou_top20_mean": 0.018794277152049482,
+    "rand7x7_pointing_hit_mean": 0.01602469135802469,
+    "rand7x7_energy_inside_mean": 0.022138784022967296,
+    "rand7x7_iou_top20_mean": 0.018474131972659152,
+    "energy_enrichment_vs_uniform": 2.430077027849603,
+    "energy_enrichment_vs_rand7x7": 2.4403753909863672,
+    "pointing_enrichment_vs_rand7x7": 10.015408320493066,
+    "iou_enrichment_vs_rand7x7": 3.1609673504408806
+  },
+  "split_train": {
+    "n": 54,
+    "pointing_hit": {
+      "n": 54,
+      "mean": 0.07407407407407407,
+      "sd": 0.2643505285727147,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.018518518518518517,
+      "ci95_high": 0.14814814814814814
+    },
+    "energy_inside": {
+      "n": 54,
+      "mean": 0.047361839027501275,
+      "sd": 0.04583695144803449,
+      "median": 0.035219040775157036,
+      "iqr_low": 0.013490373306512178,
+      "iqr_high": 0.06927202414086503,
+      "ci95_low": 0.03624068780587338,
+      "ci95_high": 0.05981878845411118
+    },
+    "iou_top20": {
+      "n": 54,
+      "mean": 0.05237559324724068,
+      "sd": 0.04919881057243134,
+      "median": 0.03973653972430613,
+      "iqr_low": 0.012379273801314976,
+      "iqr_high": 0.08018848805718332,
+      "ci95_low": 0.04038691455572079,
+      "ci95_high": 0.06561831541832457
+    },
+    "posclass_pointing_hit": {
+      "n": 54,
+      "mean": 0.07407407407407407,
+      "sd": 0.2643505285727147,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.018518518518518517,
+      "ci95_high": 0.14814814814814814
+    },
+    "posclass_energy_inside": {
+      "n": 54,
+      "mean": 0.047373065185195955,
+      "sd": 0.045825620729735624,
+      "median": 0.035219040775157036,
+      "iqr_low": 0.013490373306512178,
+      "iqr_high": 0.06927202414086503,
+      "ci95_low": 0.036252194617510426,
+      "ci95_high": 0.05982973395786348
+    },
+    "posclass_iou_top20": {
+      "n": 54,
+      "mean": 0.052436135175814594,
+      "sd": 0.04913560931139652,
+      "median": 0.03973653972430613,
+      "iqr_low": 0.012379273801314976,
+      "iqr_high": 0.08018848805718332,
+      "ci95_low": 0.040463812240273574,
+      "ci95_high": 0.06563603089895746
+    },
+    "lesion_area_frac_224_mean": 0.021585131448412696,
+    "lesion_area_frac_fov_mean": 0.030101645881567305,
+    "uniform_iou_top20_mean": 0.01802855089847199,
+    "rand7x7_pointing_hit_mean": 0.014666666666666668,
+    "rand7x7_energy_inside_mean": 0.02147565147175488,
+    "rand7x7_iou_top20_mean": 0.017695504333152638,
+    "energy_enrichment_vs_uniform": 2.1941881216101704,
+    "energy_enrichment_vs_rand7x7": 2.2053737969156524,
+    "pointing_enrichment_vs_rand7x7": 5.05050505050505,
+    "iou_enrichment_vs_rand7x7": 2.9598248380587084
+  },
+  "split_test": {
+    "n": 27,
+    "pointing_hit": {
+      "n": 27,
+      "mean": 0.3333333333333333,
+      "sd": 0.4803844614152614,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 1.0,
+      "ci95_low": 0.1842592592592593,
+      "ci95_high": 0.5185185185185185
+    },
+    "energy_inside": {
+      "n": 27,
+      "mean": 0.06735715309303207,
+      "sd": 0.05818070892563539,
+      "median": 0.03791010900936062,
+      "iqr_low": 0.027259441840739293,
+      "iqr_high": 0.09608634897261228,
+      "ci95_low": 0.047150009618214424,
+      "ci95_high": 0.08986845919553044
+    },
+    "iou_top20": {
+      "n": 27,
+      "mean": 0.07043719748545335,
+      "sd": 0.06474268256804304,
+      "median": 0.054093170511032025,
+      "iqr_low": 0.029212140711234055,
+      "iqr_high": 0.08853608666261278,
+      "ci95_low": 0.04903637672979586,
+      "ci95_high": 0.09631904543790071
+    },
+    "posclass_pointing_hit": {
+      "n": 27,
+      "mean": 0.3333333333333333,
+      "sd": 0.4803844614152614,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 1.0,
+      "ci95_low": 0.1842592592592593,
+      "ci95_high": 0.5185185185185185
+    },
+    "posclass_energy_inside": {
+      "n": 27,
+      "mean": 0.06735715309303207,
+      "sd": 0.05818070892563539,
+      "median": 0.03791010900936062,
+      "iqr_low": 0.027259441840739293,
+      "iqr_high": 0.09608634897261228,
+      "ci95_low": 0.047150009618214424,
+      "ci95_high": 0.08986845919553044
+    },
+    "posclass_iou_top20": {
+      "n": 27,
+      "mean": 0.07043719748545335,
+      "sd": 0.06474268256804304,
+      "median": 0.054093170511032025,
+      "iqr_low": 0.029212140711234055,
+      "iqr_high": 0.08853608666261278,
+      "ci95_low": 0.04903637672979586,
+      "ci95_high": 0.09631904543790071
+    },
+    "lesion_area_frac_224_mean": 0.0235275533824641,
+    "lesion_area_frac_fov_mean": 0.03457920370391148,
+    "uniform_iou_top20_mean": 0.020325729659204473,
+    "rand7x7_pointing_hit_mean": 0.018740740740740742,
+    "rand7x7_energy_inside_mean": 0.02346504912539213,
+    "rand7x7_iou_top20_mean": 0.020031387251672188,
+    "energy_enrichment_vs_uniform": 2.8629051222655257,
+    "energy_enrichment_vs_rand7x7": 2.870531092140062,
+    "pointing_enrichment_vs_rand7x7": 17.786561264822133,
+    "iou_enrichment_vs_rand7x7": 3.5163414595548477
+  },
+  "pred_grade_ge1": {
+    "n": 80,
+    "pointing_hit": {
+      "n": 80,
+      "mean": 0.1625,
+      "sd": 0.3712363878934856,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.0875,
+      "ci95_high": 0.25
+    },
+    "energy_inside": {
+      "n": 80,
+      "mean": 0.054681495274431245,
+      "sd": 0.05078928938409109,
+      "median": 0.03821733702207601,
+      "iqr_low": 0.018792028470769728,
+      "iqr_high": 0.07387495999760571,
+      "ci95_low": 0.04416488760722385,
+      "ci95_high": 0.06672060791947627
+    },
+    "iou_top20": {
+      "n": 80,
+      "mean": 0.05912114424627307,
+      "sd": 0.055087443802913576,
+      "median": 0.045988474008707494,
+      "iqr_low": 0.019640483952207608,
+      "iqr_high": 0.0820614965816386,
+      "ci95_low": 0.04743935676095415,
+      "ci95_high": 0.07224210980852314
+    },
+    "posclass_pointing_hit": {
+      "n": 80,
+      "mean": 0.1625,
+      "sd": 0.3712363878934856,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.0875,
+      "ci95_high": 0.25
+    },
+    "posclass_energy_inside": {
+      "n": 80,
+      "mean": 0.054681495274431245,
+      "sd": 0.05078928938409109,
+      "median": 0.03821733702207601,
+      "iqr_low": 0.018792028470769728,
+      "iqr_high": 0.07387495999760571,
+      "ci95_low": 0.04416488760722385,
+      "ci95_high": 0.06672060791947627
+    },
+    "posclass_iou_top20": {
+      "n": 80,
+      "mean": 0.05912114424627307,
+      "sd": 0.055087443802913576,
+      "median": 0.045988474008707494,
+      "iqr_low": 0.019640483952207608,
+      "iqr_high": 0.0820614965816386,
+      "ci95_low": 0.04743935676095415,
+      "ci95_high": 0.07224210980852314
+    },
+    "lesion_area_frac_224_mean": 0.02248584980867347,
+    "lesion_area_frac_fov_mean": 0.03195503321203647,
+    "uniform_iou_top20_mean": 0.01900473555396493,
+    "rand7x7_pointing_hit_mean": 0.016225,
+    "rand7x7_energy_inside_mean": 0.022391146299196408,
+    "rand7x7_iou_top20_mean": 0.018680767980005418,
+    "energy_enrichment_vs_uniform": 2.4318180428893084,
+    "energy_enrichment_vs_rand7x7": 2.442103434266503,
+    "pointing_enrichment_vs_rand7x7": 10.015408320493068,
+    "iou_enrichment_vs_rand7x7": 3.1648133689981157
+  },
+  "pred_referable": {
+    "n": 72,
+    "pointing_hit": {
+      "n": 72,
+      "mean": 0.18055555555555555,
+      "sd": 0.38734883971773154,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.09722222222222222,
+      "ci95_high": 0.2777777777777778
+    },
+    "energy_inside": {
+      "n": 72,
+      "mean": 0.060303956468614334,
+      "sd": 0.05048348044275644,
+      "median": 0.04514312459922243,
+      "iqr_low": 0.023784318938733912,
+      "iqr_high": 0.08173169528382968,
+      "ci95_low": 0.04950448077651369,
+      "ci95_high": 0.0726869438701169
+    },
+    "iou_top20": {
+      "n": 72,
+      "mean": 0.06516834666495869,
+      "sd": 0.05480423969419311,
+      "median": 0.054829613038517536,
+      "iqr_low": 0.02752075545009663,
+      "iqr_high": 0.0848229809639025,
+      "ci95_low": 0.05346269258283849,
+      "ci95_high": 0.07849311690557872
+    },
+    "posclass_pointing_hit": {
+      "n": 72,
+      "mean": 0.18055555555555555,
+      "sd": 0.38734883971773154,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.09722222222222222,
+      "ci95_high": 0.2777777777777778
+    },
+    "posclass_energy_inside": {
+      "n": 72,
+      "mean": 0.060303956468614334,
+      "sd": 0.05048348044275644,
+      "median": 0.04514312459922243,
+      "iqr_low": 0.023784318938733912,
+      "iqr_high": 0.08173169528382968,
+      "ci95_low": 0.04950448077651369,
+      "ci95_high": 0.0726869438701169
+    },
+    "posclass_iou_top20": {
+      "n": 72,
+      "mean": 0.06516834666495869,
+      "sd": 0.05480423969419311,
+      "median": 0.054829613038517536,
+      "iqr_low": 0.02752075545009663,
+      "iqr_high": 0.0848229809639025,
+      "ci95_low": 0.05346269258283849,
+      "ci95_high": 0.07849311690557872
+    },
+    "lesion_area_frac_224_mean": 0.024617236217403627,
+    "lesion_area_frac_fov_mean": 0.03498716369748911,
+    "uniform_iou_top20_mean": 0.020756158336709275,
+    "rand7x7_pointing_hit_mean": 0.017722222222222226,
+    "rand7x7_energy_inside_mean": 0.024518076854292303,
+    "rand7x7_iou_top20_mean": 0.020409020952198934,
+    "energy_enrichment_vs_uniform": 2.4496639645510365,
+    "energy_enrichment_vs_rand7x7": 2.459571230932703,
+    "pointing_enrichment_vs_rand7x7": 10.188087774294669,
+    "iou_enrichment_vs_rand7x7": 3.19311479064052
+  },
+  "pred_grade_0_false_negatives_or_normal_cam": {
+    "n": 1,
+    "pointing_hit": {
+      "n": 1,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "energy_inside": {
+      "n": 1,
+      "mean": 0.0016628190424354348,
+      "sd": 0.0,
+      "median": 0.0016628190424354348,
+      "iqr_low": 0.0016628190424354348,
+      "iqr_high": 0.0016628190424354348,
+      "ci95_low": 0.0016628190424354348,
+      "ci95_high": 0.0016628190424354348
+    },
+    "iou_top20": {
+      "n": 1,
+      "mean": 0.00039482775639088454,
+      "sd": 0.0,
+      "median": 0.00039482775639088454,
+      "iqr_low": 0.00039482775639088454,
+      "iqr_high": 0.00039482775639088454,
+      "ci95_low": 0.00039482775639088454,
+      "ci95_high": 0.00039482775639088454
+    },
+    "posclass_pointing_hit": {
+      "n": 1,
+      "mean": 0.0,
+      "sd": 0.0,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0
+    },
+    "posclass_energy_inside": {
+      "n": 1,
+      "mean": 0.0022690315579477166,
+      "sd": 0.0,
+      "median": 0.0022690315579477166,
+      "iqr_low": 0.0022690315579477166,
+      "iqr_high": 0.0022690315579477166,
+      "ci95_low": 0.0022690315579477166,
+      "ci95_high": 0.0022690315579477166
+    },
+    "posclass_iou_top20": {
+      "n": 1,
+      "mean": 0.0036640918993823884,
+      "sd": 0.0,
+      "median": 0.0036640918993823884,
+      "iqr_low": 0.0036640918993823884,
+      "iqr_high": 0.0036640918993823884,
+      "ci95_low": 0.0036640918993823884,
+      "ci95_high": 0.0036640918993823884
+    },
+    "lesion_area_frac_224_mean": 0.0019730548469387753,
+    "lesion_area_frac_fov_mean": 0.0027247206473268223,
+    "uniform_iou_top20_mean": 0.0019576049988135726,
+    "rand7x7_pointing_hit_mean": 0.0,
+    "rand7x7_energy_inside_mean": 0.0019498019246384501,
+    "rand7x7_iou_top20_mean": 0.001943251384957712,
+    "energy_enrichment_vs_uniform": 0.8427637199317211,
+    "energy_enrichment_vs_rand7x7": 0.8528143404842364,
+    "pointing_enrichment_vs_rand7x7": NaN,
+    "iou_enrichment_vs_rand7x7": 0.20317893991851013
+  },
+  "per_lesion_breakdown": {
+    "MA_energy": {
+      "n": 81,
+      "mean": 0.001793527876851927,
+      "sd": 0.0014261277489033613,
+      "median": 0.0014506541061537965,
+      "iqr_low": 0.0006416278850244377,
+      "iqr_high": 0.0025512061625149376,
+      "ci95_low": 0.0015109440585014545,
+      "ci95_high": 0.0021307966449423737
+    },
+    "HE_energy": {
+      "n": 80,
+      "mean": 0.01898689386814353,
+      "sd": 0.0295203242107739,
+      "median": 0.008169254417939927,
+      "iqr_low": 0.004238282597945771,
+      "iqr_high": 0.020719628701187362,
+      "ci95_low": 0.01314381346641624,
+      "ci95_high": 0.025747227613899817
+    },
+    "EX_energy": {
+      "n": 81,
+      "mean": 0.029258551320533413,
+      "sd": 0.041306160560542454,
+      "median": 0.012485605020807774,
+      "iqr_low": 0.003294966668409302,
+      "iqr_high": 0.03878833263012865,
+      "ci95_low": 0.02105504655326566,
+      "ci95_high": 0.03873277168167663
+    },
+    "SE_energy": {
+      "n": 40,
+      "mean": 0.008563911460635811,
+      "sd": 0.0106872101225081,
+      "median": 0.005944230141200178,
+      "iqr_low": 0.002226555255955823,
+      "iqr_high": 0.01028073974070979,
+      "ci95_low": 0.005777458138570754,
+      "ci95_high": 0.012247469734100456
+    },
+    "OD_confounder_pointing_hit": {
+      "n": 81,
+      "mean": 0.04938271604938271,
+      "sd": 0.21801574300387316,
+      "median": 0.0,
+      "iqr_low": 0.0,
+      "iqr_high": 0.0,
+      "ci95_low": 0.012345679012345678,
+      "ci95_high": 0.09876543209876543
+    },
+    "OD_confounder_energy": {
+      "n": 81,
+      "mean": 0.022074854269289314,
+      "sd": 0.01652719047262245,
+      "median": 0.019706505089910776,
+      "iqr_low": 0.010558052932598726,
+      "iqr_high": 0.02839572561009201,
+      "ci95_low": 0.01856458804351352,
+      "ci95_high": 0.02593075499569029
+    }
+  },
+  "representative_failures": [
+    {
+      "image_id": "IDRiD_80",
+      "split": "test",
+      "pred_grade": 1,
+      "referable_score": 0.319580078125,
+      "lesion_area_frac_224": 0.0021723533163265306,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0004936809876290533,
+      "iou_top20": 9.858044164028136e-05,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.05473239353421586
+    },
+    {
+      "image_id": "IDRiD_29",
+      "split": "train",
+      "pred_grade": 1,
+      "referable_score": 0.1693115234375,
+      "lesion_area_frac_224": 0.000817123724489796,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0010726980281166078,
+      "iou_top20": 0.0005957700327667601,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.02436073011264021
+    },
+    {
+      "image_id": "IDRiD_41",
+      "split": "train",
+      "pred_grade": 1,
+      "referable_score": 0.0482177734375,
+      "lesion_area_frac_224": 0.0015146683673469387,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0015242511690561765,
+      "iou_top20": 0.0013864131511176605,
+      "od_pointing_hit": 1.0,
+      "od_energy": 0.05232670982068261
+    },
+    {
+      "image_id": "IDRiD_52",
+      "split": "train",
+      "pred_grade": 0,
+      "referable_score": 0.0222015380859375,
+      "lesion_area_frac_224": 0.0019730548469387753,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0016628190424354348,
+      "iou_top20": 0.00039482775639088454,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.041937313018218535
+    },
+    {
+      "image_id": "IDRiD_05",
+      "split": "train",
+      "pred_grade": 2,
+      "referable_score": 0.52734375,
+      "lesion_area_frac_224": 0.0017338966836734694,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0019682946105963957,
+      "iou_top20": 0.0015830612446803372,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.037827794684660056
+    },
+    {
+      "image_id": "IDRiD_40",
+      "split": "train",
+      "pred_grade": 1,
+      "referable_score": 0.128662109375,
+      "lesion_area_frac_224": 0.0015545280612244898,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.0021791451257489585,
+      "iou_top20": 0.003074481801048225,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.051804749304214075
+    },
+    {
+      "image_id": "IDRiD_44",
+      "split": "train",
+      "pred_grade": 2,
+      "referable_score": 0.52880859375,
+      "lesion_area_frac_224": 0.0028698979591836736,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.004463644458513912,
+      "iou_top20": 0.006724683544297147,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.023404942649243074
+    },
+    {
+      "image_id": "IDRiD_36",
+      "split": "train",
+      "pred_grade": 1,
+      "referable_score": 0.470458984375,
+      "lesion_area_frac_224": 0.00625797193877551,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.005177707711617639,
+      "iou_top20": 0.0017421602787439582,
+      "od_pointing_hit": 1.0,
+      "od_energy": 0.09238662857774944
+    },
+    {
+      "image_id": "IDRiD_24",
+      "split": "train",
+      "pred_grade": 2,
+      "referable_score": 0.47509765625,
+      "lesion_area_frac_224": 0.003009406887755102,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.005433489971421759,
+      "iou_top20": 0.006123456790117408,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.00929645624741473
+    },
+    {
+      "image_id": "IDRiD_12",
+      "split": "train",
+      "pred_grade": 1,
+      "referable_score": 0.1251220703125,
+      "lesion_area_frac_224": 0.0024912308673469387,
+      "pointing_hit": 0.0,
+      "energy_inside": 0.005727033926833421,
+      "iou_top20": 0.010341055980898536,
+      "od_pointing_hit": 0.0,
+      "od_energy": 0.041413817430203066
+    }
+  ],
+  "representative_successes": [
+    {
+      "image_id": "IDRiD_66",
+      "split": "test",
+      "pred_grade": 2,
+      "referable_score": 0.97509765625,
+      "lesion_area_frac_224": 0.06979432397959184,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.21293212605872708,
+      "iou_top20": 0.2515484884901067
+    },
+    {
+      "image_id": "IDRiD_61",
+      "split": "test",
+      "pred_grade": 4,
+      "referable_score": 0.9931640625,
+      "lesion_area_frac_224": 0.09574298469387756,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.20042071495755606,
+      "iou_top20": 0.2050345107590702
+    },
+    {
+      "image_id": "IDRiD_55",
+      "split": "test",
+      "pred_grade": 2,
+      "referable_score": 0.96826171875,
+      "lesion_area_frac_224": 0.05195711096938776,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.1777919686405443,
+      "iou_top20": 0.22485952334797046
+    },
+    {
+      "image_id": "IDRiD_81",
+      "split": "test",
+      "pred_grade": 3,
+      "referable_score": 0.986328125,
+      "lesion_area_frac_224": 0.03198740433673469,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.14114640487077681,
+      "iou_top20": 0.12964580300812262
+    },
+    {
+      "image_id": "IDRiD_35",
+      "split": "train",
+      "pred_grade": 3,
+      "referable_score": 0.99365234375,
+      "lesion_area_frac_224": 0.0379264987244898,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.11480338756081801,
+      "iou_top20": 0.12994510694668754
+    },
+    {
+      "image_id": "IDRiD_59",
+      "split": "test",
+      "pred_grade": 2,
+      "referable_score": 0.97412109375,
+      "lesion_area_frac_224": 0.026426977040816327,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.10739576084736008,
+      "iou_top20": 0.08457426498655539
+    },
+    {
+      "image_id": "IDRiD_56",
+      "split": "test",
+      "pred_grade": 3,
+      "referable_score": 0.99365234375,
+      "lesion_area_frac_224": 0.02303890306122449,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.09741615622121116,
+      "iou_top20": 0.05804499905458683
+    },
+    {
+      "image_id": "IDRiD_03",
+      "split": "train",
+      "pred_grade": 3,
+      "referable_score": 0.9931640625,
+      "lesion_area_frac_224": 0.03764748086734694,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.08721045450783418,
+      "iou_top20": 0.11856298658651292
+    },
+    {
+      "image_id": "IDRiD_67",
+      "split": "test",
+      "pred_grade": 3,
+      "referable_score": 0.9951171875,
+      "lesion_area_frac_224": 0.03419961734693878,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.07371696167556362,
+      "iou_top20": 0.09249790833867017
+    },
+    {
+      "image_id": "IDRiD_20",
+      "split": "train",
+      "pred_grade": 2,
+      "referable_score": 0.9697265625,
+      "lesion_area_frac_224": 0.023297991071428572,
+      "pointing_hit": 1.0,
+      "energy_inside": 0.06118118707532947,
+      "iou_top20": 0.08187699140669896
+    }
+  ]
+}

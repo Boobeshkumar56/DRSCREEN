@@ -37,11 +37,25 @@ it('requests permission on tap and reuses the installed subscription for a devic
   expect(manager.subscribe).toHaveBeenCalledOnce();
 });
 
-it('synthetic grades 0–4 show local alerts only at grade 2 or above', async () => {
+it('fires local alerts for unified referable cases (grade >= 2 or referable=true score-only)', async () => {
   const { showNotification } = syntheticBrowser(true);
   vi.stubGlobal('Notification', { permission: 'granted' });
-  for (const grade of [0, 1, 2, 3, 4]) {
-    await showLocalReferableNotification(grade);
-    expect(showNotification).toHaveBeenCalledTimes(Math.max(0, grade - 1));
-  }
+
+  // Non-referable G0 & G1 stay silent
+  await showLocalReferableNotification(false, 0);
+  await showLocalReferableNotification(false, 1);
+  expect(showNotification).toHaveBeenCalledTimes(0);
+
+  // Score-only referable (G1 with referable=true) MUST notify
+  await showLocalReferableNotification(true, 1);
+  expect(showNotification).toHaveBeenCalledTimes(1);
+
+  // Conflicting G2 with referable=false still notifies by unified grade >= 2 union
+  await showLocalReferableNotification(false, 2);
+  expect(showNotification).toHaveBeenCalledTimes(2);
+
+  // Standard G3 & G4 notify
+  await showLocalReferableNotification(true, 3);
+  await showLocalReferableNotification(true, 4);
+  expect(showNotification).toHaveBeenCalledTimes(4);
 });

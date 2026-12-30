@@ -1,0 +1,236 @@
+{
+  "timestamp_utc": "2026-12-30T10:20:30.942Z",
+  "git_branch": "paper-experiments",
+  "git_commit": "ea877a6c808163752dab4ccb47c7ebfc3395ebec",
+  "platform": {
+    "environment_type": "Linux desktop headless Chrome mobile emulation (NOT physical mobile device)",
+    "os": "Linux 7.0.0-44-generic x86_64",
+    "cpu": "AMD Ryzen 3 3250U with Radeon Graphics",
+    "node_version": "v24.18.0",
+    "browser_executable": "/usr/bin/google-chrome",
+    "browser_version": "159.0.8154.112",
+    "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "hardware_concurrency": 4,
+    "device_memory_gb": 16,
+    "viewport": "390x844 (deviceScaleFactor=3, isMobile=true, hasTouch=true)",
+    "wasm_threads": 1
+  },
+  "sw_and_loading": {
+    "cold_model_load_ms": 2763.51,
+    "warm_online_reload_ms": 1029.59,
+    "offline_restart_model_load_ms": 1879.12,
+    "sw_active": true,
+    "sw_precache_entries": 11,
+    "sw_precache_decoded_bytes": 21420306,
+    "sw_precache_urls": [
+      {
+        "url": "/index.html",
+        "bytes": 851
+      },
+      {
+        "url": "/ort/ort-wasm-simd-threaded.wasm",
+        "bytes": 14848852
+      },
+      {
+        "url": "/ort/ort-wasm-simd-threaded.mjs",
+        "bytes": 24738
+      },
+      {
+        "url": "/models/model_metadata.json",
+        "bytes": 608
+      },
+      {
+        "url": "/models/head_weights.json",
+        "bytes": 107102
+      },
+      {
+        "url": "/models/drscreen_student_fp16.onnx",
+        "bytes": 5991308
+      },
+      {
+        "url": "/icons/icon-512.png",
+        "bytes": 12764
+      },
+      {
+        "url": "/icons/icon-192.png",
+        "bytes": 4064
+      },
+      {
+        "url": "/assets/index-y9bWz3Z3.css",
+        "bytes": 21893
+      },
+      {
+        "url": "/assets/index-DNfPSBP4.js",
+        "bytes": 407427
+      },
+      {
+        "url": "/manifest.webmanifest",
+        "bytes": 699
+      }
+    ]
+  },
+  "quality_gate_real_canvas": {
+    "idrid028_original_metrics": {
+      "retinaCoverage": 0.6924426020408163,
+      "meanBrightness": 100.52523589684698,
+      "overexposedFrac": 0,
+      "laplacianVar": 111.29925487550503
+    },
+    "idrid028_blurred_check": {
+      "qualityGateMs": 281.16,
+      "statusText": "Quality Gate: Retake Recommended1 issue(s)Retina FOVOK69.9%≥ 30%BrightnessOK99.025–230Glare (Y>248)OK0.0%≤ 35%Focus (LapVar)LOW15.5≥ 35Hold steady, brace your hand gently, tap to refocus on the optic disc/vessels, and retake.Clinician override — proceed anyway and flag low quality"
+    },
+    "quality_gate_latency": {
+      "n": 15,
+      "min_ms": 351.15,
+      "median_ms": 385.44,
+      "mean_ms": 460.2,
+      "p95_ms": 916.3,
+      "max_ms": 916.3,
+      "raw_ms": [
+        351.15,
+        370.06,
+        371.29,
+        377.34,
+        381.95,
+        382.88,
+        385.32,
+        385.44,
+        388.3,
+        392.39,
+        417.96,
+        438.53,
+        476.89,
+        867.17,
+        916.3
+      ]
+    }
+  },
+  "inference_benchmark_offline": {
+    "fixture": "IDRiD_028.jpg",
+    "warmup_runs": 2,
+    "timed_runs": 15,
+    "preprocess_est_ms": {
+      "n": 15,
+      "min_ms": 346.5,
+      "median_ms": 370.4,
+      "mean_ms": 414.99,
+      "p95_ms": 874.7,
+      "max_ms": 874.7,
+      "raw_ms": [
+        346.5,
+        347.3,
+        349.1,
+        362.5,
+        364.1,
+        366.3,
+        367.6,
+        370.4,
+        374.7,
+        375.6,
+        410.9,
+        425.8,
+        439.5,
+        449.8,
+        874.7
+      ]
+    },
+    "wasm_inference_ms": {
+      "n": 15,
+      "min_ms": 92.7,
+      "median_ms": 103.9,
+      "mean_ms": 111.59,
+      "p95_ms": 160.1,
+      "max_ms": 160.1,
+      "raw_ms": [
+        92.7,
+        97.2,
+        98.8,
+        99.9,
+        100.4,
+        100.8,
+        102,
+        103.9,
+        104.3,
+        104.6,
+        107,
+        114.7,
+        129.8,
+        157.6,
+        160.1
+      ]
+    },
+    "cam_generation_est_ms": {
+      "n": 15,
+      "min_ms": 15.2,
+      "median_ms": 16.7,
+      "mean_ms": 18.32,
+      "p95_ms": 35.7,
+      "max_ms": 35.7,
+      "raw_ms": [
+        15.2,
+        15.8,
+        15.9,
+        16.4,
+        16.5,
+        16.6,
+        16.7,
+        16.7,
+        16.9,
+        17.2,
+        18.3,
+        18.4,
+        18.7,
+        19.8,
+        35.7
+      ]
+    },
+    "total_ui_screening_ms": {
+      "n": 15,
+      "min_ms": 508.73,
+      "median_ms": 549.77,
+      "mean_ms": 611.14,
+      "p95_ms": 1149.09,
+      "max_ms": 1149.09,
+      "raw_ms": [
+        508.73,
+        533.78,
+        535.64,
+        537.02,
+        541.54,
+        544.22,
+        547.29,
+        549.77,
+        556.52,
+        557.71,
+        592.57,
+        629.21,
+        677.11,
+        706.93,
+        1149.09
+      ]
+    }
+  },
+  "prediction_agreement": {
+    "n_runs": 15,
+    "browser_grade": 2,
+    "browser_probs": [
+      0.000244,
+      0.026211,
+      0.959054,
+      0.011421,
+      0.003069
+    ],
+    "browser_referable_score": 0.973545,
+    "browser_is_referable": true,
+    "grade_agreement_count": 15,
+    "referral_agreement_count": 15,
+    "max_prob_diff_vs_python_onnx_fp16": 0.007209,
+    "max_prob_diff_vs_pytorch_csv_fp32": 0.00719,
+    "intra_run_deterministic_exact": true
+  },
+  "physical_devices_status": {
+    "android_chrome": "PENDING_MANUAL_DEVICE_TEST",
+    "ios_safari_current_build": "PENDING_MANUAL_DEVICE_TEST"
+  }
+}

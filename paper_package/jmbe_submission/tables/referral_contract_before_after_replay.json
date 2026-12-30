@@ -1,0 +1,1153 @@
+[
+  {
+    "dataset": "aptos",
+    "model": "Teacher_ResNet152",
+    "subset": "5fold_pooled",
+    "n_eval": 3662,
+    "fold_thresholds": {
+      "0": 0.251833,
+      "1": 0.40806,
+      "2": 0.289884,
+      "3": 0.187335,
+      "4": 0.410981
+    },
+    "before_python_union": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1577,
+      "TP": 1400,
+      "FP": 177,
+      "FN": 87,
+      "TN": 1998,
+      "sensitivity": 0.941493,
+      "specificity": 0.918621,
+      "ppv": 0.887762,
+      "npv": 0.958273
+    },
+    "before_pwa_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1577,
+      "TP": 1400,
+      "FP": 177,
+      "FN": 87,
+      "TN": 1998,
+      "sensitivity": 0.941493,
+      "specificity": 0.918621,
+      "ppv": 0.887762,
+      "npv": 0.958273
+    },
+    "before_backend_push_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1405,
+      "TP": 1301,
+      "FP": 104,
+      "FN": 186,
+      "TN": 2071,
+      "sensitivity": 0.874916,
+      "specificity": 0.952184,
+      "ppv": 0.925979,
+      "npv": 0.91759
+    },
+    "after_unified_all_components": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1577,
+      "TP": 1400,
+      "FP": 177,
+      "FN": 87,
+      "TN": 1998,
+      "sensitivity": 0.941493,
+      "specificity": 0.918621,
+      "ppv": 0.887762,
+      "npv": 0.958273
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 172,
+      "pwa_vs_push_total": 172,
+      "pwa1_push0_suppressed_alerts": 172,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 3.3409558876152446e-52,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 172,
+      "pct_of_all_evaluations": 4.6969,
+      "pct_of_pwa_referable": 10.9068,
+      "pct_of_unified_referable": 10.9068
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "aptos",
+    "model": "Student_Baseline",
+    "subset": "5fold_pooled",
+    "n_eval": 3662,
+    "fold_thresholds": {
+      "0": 0.520437,
+      "1": 0.287442,
+      "2": 0.354689,
+      "3": 0.221074,
+      "4": 0.40629
+    },
+    "before_python_union": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1567,
+      "TP": 1407,
+      "FP": 160,
+      "FN": 80,
+      "TN": 2015,
+      "sensitivity": 0.9462,
+      "specificity": 0.926437,
+      "ppv": 0.897894,
+      "npv": 0.961814
+    },
+    "before_pwa_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1566,
+      "TP": 1406,
+      "FP": 160,
+      "FN": 81,
+      "TN": 2015,
+      "sensitivity": 0.945528,
+      "specificity": 0.926437,
+      "ppv": 0.897829,
+      "npv": 0.961355
+    },
+    "before_backend_push_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1447,
+      "TP": 1338,
+      "FP": 109,
+      "FN": 149,
+      "TN": 2066,
+      "sensitivity": 0.899798,
+      "specificity": 0.949885,
+      "ppv": 0.924672,
+      "npv": 0.932731
+    },
+    "after_unified_all_components": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1567,
+      "TP": 1407,
+      "FP": 160,
+      "FN": 80,
+      "TN": 2015,
+      "sensitivity": 0.9462,
+      "specificity": 0.926437,
+      "ppv": 0.897894,
+      "npv": 0.961814
+    },
+    "discordances": {
+      "py_vs_pwa": 1,
+      "py_vs_push": 120,
+      "pwa_vs_push_total": 121,
+      "pwa1_push0_suppressed_alerts": 120,
+      "pwa0_push1_silent_grade2_cases": 1,
+      "py1_pwa0_dropped_grade2_cases": 1,
+      "mcnemar_unified_vs_push_legacy_p": 1.504632769052528e-36,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 120,
+      "pct_of_all_evaluations": 3.2769,
+      "pct_of_pwa_referable": 7.6628,
+      "pct_of_unified_referable": 7.6579
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 0,
+        "image_id": "16f1406acd87f865f95b29f6",
+        "true_grade": 2,
+        "pred_grade": 2,
+        "ref_score": 0.441568956,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  },
+  {
+    "dataset": "aptos",
+    "model": "Student_KD",
+    "subset": "5fold_pooled",
+    "n_eval": 3662,
+    "fold_thresholds": {
+      "0": 0.493593,
+      "1": 0.391292,
+      "2": 0.35834,
+      "3": 0.261419,
+      "4": 0.414335
+    },
+    "before_python_union": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1575,
+      "TP": 1416,
+      "FP": 159,
+      "FN": 71,
+      "TN": 2016,
+      "sensitivity": 0.952253,
+      "specificity": 0.926897,
+      "ppv": 0.899048,
+      "npv": 0.96598
+    },
+    "before_pwa_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1575,
+      "TP": 1416,
+      "FP": 159,
+      "FN": 71,
+      "TN": 2016,
+      "sensitivity": 0.952253,
+      "specificity": 0.926897,
+      "ppv": 0.899048,
+      "npv": 0.96598
+    },
+    "before_backend_push_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1481,
+      "TP": 1355,
+      "FP": 126,
+      "FN": 132,
+      "TN": 2049,
+      "sensitivity": 0.911231,
+      "specificity": 0.942069,
+      "ppv": 0.914922,
+      "npv": 0.939477
+    },
+    "after_unified_all_components": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1575,
+      "TP": 1416,
+      "FP": 159,
+      "FN": 71,
+      "TN": 2016,
+      "sensitivity": 0.952253,
+      "specificity": 0.926897,
+      "ppv": 0.899048,
+      "npv": 0.96598
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 94,
+      "pwa_vs_push_total": 94,
+      "pwa1_push0_suppressed_alerts": 94,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 1.0097419586828951e-28,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 94,
+      "pct_of_all_evaluations": 2.5669,
+      "pct_of_pwa_referable": 5.9683,
+      "pct_of_unified_referable": 5.9683
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "aptos",
+    "model": "Student_KD",
+    "subset": "fold0_deployed",
+    "n_eval": 733,
+    "fold_thresholds": {
+      "0": 0.493593
+    },
+    "before_python_union": {
+      "n": 733,
+      "pos_total": 298,
+      "neg_total": 435,
+      "pred_pos": 317,
+      "TP": 284,
+      "FP": 33,
+      "FN": 14,
+      "TN": 402,
+      "sensitivity": 0.95302,
+      "specificity": 0.924138,
+      "ppv": 0.895899,
+      "npv": 0.966346
+    },
+    "before_pwa_legacy": {
+      "n": 733,
+      "pos_total": 298,
+      "neg_total": 435,
+      "pred_pos": 317,
+      "TP": 284,
+      "FP": 33,
+      "FN": 14,
+      "TN": 402,
+      "sensitivity": 0.95302,
+      "specificity": 0.924138,
+      "ppv": 0.895899,
+      "npv": 0.966346
+    },
+    "before_backend_push_legacy": {
+      "n": 733,
+      "pos_total": 298,
+      "neg_total": 435,
+      "pred_pos": 314,
+      "TP": 282,
+      "FP": 32,
+      "FN": 16,
+      "TN": 403,
+      "sensitivity": 0.946309,
+      "specificity": 0.926437,
+      "ppv": 0.898089,
+      "npv": 0.961814
+    },
+    "after_unified_all_components": {
+      "n": 733,
+      "pos_total": 298,
+      "neg_total": 435,
+      "pred_pos": 317,
+      "TP": 284,
+      "FP": 33,
+      "FN": 14,
+      "TN": 402,
+      "sensitivity": 0.95302,
+      "specificity": 0.924138,
+      "ppv": 0.895899,
+      "npv": 0.966346
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 3,
+      "pwa_vs_push_total": 3,
+      "pwa1_push0_suppressed_alerts": 3,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 0.25,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 3,
+      "pct_of_all_evaluations": 0.4093,
+      "pct_of_pwa_referable": 0.9464,
+      "pct_of_unified_referable": 0.9464
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "aptos",
+    "model": "Student_LogitOnly",
+    "subset": "5fold_pooled",
+    "n_eval": 3662,
+    "fold_thresholds": {
+      "0": 0.364055,
+      "1": 0.311578,
+      "2": 0.34159,
+      "3": 0.174889,
+      "4": 0.340465
+    },
+    "before_python_union": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1569,
+      "TP": 1416,
+      "FP": 153,
+      "FN": 71,
+      "TN": 2022,
+      "sensitivity": 0.952253,
+      "specificity": 0.929655,
+      "ppv": 0.902486,
+      "npv": 0.966077
+    },
+    "before_pwa_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1569,
+      "TP": 1416,
+      "FP": 153,
+      "FN": 71,
+      "TN": 2022,
+      "sensitivity": 0.952253,
+      "specificity": 0.929655,
+      "ppv": 0.902486,
+      "npv": 0.966077
+    },
+    "before_backend_push_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1396,
+      "TP": 1303,
+      "FP": 93,
+      "FN": 184,
+      "TN": 2082,
+      "sensitivity": 0.876261,
+      "specificity": 0.957241,
+      "ppv": 0.933381,
+      "npv": 0.9188
+    },
+    "after_unified_all_components": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1569,
+      "TP": 1416,
+      "FP": 153,
+      "FN": 71,
+      "TN": 2022,
+      "sensitivity": 0.952253,
+      "specificity": 0.929655,
+      "ppv": 0.902486,
+      "npv": 0.966077
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 173,
+      "pwa_vs_push_total": 173,
+      "pwa1_push0_suppressed_alerts": 173,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 1.6704779438076223e-52,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 173,
+      "pct_of_all_evaluations": 4.7242,
+      "pct_of_pwa_referable": 11.0261,
+      "pct_of_unified_referable": 11.0261
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "aptos",
+    "model": "Student_FeatOnly",
+    "subset": "5fold_pooled",
+    "n_eval": 3662,
+    "fold_thresholds": {
+      "0": 0.475305,
+      "1": 0.494331,
+      "2": 0.285092,
+      "3": 0.35396,
+      "4": 0.316805
+    },
+    "before_python_union": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1589,
+      "TP": 1410,
+      "FP": 179,
+      "FN": 77,
+      "TN": 1996,
+      "sensitivity": 0.948218,
+      "specificity": 0.917701,
+      "ppv": 0.887351,
+      "npv": 0.962856
+    },
+    "before_pwa_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1588,
+      "TP": 1410,
+      "FP": 178,
+      "FN": 77,
+      "TN": 1997,
+      "sensitivity": 0.948218,
+      "specificity": 0.918161,
+      "ppv": 0.887909,
+      "npv": 0.962874
+    },
+    "before_backend_push_legacy": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1489,
+      "TP": 1356,
+      "FP": 133,
+      "FN": 131,
+      "TN": 2042,
+      "sensitivity": 0.911903,
+      "specificity": 0.938851,
+      "ppv": 0.910678,
+      "npv": 0.939715
+    },
+    "after_unified_all_components": {
+      "n": 3662,
+      "pos_total": 1487,
+      "neg_total": 2175,
+      "pred_pos": 1589,
+      "TP": 1410,
+      "FP": 179,
+      "FN": 77,
+      "TN": 1996,
+      "sensitivity": 0.948218,
+      "specificity": 0.917701,
+      "ppv": 0.887351,
+      "npv": 0.962856
+    },
+    "discordances": {
+      "py_vs_pwa": 1,
+      "py_vs_push": 100,
+      "pwa_vs_push_total": 101,
+      "pwa1_push0_suppressed_alerts": 100,
+      "pwa0_push1_silent_grade2_cases": 1,
+      "py1_pwa0_dropped_grade2_cases": 1,
+      "mcnemar_unified_vs_push_legacy_p": 1.5777218104420236e-30,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 100,
+      "pct_of_all_evaluations": 2.7307,
+      "pct_of_pwa_referable": 6.2972,
+      "pct_of_unified_referable": 6.2933
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 1,
+        "image_id": "23c3d3ac442af30b1b7e897a",
+        "true_grade": 1,
+        "pred_grade": 4,
+        "ref_score": 0.449584921,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  },
+  {
+    "dataset": "idrid",
+    "model": "Teacher_ResNet152",
+    "subset": "5fold_pooled",
+    "n_eval": 2580,
+    "fold_thresholds": {
+      "0": 0.252799,
+      "1": 0.383317,
+      "2": 0.288761,
+      "3": 0.185168,
+      "4": 0.411704
+    },
+    "before_python_union": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1566,
+      "TP": 1413,
+      "FP": 153,
+      "FN": 202,
+      "TN": 812,
+      "sensitivity": 0.874923,
+      "specificity": 0.841451,
+      "ppv": 0.902299,
+      "npv": 0.800789
+    },
+    "before_pwa_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1566,
+      "TP": 1413,
+      "FP": 153,
+      "FN": 202,
+      "TN": 812,
+      "sensitivity": 0.874923,
+      "specificity": 0.841451,
+      "ppv": 0.902299,
+      "npv": 0.800789
+    },
+    "before_backend_push_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1381,
+      "TP": 1308,
+      "FP": 73,
+      "FN": 307,
+      "TN": 892,
+      "sensitivity": 0.809907,
+      "specificity": 0.924352,
+      "ppv": 0.94714,
+      "npv": 0.743953
+    },
+    "after_unified_all_components": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1566,
+      "TP": 1413,
+      "FP": 153,
+      "FN": 202,
+      "TN": 812,
+      "sensitivity": 0.874923,
+      "specificity": 0.841451,
+      "ppv": 0.902299,
+      "npv": 0.800789
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 185,
+      "pwa_vs_push_total": 185,
+      "pwa1_push0_suppressed_alerts": 185,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 4.078315292499078e-56,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 185,
+      "pct_of_all_evaluations": 7.1705,
+      "pct_of_pwa_referable": 11.8135,
+      "pct_of_unified_referable": 11.8135
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "idrid",
+    "model": "Student_Baseline",
+    "subset": "5fold_pooled",
+    "n_eval": 2580,
+    "fold_thresholds": {
+      "0": 0.513138,
+      "1": 0.289359,
+      "2": 0.355804,
+      "3": 0.22816,
+      "4": 0.40745
+    },
+    "before_python_union": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1646,
+      "TP": 1433,
+      "FP": 213,
+      "FN": 182,
+      "TN": 752,
+      "sensitivity": 0.887307,
+      "specificity": 0.779275,
+      "ppv": 0.870595,
+      "npv": 0.805139
+    },
+    "before_pwa_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1645,
+      "TP": 1433,
+      "FP": 212,
+      "FN": 182,
+      "TN": 753,
+      "sensitivity": 0.887307,
+      "specificity": 0.780311,
+      "ppv": 0.871125,
+      "npv": 0.805348
+    },
+    "before_backend_push_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1492,
+      "TP": 1359,
+      "FP": 133,
+      "FN": 256,
+      "TN": 832,
+      "sensitivity": 0.841486,
+      "specificity": 0.862176,
+      "ppv": 0.910858,
+      "npv": 0.764706
+    },
+    "after_unified_all_components": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1646,
+      "TP": 1433,
+      "FP": 213,
+      "FN": 182,
+      "TN": 752,
+      "sensitivity": 0.887307,
+      "specificity": 0.779275,
+      "ppv": 0.870595,
+      "npv": 0.805139
+    },
+    "discordances": {
+      "py_vs_pwa": 1,
+      "py_vs_push": 154,
+      "pwa_vs_push_total": 155,
+      "pwa1_push0_suppressed_alerts": 154,
+      "pwa0_push1_silent_grade2_cases": 1,
+      "py1_pwa0_dropped_grade2_cases": 1,
+      "mcnemar_unified_vs_push_legacy_p": 8.758115402030107e-47,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 154,
+      "pct_of_all_evaluations": 5.969,
+      "pct_of_pwa_referable": 9.3617,
+      "pct_of_unified_referable": 9.356
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 0,
+        "image_id": "IDRiD_030",
+        "true_grade": 0,
+        "pred_grade": 3,
+        "ref_score": 0.5035581090000001,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  },
+  {
+    "dataset": "idrid",
+    "model": "Student_KD",
+    "subset": "5fold_pooled",
+    "n_eval": 2580,
+    "fold_thresholds": {
+      "0": 0.493593,
+      "1": 0.403657,
+      "2": 0.354393,
+      "3": 0.250483,
+      "4": 0.423428
+    },
+    "before_python_union": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1573,
+      "TP": 1434,
+      "FP": 139,
+      "FN": 181,
+      "TN": 826,
+      "sensitivity": 0.887926,
+      "specificity": 0.855959,
+      "ppv": 0.911634,
+      "npv": 0.820258
+    },
+    "before_pwa_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1571,
+      "TP": 1433,
+      "FP": 138,
+      "FN": 182,
+      "TN": 827,
+      "sensitivity": 0.887307,
+      "specificity": 0.856995,
+      "ppv": 0.912158,
+      "npv": 0.819623
+    },
+    "before_backend_push_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1457,
+      "TP": 1374,
+      "FP": 83,
+      "FN": 241,
+      "TN": 882,
+      "sensitivity": 0.850774,
+      "specificity": 0.91399,
+      "ppv": 0.943034,
+      "npv": 0.785396
+    },
+    "after_unified_all_components": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1573,
+      "TP": 1434,
+      "FP": 139,
+      "FN": 181,
+      "TN": 826,
+      "sensitivity": 0.887926,
+      "specificity": 0.855959,
+      "ppv": 0.911634,
+      "npv": 0.820258
+    },
+    "discordances": {
+      "py_vs_pwa": 2,
+      "py_vs_push": 116,
+      "pwa_vs_push_total": 118,
+      "pwa1_push0_suppressed_alerts": 116,
+      "pwa0_push1_silent_grade2_cases": 2,
+      "py1_pwa0_dropped_grade2_cases": 2,
+      "mcnemar_unified_vs_push_legacy_p": 2.407412430484045e-35,
+      "mcnemar_unified_vs_pwa_legacy_p": 0.5
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 116,
+      "pct_of_all_evaluations": 4.4961,
+      "pct_of_pwa_referable": 7.3838,
+      "pct_of_unified_referable": 7.3744
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 0,
+        "image_id": "IDRiD_248",
+        "true_grade": 2,
+        "pred_grade": 2,
+        "ref_score": 0.44380586,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      },
+      {
+        "fold": 0,
+        "image_id": "IDRiD_386",
+        "true_grade": 0,
+        "pred_grade": 2,
+        "ref_score": 0.41612459600000007,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  },
+  {
+    "dataset": "idrid",
+    "model": "Student_KD",
+    "subset": "fold0_deployed",
+    "n_eval": 516,
+    "fold_thresholds": {
+      "0": 0.493593
+    },
+    "before_python_union": {
+      "n": 516,
+      "pos_total": 323,
+      "neg_total": 193,
+      "pred_pos": 311,
+      "TP": 290,
+      "FP": 21,
+      "FN": 33,
+      "TN": 172,
+      "sensitivity": 0.897833,
+      "specificity": 0.891192,
+      "ppv": 0.932476,
+      "npv": 0.839024
+    },
+    "before_pwa_legacy": {
+      "n": 516,
+      "pos_total": 323,
+      "neg_total": 193,
+      "pred_pos": 309,
+      "TP": 289,
+      "FP": 20,
+      "FN": 34,
+      "TN": 173,
+      "sensitivity": 0.894737,
+      "specificity": 0.896373,
+      "ppv": 0.935275,
+      "npv": 0.835749
+    },
+    "before_backend_push_legacy": {
+      "n": 516,
+      "pos_total": 323,
+      "neg_total": 193,
+      "pred_pos": 309,
+      "TP": 289,
+      "FP": 20,
+      "FN": 34,
+      "TN": 173,
+      "sensitivity": 0.894737,
+      "specificity": 0.896373,
+      "ppv": 0.935275,
+      "npv": 0.835749
+    },
+    "after_unified_all_components": {
+      "n": 516,
+      "pos_total": 323,
+      "neg_total": 193,
+      "pred_pos": 311,
+      "TP": 290,
+      "FP": 21,
+      "FN": 33,
+      "TN": 172,
+      "sensitivity": 0.897833,
+      "specificity": 0.891192,
+      "ppv": 0.932476,
+      "npv": 0.839024
+    },
+    "discordances": {
+      "py_vs_pwa": 2,
+      "py_vs_push": 2,
+      "pwa_vs_push_total": 4,
+      "pwa1_push0_suppressed_alerts": 2,
+      "pwa0_push1_silent_grade2_cases": 2,
+      "py1_pwa0_dropped_grade2_cases": 2,
+      "mcnemar_unified_vs_push_legacy_p": 0.5,
+      "mcnemar_unified_vs_pwa_legacy_p": 0.5
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 2,
+      "pct_of_all_evaluations": 0.3876,
+      "pct_of_pwa_referable": 0.6472,
+      "pct_of_unified_referable": 0.6431
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 0,
+        "image_id": "IDRiD_248",
+        "true_grade": 2,
+        "pred_grade": 2,
+        "ref_score": 0.44380586,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      },
+      {
+        "fold": 0,
+        "image_id": "IDRiD_386",
+        "true_grade": 0,
+        "pred_grade": 2,
+        "ref_score": 0.41612459600000007,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  },
+  {
+    "dataset": "idrid",
+    "model": "Student_LogitOnly",
+    "subset": "5fold_pooled",
+    "n_eval": 2580,
+    "fold_thresholds": {
+      "0": 0.357202,
+      "1": 0.299621,
+      "2": 0.34193,
+      "3": 0.178687,
+      "4": 0.3363
+    },
+    "before_python_union": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1600,
+      "TP": 1432,
+      "FP": 168,
+      "FN": 183,
+      "TN": 797,
+      "sensitivity": 0.886687,
+      "specificity": 0.825907,
+      "ppv": 0.895,
+      "npv": 0.813265
+    },
+    "before_pwa_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1600,
+      "TP": 1432,
+      "FP": 168,
+      "FN": 183,
+      "TN": 797,
+      "sensitivity": 0.886687,
+      "specificity": 0.825907,
+      "ppv": 0.895,
+      "npv": 0.813265
+    },
+    "before_backend_push_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1405,
+      "TP": 1335,
+      "FP": 70,
+      "FN": 280,
+      "TN": 895,
+      "sensitivity": 0.826625,
+      "specificity": 0.927461,
+      "ppv": 0.950178,
+      "npv": 0.761702
+    },
+    "after_unified_all_components": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1600,
+      "TP": 1432,
+      "FP": 168,
+      "FN": 183,
+      "TN": 797,
+      "sensitivity": 0.886687,
+      "specificity": 0.825907,
+      "ppv": 0.895,
+      "npv": 0.813265
+    },
+    "discordances": {
+      "py_vs_pwa": 0,
+      "py_vs_push": 195,
+      "pwa_vs_push_total": 195,
+      "pwa1_push0_suppressed_alerts": 195,
+      "pwa0_push1_silent_grade2_cases": 0,
+      "py1_pwa0_dropped_grade2_cases": 0,
+      "mcnemar_unified_vs_push_legacy_p": 3.982729777831131e-59,
+      "mcnemar_unified_vs_pwa_legacy_p": 1.0
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 195,
+      "pct_of_all_evaluations": 7.5581,
+      "pct_of_pwa_referable": 12.1875,
+      "pct_of_unified_referable": 12.1875
+    },
+    "py_vs_pwa_discordant_records": []
+  },
+  {
+    "dataset": "idrid",
+    "model": "Student_FeatOnly",
+    "subset": "5fold_pooled",
+    "n_eval": 2580,
+    "fold_thresholds": {
+      "0": 0.469065,
+      "1": 0.496554,
+      "2": 0.285489,
+      "3": 0.355743,
+      "4": 0.317856
+    },
+    "before_python_union": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1672,
+      "TP": 1447,
+      "FP": 225,
+      "FN": 168,
+      "TN": 740,
+      "sensitivity": 0.895975,
+      "specificity": 0.766839,
+      "ppv": 0.865431,
+      "npv": 0.814978
+    },
+    "before_pwa_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1668,
+      "TP": 1445,
+      "FP": 223,
+      "FN": 170,
+      "TN": 742,
+      "sensitivity": 0.894737,
+      "specificity": 0.768912,
+      "ppv": 0.866307,
+      "npv": 0.813596
+    },
+    "before_backend_push_legacy": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1533,
+      "TP": 1390,
+      "FP": 143,
+      "FN": 225,
+      "TN": 822,
+      "sensitivity": 0.860681,
+      "specificity": 0.851813,
+      "ppv": 0.906719,
+      "npv": 0.7851
+    },
+    "after_unified_all_components": {
+      "n": 2580,
+      "pos_total": 1615,
+      "neg_total": 965,
+      "pred_pos": 1672,
+      "TP": 1447,
+      "FP": 225,
+      "FN": 168,
+      "TN": 740,
+      "sensitivity": 0.895975,
+      "specificity": 0.766839,
+      "ppv": 0.865431,
+      "npv": 0.814978
+    },
+    "discordances": {
+      "py_vs_pwa": 4,
+      "py_vs_push": 139,
+      "pwa_vs_push_total": 143,
+      "pwa1_push0_suppressed_alerts": 139,
+      "pwa0_push1_silent_grade2_cases": 4,
+      "py1_pwa0_dropped_grade2_cases": 4,
+      "mcnemar_unified_vs_push_legacy_p": 2.8698592549372254e-42,
+      "mcnemar_unified_vs_pwa_legacy_p": 0.125
+    },
+    "alert_gap_denominators": {
+      "suppressed_alerts_count": 139,
+      "pct_of_all_evaluations": 5.3876,
+      "pct_of_pwa_referable": 8.3333,
+      "pct_of_unified_referable": 8.3134
+    },
+    "py_vs_pwa_discordant_records": [
+      {
+        "fold": 0,
+        "image_id": "IDRiD_199",
+        "true_grade": 0,
+        "pred_grade": 2,
+        "ref_score": 0.4169657323,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      },
+      {
+        "fold": 0,
+        "image_id": "IDRiD_303",
+        "true_grade": 2,
+        "pred_grade": 2,
+        "ref_score": 0.46831336530000006,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      },
+      {
+        "fold": 0,
+        "image_id": "IDRiD_070",
+        "true_grade": 0,
+        "pred_grade": 2,
+        "ref_score": 0.37486058569999997,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      },
+      {
+        "fold": 1,
+        "image_id": "IDRiD_252",
+        "true_grade": 2,
+        "pred_grade": 2,
+        "ref_score": 0.48056394,
+        "referable_flag": 1,
+        "pwa_legacy": 0,
+        "push_legacy": 1,
+        "unified": 1
+      }
+    ]
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "n_total": 61,
+  "py_rejected": 15,
+  "py_false_accepted": 46,
+  "py_rejection_rate": 0.2459016393442623,
+  "py_false_accept_rate": 0.7540983606557377,
+  "canvas_rejected": 19,
+  "canvas_false_accepted": 42,
+  "canvas_rejection_rate": 0.3114754098360656,
+  "canvas_false_accept_rate": 0.6885245901639344,
+  "canvas_vs_python_agreement": 0.9344262295081968,
+  "by_category": {
+    "camera_phantom": {
+      "n": 5,
+      "py_rejected": 4,
+      "py_false_accepted": 1,
+      "canvas_rejected": 4,
+      "canvas_false_accepted": 1,
+      "agreement": 1.0
+    },
+    "document_phantom": {
+      "n": 1,
+      "py_rejected": 0,
+      "py_false_accepted": 1,
+      "canvas_rejected": 0,
+      "canvas_false_accepted": 1,
+      "agreement": 1.0
+    },
+    "natural_scene": {
+      "n": 12,
+      "py_rejected": 6,
+      "py_false_accepted": 6,
+      "canvas_rejected": 6,
+      "canvas_false_accepted": 6,
+      "agreement": 1.0
+    },
+    "object_or_portrait": {
+      "n": 39,
+      "py_rejected": 1,
+      "py_false_accepted": 38,
+      "canvas_rejected": 5,
+      "canvas_false_accepted": 34,
+      "agreement": 0.8974358974358975
+    },
+    "ui_screenshot": {
+      "n": 4,
+      "py_rejected": 4,
+      "py_false_accepted": 0,
+      "canvas_rejected": 4,
+      "canvas_false_accepted": 0,
+      "agreement": 1.0
+    }
+  }
+}

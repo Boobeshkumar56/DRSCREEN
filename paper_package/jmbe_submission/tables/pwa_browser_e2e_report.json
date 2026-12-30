@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "test": "viewport_offline_360x800",
+      "status": "PASS"
+    },
+    {
+      "test": "viewport_offline_412x915",
+      "status": "PASS"
+    },
+    {
+      "test": "offline_screening_language_sync_dedup_e2e",
+      "status": "PASS",
+      "synced_rows": 1,
+      "total_after_all": 4,
+      "referable_after_all": 3,
+      "caseLogs": [
+        {
+          "file": "idrid_train_IDRiD_111.jpg",
+          "snippet": "New / Back |  | PHC-2026-2620 |  | OD · 54y · DM 8y · 100.1 ms |  | Referable DR Detected (Score: 56.8%) |  | Precautionary Referable Flag — Ophthalmologist review within 4–6 weeks |  | Grade 1 | Mild NPDR"
+        },
+        {
+          "file": "idrid_train_IDRiD_003.jpg",
+          "snippet": "New / Back |  | PHC-2026-2404 |  | OD · 54y · DM 8y · 103.5 ms |  | Referable DR Detected (Score: 94.0%) |  | Referable DR — Ophthalmologist evaluation within 4–6 weeks |  | Grade 2 | Moderate NPDR"
+        },
+        {
+          "file": "idrid_train_IDRiD_138.jpg",
+          "snippet": "New / Back |  | PHC-2026-8973 |  | OD · 54y · DM 8y · 107.4 ms |  | Non-Referable Routine Screening |  | Routine annual retinal screening (12 months) |  | Grade 0 | No DR"
+        }
+      ]
+    }
+  ]
+}

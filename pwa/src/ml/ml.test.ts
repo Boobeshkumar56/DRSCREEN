@@ -168,14 +168,17 @@ describe('onnxRunner math', () => {
     expect(pRef[0]).toBeGreaterThan(pHot[0]);
   });
 
-  it('uses an explicit score cutoff inclusively without a grade override', () => {
+  it('uses the unified grade >= 2 union and inclusive score cutoff', () => {
     // Synthetic unit inputs only.
-    const probs = [0.3, 0.25, 0.45, 0, 0];
+    const probsGrade2 = [0.3, 0.25, 0.45, 0, 0];
+    const probsGrade0 = [0.35, 0.2, 0.25, 0.2, 0];
     const legacy = normalizeMetadata({});
-    expect(evaluateTriageFromProbs(probs, legacy.referable_threshold).isReferable).toBe(true);
+    expect(evaluateTriageFromProbs(probsGrade2, legacy.referable_threshold).isReferable).toBe(true);
     for (const cutoff of [0.45, 0.46]) {
       const meta = normalizeMetadata({ temperature: 1, referable_threshold: cutoff });
-      expect(evaluateTriageFromProbs(probs, meta.referable_threshold).isReferable).toBe(cutoff === 0.45);
+      // Grade 2 stays referable even if score < cutoff; Grade 0 depends inclusively on cutoff.
+      expect(evaluateTriageFromProbs(probsGrade2, meta.referable_threshold).isReferable).toBe(true);
+      expect(evaluateTriageFromProbs(probsGrade0, meta.referable_threshold).isReferable).toBe(cutoff === 0.45);
     }
     expect(evaluateTriageFromProbs([0.6, 0, 0.4, 0, 0], 0.4).isReferable).toBe(true);
   });
@@ -194,18 +197,36 @@ describe('onnxRunner math', () => {
     expect(() => normalizeMetadata({ referable_threshold: 0.4 })).toThrow();
   });
 
-  it('implements sensitivity-first referable DR triage rule', () => {
-    const nonRef = evaluateTriageFromProbs([0.7, 0.2, 0.05, 0.03, 0.02], 0.5);
+  it('implements unified sensitivity-first referable DR triage rule and boundary conditions', () => {
+    const t = 0.493593;
+    const nonRef = evaluateTriageFromProbs([0.7, 0.2, 0.05, 0.03, 0.02], t);
     expect(nonRef.predGrade).toBe(0);
     expect(nonRef.isReferable).toBe(false);
 
-    // predGrade = 1 (Mild) but sum(2+3+4) = 0.52 >= 0.50 => Referable!
-    const borderlineRef = evaluateTriageFromProbs([0.08, 0.4, 0.3, 0.15, 0.07], 0.5);
+    // Exact boundary: sum(p2..p4) === t => Referable
+    const exactBoundary = evaluateTriageFromProbs([0.506407, 0, 0.493593, 0, 0], t);
+    expect(exactBoundary.predGrade).toBe(0);
+    expect(exactBoundary.referableScore).toBeCloseTo(t, 6);
+    expect(exactBoundary.isReferable).toBe(true);
+
+    // Strictly below boundary with predGrade < 2 => Non-referable
+    const justBelow = evaluateTriageFromProbs([0.506408, 0, 0.493592, 0, 0], t);
+    expect(justBelow.predGrade).toBe(0);
+    expect(justBelow.isReferable).toBe(false);
+
+    // Conflict A: predGrade = 1 (Mild) but sum(2+3+4) = 0.52 >= t => Referable!
+    const borderlineRef = evaluateTriageFromProbs([0.08, 0.4, 0.3, 0.15, 0.07], t);
     expect(borderlineRef.predGrade).toBe(1);
     expect(borderlineRef.referableScore).toBeCloseTo(0.52, 6);
     expect(borderlineRef.isReferable).toBe(true);
 
-    const modRef = evaluateTriageFromProbs([0.05, 0.1, 0.65, 0.15, 0.05], 0.5);
+    // Conflict B: predGrade = 2 (Moderate) even if sum(2+3+4) < t (IDRiD_248/386 shape) => Referable!
+    const grade2LowScore = evaluateTriageFromProbs([0.24, 0.31, 0.35, 0.07, 0.03], t);
+    expect(grade2LowScore.predGrade).toBe(2);
+    expect(grade2LowScore.referableScore).toBeCloseTo(0.45, 6);
+    expect(grade2LowScore.isReferable).toBe(true);
+
+    const modRef = evaluateTriageFromProbs([0.05, 0.1, 0.65, 0.15, 0.05], t);
     expect(modRef.predGrade).toBe(2);
     expect(modRef.isReferable).toBe(true);
   });

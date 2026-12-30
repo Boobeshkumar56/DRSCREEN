@@ -1,0 +1,397 @@
+\documentclass[pdflatex,sn-vancouver,Numbered,iicol]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{etoolbox}
+
+\geometry{top=14mm,text={172mm,252mm},footskip=8mm}
+
+\apptocmd{\thebibliography}{\sloppy\fontsize{6.8}{7.8}\selectfont\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}{}{}
+\AtBeginDocument{%
+  \renewcommand\bibfont{\normalfont\fontsize{6.8}{7.8}\selectfont}%
+  \setlength{\bibsep}{0pt}%
+}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\dbltextfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2.5pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\raggedbottom
+
+\begin{document}
+
+\title[DRScreen: Offline Bilingual DR Screening PWA]{\vspace{-5mm}DRScreen: An Offline, Bilingual Web Application for Diabetic Retinopathy Screening Using a Lightweight Distilled Model}
+
+\author{\fnm{Anonymous} \sur{Authors}}
+\affil{\orgname{Author names, affiliations, and contact details redacted on the blinded manuscript and supplied separately on the Title Page for double-anonymous peer review}}
+
+\abstract{\unboldmath\textbf{Purpose:} Low-connectivity diabetic retinopathy (DR) screening requires offline five-grade triage with verified referral, quality-control, and explainability bounds. We developed and audited DRScreen, an offline, bilingual (English/Tamil) progressive web application (PWA).
+\textbf{Methods:} Across five APTOS~2019 folds ($N=3,662$), ResNet-152 (58.15M) was compared with MobileNetV3-Large students (4.21M) using focal, logit, and feature distillation without claiming algorithmic novelty. Fold-0 \texttt{Student\_KD} was exported to FP16 ONNX ($5.71\,\mathrm{MiB}$) for WebAssembly execution. External evaluation used IDRiD grading ($N=516$; image-clustered bootstrapping, $n=2,000$), DeepDRiD ($N=2,000$; 500 patients) plus 61 non-fundus controls for frozen quality-gate testing, and IDRiD masks ($N=81$) for CAM quantification. Cross-stack referral ($\text{grade}\ge 2 \lor p_{2\text{--}4}\ge t$) was unified and re-tested.
+\textbf{Results:} On APTOS~2019, calibrated \texttt{Student\_KD} vs baseline showed non-significant QWK ($0.8964\pm 0.0180$ vs $0.8941\pm 0.0226$, $p=0.588$) and AUROC ($p=0.339$). On IDRiD, deployed Fold-0 \texttt{Student\_KD} achieved QWK $0.7320$ $[0.6847, 0.7735]$, AUROC $0.9507$ $[0.9326, 0.9662]$, sensitivity $0.8978$, and specificity $0.8912$, whereas severe-NPDR and PDR recalls fell to $0.3613$ and $0.3677$. Legacy push gating ($\text{grade}\ge 2$) silenced $2.57\%$ (APTOS) and $4.50\%$ (IDRiD) of evaluations ($5.97\%$/$7.38\%$ of PWA referrals), eliminated post-unification. Heuristic quality-gate false acceptance reached $95.39\%$--$96.33\%$ on DeepDRiD and $68.9\%$--$75.4\%$ on non-fundus controls; CAM hit $16.05\%$ pointing-game vs $1.60\%$ chance.
+\textbf{Conclusions:} DRScreen verifies offline engineering while exposing severe undergrading, heuristic quality-gate failure, weak lesion localization, and pending smartphone and clinical trials.}
+
+\keywords{Diabetic retinopathy, Knowledge distillation, Edge inference, Progressive web application, External validation, Image quality assessment}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Diabetic retinopathy (DR) remains a leading cause of preventable vision loss worldwide, creating substantial screening demands across primary care settings \cite{teo2021}. Because early sight-threatening pathology can remain asymptomatic, routine grading along the five-stage International Clinical Diabetic Retinopathy (ICDR) scale---Grade~0 (No DR), Grade~1 (Mild NPDR), Grade~2 (Moderate NPDR), Grade~3 (Severe NPDR), and Grade~4 (Proliferative DR)---supports graded triage beyond binary referral ($\ge\text{Grade 2}$) \cite{wilkinson2003}. Deep learning systems achieve high referable DR sensitivity in curated datasets and primary-care pathways \cite{gulshan2016,ting2017,abramoff2018}, and smartphone-mountable retinal optics expand point-of-care acquisition \cite{deoliveira2023}.
+
+Translating deep models to resource-constrained primary health centers nevertheless confronts four biomedical engineering bottlenecks rather than a scarcity of classification architectures: (i) unreliable clinic connectivity and local-language communication require browser-native offline inference, persistent local queuing, and deterministic regional language reporting; (ii) lightweight knowledge distillation claims frequently omit duplicate-aware partitioning and paired statistical testing against identically trained supervised baselines; (iii) external validation studies seldom quantify five-grade severe-disease undergrading, confidence overconfidence under domain shift, or safety-critical divergence between model referral scores and downstream alert triggers; and (iv) edge engineering failures---including heuristic quality-gate false acceptance on expert-ungradable scans, HTML5 Canvas versus Python downsampling discrepancies, coarse activation-map attribution onto normal structures, and WebAssembly precision versus latency trade-offs---are rarely audited in open systems.
+
+We developed and rigorously audited DRScreen, an offline-first, bilingual (English and Tamil) progressive web application (PWA) for DR screening triage support, adhering to the CLAIM 2024 reporting framework \cite{tejani2024claim}. Our contributions are strictly bounded to validated systems engineering and reproducible error analysis: (1) an offline WebAssembly PWA paired with a FastAPI/PostgreSQL-or-SQLite backend incorporating deterministic quality checks, zero-backpropagation Class Activation Mapping (CAM), bilingual protocol reports, and a unified sensitivity-first referral contract verified across UI, local alerts, push notifications, and report templates; (2) an empirical duplicate-disjoint five-fold APTOS~2019 comparison showing no superiority of hybrid ResNet-152 distillation over an identically trained MobileNetV3-Large baseline; (3) an image-clustered external IDRiD ($N=516$) failure audit separating deployed single-model metrics from exploratory five-fold ensembling; and (4) external frozen quality-gate validation on DeepDRiD ($N=2,000$) and non-fundus controls ($N=61$), quantitative CAM evaluation against IDRiD lesion masks ($N=81$), and an explicit reproducibility and missing-artifact ledger. DRScreen is a pre-clinical decision-support aid; it does not diagnose disease, replace specialist examination, or assert clinical readiness.
+
+\section{Related Work}\label{sec:related}
+
+Large-scale retinal screening networks demonstrated high referable sensitivity using deep CNNs \cite{gulshan2016,ting2017,abramoff2018}, complemented by handcrafted local binary descriptors \cite{berbar2022}, hybrid feature pipelines \cite{mahmood2023}, and multi-stage CNN grading for DR and macular edema \cite{thanikachalam2024}. To shrink computational footprint, knowledge distillation transfers teacher soft logits \cite{hinton2015} and intermediate representations \cite{romero2015} into compact encoders such as MobileNetV3 \cite{howard2019}; Dejene et al.~\cite{dejene2025} similarly explored MobileNet distillation on APTOS~2019. Rather than proposing a new distillation loss, we test whether combined logit-plus-feature distillation improves calibration, generalization, and severe-grade preservation over a matched student trained with identical augmentation and sampling.
+
+Reliable bedside deployment additionally demands front-end quality filtering and faithful attribution. Dedicated convolutional quality networks such as MCF-Net evaluate retinal gradability against expert labels on EyeQ/DeepDRiD \cite{fu2019,liu2022deepdrid}, whereas heuristic edge gates rely on brightness and focus statistics. Similarly, CAM \cite{zhou2016} and Grad-CAM \cite{selvaraju2017} yield $7\times 7$ spatial attributions whose quantitative fidelity to microaneurysms or exudates requires pixel-level lesion masks rather than qualitative visual inspection alone \cite{porwal2018data}. Temperature scaling \cite{guo2017} and ONNX quantization \cite{jacob2018} address deployment calibration and footprint constraints that require empirical CPU and browser verification.
+
+\section{Materials and Methods}\label{sec:methods}
+
+\subsection{Datasets, Partitions, and Reference Standards}\label{sec:datasets}
+
+Four public, de-identified datasets plus an assembled non-fundus control set were used without overlap between internal development and external evaluation (Table~\ref{tab:datasets}):
+
+\begin{table}[t]
+\caption{Evaluation datasets, ICDR severity / quality counts, and cohort units.}\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lrrrrrr@{}}
+\toprule
+Dataset / Subset & G0 & G1 & G2 & G3 & G4 & Total \\
+\midrule
+APTOS 2019 (5-fold CV) & 1,805 & 370 & 999 & 193 & 295 & 3,662 \\
+IDRiD Grading (zero-shot) & 168 & 25 & 168 & 93 & 62 & 516 \\
+\midrule
+\multicolumn{7}{@{}p{\columnwidth}@{}}{{\scriptsize\textbf{APTOS splits (\path{splits.csv}):} F0,2: 2,343/293/293/733; F1: 2,343/294/293/732; F3--4: 2,344/293/293/732}} \\
+\multicolumn{7}{@{}p{\columnwidth}@{}}{{\scriptsize\textbf{IDRiD Segmentation (CAM):} 81 images (54 Train, 27 Test); MA (81), HE (80), EX (81), SE (40), OD (81)}} \\
+\multicolumn{7}{@{}p{\columnwidth}@{}}{{\scriptsize\textbf{DeepDRiD Quality ($N{=}2,000$, 500 pts):} 1,062 OQ=0 (ungradable) / 938 OQ=1 (gradable)}} \\
+\multicolumn{7}{@{}p{\columnwidth}@{}}{{\scriptsize\textbf{Non-Fundus Controls ($N{=}61$):} 39 objects/portraits, 12 scenes, 5 camera, 4 UI, 1 document}} \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\begin{enumerate}\itemsep0.5pt\parskip0pt
+\item \textbf{APTOS 2019 ($N=3,662$, ICDR G0--G4)} \cite{aptos2019}: Internal cross-validation. Lacking patient identifiers, prior Colab preprocessing grouped near-duplicates by MD5 or cropped DCT perceptual hash ($\le 4$, SSIM $\ge 0.98$ \cite{wang2004}) before five-fold \texttt{StratifiedGroupKFold} splitting (\path{splits.csv}: 5 outer folds of 732--733 test images, inner \texttt{train}/\texttt{selection}/\texttt{calibration} $\approx 80\%/10\%/10\%$). The raw image directory and historical \texttt{duplicate\_report.csv} grouping table are absent (\texttt{MISSING}) locally (Supplementary Material).
+\item \textbf{IDRiD Disease Grading ($N=516$: 413 Train, 103 Test; CC BY 4.0)} \cite{porwal2018data,porwal2018dataport,kazeminezhad2025idrid}: Strictly held out for external zero-shot testing. Because identifiers \texttt{IDRiD\_001}--\texttt{IDRiD\_103} collide across official Train and Test folders, all scripts indexed rows positionally ($0$--$412$ Train, $413$--$515$ Test). MD5 auditing also revealed 6 exact byte-identical pairs ($510$ unique files; 3 pairs carry discordant official labels: \texttt{train:021/391}, \texttt{train:028/327}, \texttt{train:118/test:064}), requiring a 510-unique sensitivity check. No patient IDs exist in IDRiD.
+\item \textbf{IDRiD Segmentation ($N=81$: 54 Train, 27 Test; CC BY 4.0)} \cite{porwal2018data}: Pixel-level binary annotations for microaneurysms (MA, $n=81$), hemorrhages (HE, $n=80$), hard exudates (EX, $n=81$), soft exudates (SE, $n=40$), and optic disc (OD, $n=81$). Image \texttt{IDRiD\_81\_EX.tif} is stored as 4-channel BGRA (\texttt{[0,0,0,255]} background alpha), handled explicitly by reading color channels \texttt{[:,:,:3]}.
+\item \textbf{DeepDRiD Regular Fundus ($N=2,000$: 1,200 Train [300 pts], 400 Val [100 pts], 400 Challenge Eval [100 pts]; CC BY-SA 4.0)} \cite{liu2022deepdrid}: External clinical quality reference standard across 500 disjoint patients, labeled binary as \texttt{Overall quality} ($0$: not good enough for diagnosis; $1$: good enough) plus clarity, artifact, and field subscores.
+\item \textbf{Non-Fundus Controls ($N=61$)}: Deduplicated non-retinal photographs, UI screenshots, documents, and camera phantoms assembled solely to measure non-fundus rejection failure.
+\end{enumerate}
+
+\subsection{Preprocessing, Architecture, and Knowledge Distillation}\label{sec:distill}
+
+Images were foreground-cropped around pixels exceeding grayscale $7$ (excluding borders), symmetrically zero-padded to square, resized to $224\times 224$ (\texttt{INTER\_AREA}), enhanced using Ben Graham local-average subtraction ($\sigma=10$) \cite{graham2015},
+\begin{equation}
+I_{\text{enh}} = \operatorname{clip}\!\left(4I - 4G_{\sigma=10}(I) + 128,\; 0,\; 255\right),
+\end{equation}
+and ImageNet-normalized (mean $[0.485,0.456,0.406]$, std $[0.229,0.224,0.225]$). ImageNet-pretrained \texttt{timm} backbones ended in global average pooling (GAP), dropout ($p=0.2$), and a 5-class linear head (Figure~\ref{fig:pipeline}):
+\begin{itemize}\itemsep0.5pt\parskip0pt
+\item \textbf{\texttt{Teacher\_ResNet152}} \cite{he2016}: 58.15M parameters ($222.75\,\mathrm{MiB}$ PyTorch checkpoint), 2,048 GAP channels; 18 epochs, lr $2\times 10^{-4}$.
+\item \textbf{\texttt{Student\_Baseline}} (\texttt{mobilenetv3\_large\_100} \cite{howard2019}): 4.21M inference parameters ($16.27\,\mathrm{MiB}$ checkpoint), 960 GAP channels; 22 epochs, lr $4\times 10^{-4}$.
+\item \textbf{\texttt{Student\_KD}}: Hybrid distillation from the same-fold frozen teacher combining Focal cross-entropy ($\gamma=1.5$ \cite{lin2017}, label smoothing $0.05$ \cite{szegedy2016}), logit KL divergence ($T_{\text{kd}}=4.0$) \cite{hinton2015}, and training-only linear projection $P\in\mathbb{R}^{2048\times 960}$ cosine alignment \cite{romero2015}:
+\begin{equation}
+\begin{split}
+\mathcal{L}_{\text{KD}} &= 0.4\mathcal{L}_{\text{FocalCE}}(z_S,y)+0.2(1{-}\cos(Pf_S,f_T)) \\
+&\quad +0.6T_{\text{kd}}^2 D_{\text{KL}}\!\left(\sigma(z_T/T_{\text{kd}})\,\|\,\sigma(z_S/T_{\text{kd}})\right).
+\end{split}
+\end{equation}
+Saved checkpoint size including $P$ was $23.77\,\mathrm{MiB}$ ($4.21\mathrm{M}$ inference parameters). \textbf{\texttt{Student\_LogitOnly}} ($\beta=0$) and \textbf{\texttt{Student\_FeatOnly}} (KL omitted) served as APTOS/IDRiD ablations. All runs used seed 42, \texttt{AdamW} \cite{loshchilov2019}, and \texttt{WeightedRandomSampler} ($\text{power}=0.5$).
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.77\textwidth]{figures/fig1_pipeline.png}
+\caption{End-to-end DRScreen architecture showing client-side WebAssembly inference ($5.71\,\mathrm{MiB}$ FP16 ONNX, $T=1.0336$, $t=0.4936$, unified referral contract) and optional FastAPI synchronization.}\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Calibration, Unified Referral Contract, and Statistical Unit}\label{sec:eval_protocol}
+
+Per fold, max-QWK selection checkpoints underwent LBFGS temperature scaling \cite{guo2017} ($p_c=\operatorname{softmax}(z_c/T)$) and threshold calibration on \texttt{calibration} for highest $t\in[0,1]$ achieving referable sensitivity $\ge 0.95$ under the sensitivity-first union contract:
+\begin{equation}\label{eq:ref_union}
+\operatorname{Referable}(p) = \mathbb{I}\!\left[\operatorname{argmax}_c(p_c) \ge 2 \;\lor\; \sum_{c=2}^{4} p_c \ge t\right].
+\end{equation}
+On deployed Fold-0 \texttt{Student\_KD}, APTOS calibration yielded $T=1.0336$ and $t=0.493593$. All IDRiD metrics used APTOS-fitted $(T,t)$ with zero external threshold tuning.
+
+\textbf{Cross-Stack Referral Audit and Unification:} Prior to remediation, three contradictory definitions coexisted: Python training/evaluation (\path{ml/src/metrics.py}) used Eq.~\eqref{eq:ref_union}; \path{pwa/src/ml/onnxRunner.ts} evaluated $\sum_{c=2}^{4} p_c \ge t$ alone when $t$ was provided; and \path{pwa/src/pages/ScreenCapture.tsx}, \path{pushClient.ts}, \path{backend/app/routers/screenings.py}, and \path{push_service.py} gated local/push notifications strictly on $\text{grade}\ge 2$ while ignoring score-only referrals. Replaying all original predictions revealed $9/31,210$ Python-vs-PWA discordances ($2/2,580$ IDRiD \texttt{Student\_KD}: Fold-0 \texttt{IDRiD\_248} and \texttt{IDRiD\_386} predicted Grade~2 with $p_{2\text{--}4}<0.493593$) and silent suppression of clinic alerts on $94/3,662$ ($2.57\%$ of all evals; $94/1,575 = 5.97\%$ of PWA-referable evals) on APTOS and $116/2,580$ ($4.50\%$ of all evals; $116/1,571 = 7.38\%$ of legacy PWA-referable evals) on IDRiD. We also resolved an earlier ledger anomaly where $118$ appeared under Python-vs-Backend: $116$ is the true Python-vs-Push discordance, whereas $118$ was PWA-vs-Push ($116$ score-only referrals plus the $2$ Grade-2 drops). Following explicit protocol approval, we implemented Eq.~\eqref{eq:ref_union} consistently across \path{onnxRunner.ts}, \path{ScreenCapture.tsx}, \path{pushClient.ts}, \path{screenings.py}, \path{push_service.py}, and \path{rag_service.py}, returning separate \texttt{notification\_eligible} and \texttt{push\_delivery\_enabled} flags from \path{/api/v1/screenings/sync} to distinguish clinical alert eligibility from VAPID subscription delivery, alongside UI/protocol de-identification in client/backend templates.
+
+\textbf{Statistical Inference:} Across all analyses, we used 2,000 bootstrap replicates ($\text{seed}=42$) and report five-fold mean $\pm$ SD, deployed Fold-0 metrics, and two-sided $p$-values while preserving non-significant and negative findings: (i) APTOS OOF ($N=3,662$ unique images) used image-level paired bootstrap and exact McNemar tests \cite{mcnemar1947}; (ii) IDRiD five-fold pooled evaluations ($516 \times 5 = 2,580$ rows) used \textbf{image-clustered} bootstrapping resampling the 516 distinct image indices with all five fold predictions intact (never treating 2,580 rows as independent); exploratory five-fold ensemble ($N=516$) is reported strictly separately; (iii) DeepDRiD ($N=2,000$) used \textbf{patient-clustered} bootstrapping over the 500 patient clusters.
+
+\subsection{Edge Software, Frozen Quality Gate, and Quantitative CAM}\label{sec:onnx}
+
+Fold-0 \texttt{Student\_KD} was exported to FP16 ONNX (\path{pwa/public/models/drscreen_student_fp16.onnx}, $5,991,308\,\mathrm{B} = 5.71\,\mathrm{MiB} / 5.99\,\mathrm{MB}$, \texttt{sha256:ca00c12c...}), plus classifier weights (\path{head_weights.json}, $107,102\,\mathrm{B} = 104.59\,\mathrm{KiB} / 107.10\,\mathrm{KB}$). Standalone Fold-0 five-fold FP32 and INT8 \texttt{.onnx} binaries are absent (\texttt{MISSING}) locally; only Colab-generated CSV metrics (\path{onnx_benchmark.csv}) exist alongside stale Dec~21 binaries in \path{ml/export_bundle/} (\texttt{sha256:08aa918b...}, $T=0.9894$; strictly excluded from claims). The React~18 PWA caches 11 Workbox assets ($20,924.21\,\mathrm{KiB}$ in the post-fix production build) via single-threaded \texttt{onnxruntime-web} WASM, stores runs in IndexedDB (Dexie), records opt-in stage timings (\texttt{qualityGateMs}, \texttt{preprocessMs}, \texttt{inferenceMs}, \texttt{camMs}, \texttt{endToEndMs}, \texttt{modelLoadMs}) for manual export, and offers optional FastAPI/ReportLab PDF sync with template fallback or Groq LLM rephrasing of fixed grade protocols.
+
+\textbf{Quality-Gate Evaluation:} The frozen client/Python heuristic gate checks four $224\times 224$ luminance scalars ($Y=0.299R+0.587G+0.114B$): retinal coverage ($Y>12$) $\ge 0.30$, brightness $25$--$230$, glare ($Y>248$) $\le 0.35$, and $3\times 3$ Laplacian variance $\ge 35.0$. No thresholds were altered on DeepDRiD ($N=2,000$) or non-fundus controls ($N=61$). Chrome HTML5 \texttt{<canvas>} (\texttt{imageSmoothingQuality='high'}) was compared pixel-for-pixel against Python \texttt{cv2.INTER\_AREA} across all 2,000 DeepDRiD scans.
+
+\textbf{Quantitative CAM Evaluation:} For all 81 IDRiD Segmentation images, zero-backpropagation GAP CAM maps ($7\times 7$ ReLU classifier-weighted features, bilinearly upsampled to $224\times 224$) were evaluated on the aligned foreground crop using the union lesion mask ($\mathrm{MA}\cup\mathrm{HE}\cup\mathrm{EX}\cup\mathrm{SE}$) and compared against uniform spatial and 500-draw random $7\times 7$ ReLU baselines: (1) Pointing-Game hit rate (argmax peak inside dilated 15-px / native mask; here exact binary overlap after align crop), (2) CAM energy fraction inside lesions, and (3) Top-20\% activation-thresholded IoU. Optic disc masks assessed non-lesion anatomical confounding. CAMs are attribution heatmaps, not lesion segmentations.
+
+\section{Results}\label{sec:results}
+
+\subsection{APTOS 2019 Internal Five-Fold Cross-Validation}\label{sec:res_aptos}
+
+Tables~\ref{tab:aptos_main} and~\ref{tab:per_grade_recall} summarize calibrated and uncalibrated five-fold APTOS~2019 performance ($N=3,662$). On paired OOF comparisons, \texttt{Student\_KD} did not significantly outperform identically trained \texttt{Student\_Baseline} on QWK ($\Delta=+0.0022$, 95\% CI $[-0.0071, 0.0115]$, $p=0.588$), accuracy ($+0.0057$, $p=0.307$), macro-F1 ($+0.0065$, $p=0.502$), referable AUROC ($+0.0012$, $[-0.0012, 0.0036]$, $p=0.339$), ECE ($+0.0118$, $p=0.147$), sensitivity ($+0.0061$, $p=0.333$), specificity ($+0.0005$, $p=0.946$), or McNemar accuracy/referral tests ($p=0.3167, 0.4823$). Conversely, \texttt{Teacher\_ResNet152} scored lower QWK ($0.8820\pm 0.0142$, $p=0.003$ vs \texttt{Student\_KD}) and accuracy ($0.8045$, $p=0.002$). Grade~3--4 recall trailed Grade~0 across all models (Figures~\ref{fig:aptos_cm}--\ref{fig:aptos_roc}).
+
+\begin{table*}[t]
+\centering
+\caption{APTOS 2019 five-fold outer-test results (fold mean $\pm$ SD, and pooled $N=3,662$ bootstrap 95\% CIs [$n=2,000$, seed 42]).}\label{tab:aptos_main}
+\renewcommand{\arraystretch}{0.90}
+\fontsize{6.2}{7.2}\selectfont
+\setlength{\tabcolsep}{0.9pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccccccc@{}}
+\toprule
+Model & Stage & $T$ & $t$ & QWK & Acc & Macro-F1 & Ref-Sens ($t$) & Ref-Spec ($t$) & Ref-AUROC & ECE \\
+\midrule
+\texttt{Teacher\_} & Uncal & 1.0000 & 0.5000 & $.8820{\pm}.0142$ & $.8045{\pm}.0222$ & $.6476{\pm}.0303$ & $.8870{\pm}.0505$ & $.9494{\pm}.0051$ & $.9802$ & $.0530{\pm}.0125$ \\
+\texttt{ResNet152} & Cal & $1.02{\pm}.12$ & $.307{\pm}.095$ & $.8820{\pm}.0142$ & $.8045{\pm}.0222$ & $.6476{\pm}.0303$ & $.9415{\pm}.0148$ & $.9186{\pm}.0230$ & $.9802{\pm}.0073$ & $.0476{\pm}.0175$ \\
+ & OOF [CI] & --- & --- & $.882 [.871,.894]$ & $.805 [.791,.818]$ & $.649 [.627,.669]$ & $.942 [.929,.954]$ & $.919 [.907,.931]$ & $.980 [.976,.983]$ & $.0301$ \\
+\midrule
+\texttt{Student\_} & Uncal & 1.0000 & 0.5000 & $.8941{\pm}.0226$ & $.8160{\pm}.0308$ & $.6674{\pm}.0521$ & $.9045{\pm}.0302$ & $.9494{\pm}.0118$ & $.9811$ & $.0619{\pm}.0253$ \\
+\texttt{Baseline} & Cal & $1.28{\pm}.22$ & $.359{\pm}.111$ & $.8941{\pm}.0226$ & $.8160{\pm}.0308$ & $.6674{\pm}.0521$ & $.9462{\pm}.0140$ & $.9264{\pm}.0249$ & $.9811{\pm}.0063$ & $.0416{\pm}.0044$ \\
+ & OOF [CI] & --- & --- & $.894 [.884,.905]$ & $.816 [.803,.829]$ & $.669 [.648,.690]$ & $.946 [.934,.957]$ & $.926 [.915,.938]$ & $.981 [.977,.984]$ & $.0158$ \\
+\midrule
+\texttt{Student\_} & Uncal & 1.0000 & 0.5000 & $.8919{\pm}.0186$ & $.8154{\pm}.0289$ & $.6667{\pm}.0432$ & $.8863{\pm}.0630$ & $.9558{\pm}.0030$ & $.9849$ & $.0455{\pm}.0129$ \\
+\texttt{LogitOnly} & Cal & $0.95{\pm}.14$ & $.305{\pm}.076$ & $.8919{\pm}.0186$ & $.8154{\pm}.0289$ & $.6667{\pm}.0432$ & $.9522{\pm}.0131$ & $.9296{\pm}.0142$ & $.9849{\pm}.0081$ & $.0468{\pm}.0155$ \\
+ & OOF [CI] & --- & --- & $.892 [.882,.903]$ & $.815 [.803,.828]$ & $.668 [.649,.688]$ & $.952 [.941,.963]$ & $.930 [.919,.940]$ & $.984 [.981,.988]$ & $.0348$ \\
+\midrule
+\texttt{Student\_} & Uncal & 1.0000 & 0.5000 & $.8887{\pm}.0114$ & $.8151{\pm}.0120$ & $.6606{\pm}.0343$ & $.9159{\pm}.0119$ & $.9374{\pm}.0210$ & $.9809$ & $.0495{\pm}.0077$ \\
+\texttt{FeatOnly} & Cal & $1.22{\pm}.16$ & $.383{\pm}.092$ & $.8887{\pm}.0114$ & $.8151{\pm}.0120$ & $.6606{\pm}.0343$ & $.9482{\pm}.0197$ & $.9177{\pm}.0241$ & $.9810{\pm}.0066$ & $.0311{\pm}.0065$ \\
+ & OOF [CI] & --- & --- & $.889 [.878,.899]$ & $.815 [.803,.828]$ & $.664 [.644,.685]$ & $.948 [.937,.959]$ & $.918 [.906,.929]$ & $.981 [.977,.984]$ & $.0149$ \\
+\midrule
+\texttt{Student\_KD} & Uncal & 1.0000 & 0.5000 & $.8964{\pm}.0180$ & $.8217{\pm}.0208$ & $.6764{\pm}.0362$ & $.9206{\pm}.0372$ & $.9411{\pm}.0134$ & $.9826$ & $.0516{\pm}.0157$ \\
+(Hybrid) & Cal & $0.97{\pm}.14$ & $.389{\pm}.087$ & $.8964{\pm}.0180$ & $.8217{\pm}.0208$ & $.6764{\pm}.0362$ & $.9523{\pm}.0083$ & $.9269{\pm}.0129$ & $.9826{\pm}.0068$ & $.0416{\pm}.0104$ \\
+ & OOF [CI] & --- & --- & $.897 [.886,.907]$ & $.822 [.809,.834]$ & $.676 [.655,.696]$ & $.952 [.941,.963]$ & $.927 [.916,.938]$ & $.982 [.979,.985]$ & $.0276$ \\
+\botrule
+\end{tabular*}
+\vspace{1pt}
+\begin{minipage}{\textwidth}\scriptsize
+Paired \texttt{Student\_KD} vs \texttt{Student\_Baseline} OOF differences (seed 42): $\Delta\text{QWK}=+0.0022$ ($p=0.588$), $\Delta\text{AUROC}=+0.0012$ ($p=0.339$), $\Delta\text{Sens}=+0.0061$ ($p=0.333$).
+\end{minipage}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Five-fold per-grade recall (mean $\pm$ SD) on APTOS 2019 ($N=3,662$), IDRiD ($N=516$), and deployed Fold-0 \texttt{Student\_KD}.}\label{tab:per_grade_recall}
+\renewcommand{\arraystretch}{0.90}
+\fontsize{6.6}{7.5}\selectfont
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccc@{}}
+\toprule
+Cohort & Model & Grade 0 (No DR) & Grade 1 (Mild) & Grade 2 (Mod.) & Grade 3 (Sev.) & Grade 4 (PDR) \\
+\midrule
+\multirow{5}{*}{APTOS 2019}
+ & \texttt{Teacher\_ResNet152} & $.9812{\pm}.0053$ & $.6730{\pm}.0293$ & $.6946{\pm}.0885$ & $.4142{\pm}.1690$ & $.5153{\pm}.0257$ \\
+ & \texttt{Student\_Baseline} & $.9750{\pm}.0178$ & $.6757{\pm}.0765$ & $.7267{\pm}.0749$ & $.3835{\pm}.1558$ & $.6034{\pm}.0948$ \\
+ & \texttt{Student\_LogitOnly} & $.9817{\pm}.0054$ & $.7162{\pm}.0496$ & $.7066{\pm}.1034$ & $.4416{\pm}.1840$ & $.5356{\pm}.0618$ \\
+ & \texttt{Student\_FeatOnly} & $.9773{\pm}.0108$ & $.6027{\pm}.1141$ & $.7568{\pm}.0717$ & $.4356{\pm}.1783$ & $.5356{\pm}.0918$ \\
+ & \texttt{Student\_KD} & $.9795{\pm}.0086$ & $.6270{\pm}.0609$ & $.7537{\pm}.0604$ & $.4825{\pm}.0814$ & $.5526{\pm}.0715$ \\
+\midrule
+\multirow{6}{*}{IDRiD ($N=516$)}
+ & \texttt{Teacher\_ResNet152} & $.5905{\pm}.0609$ & $.5520{\pm}.0996$ & $.5560{\pm}.0909$ & $.2452{\pm}.1232$ & $.4290{\pm}.1639$ \\
+ & \texttt{Student\_Baseline} & $.5024{\pm}.1158$ & $.4960{\pm}.1081$ & $.6048{\pm}.0711$ & $.2172{\pm}.1409$ & $.4194{\pm}.0712$ \\
+ & \texttt{Student\_LogitOnly} & $.5262{\pm}.0609$ & $.6720{\pm}.0438$ & $.6238{\pm}.0775$ & $.3140{\pm}.1397$ & $.2903{\pm}.0954$ \\
+ & \texttt{Student\_FeatOnly} & $.5179{\pm}.0851$ & $.5040{\pm}.2147$ & $.6369{\pm}.0918$ & $.3570{\pm}.2069$ & $.3032{\pm}.1356$ \\
+ & \texttt{Student\_KD} (5-fold) & $.5286{\pm}.0264$ & $.6800{\pm}.0748$ & $.6321{\pm}.0914$ & $.3613{\pm}.1142$ & $.3677{\pm}.0864$ \\
+ & \texttt{Student\_KD} (\textbf{Fold-0 PWA}) & $.5357$ & $.6800$ & $.7262$ & $.3656$ & $.2581$ \\
+\botrule
+\end{tabular*}
+\vspace{1pt}
+\begin{minipage}{\textwidth}\scriptsize
+Exploratory IDRiD five-fold ensemble ($N=516$) recalls (G0--G4): \texttt{Teacher} $.6071, .6000, .6250, .2473, .5645$; \texttt{Baseline} $.5417, .5200, .6845, .1720, .4516$; \texttt{KD} $.5357, .6800, .7143, .3333, .3710$.
+\end{minipage}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.60\textwidth]{figures/fig3_aptos_cm.png}
+\caption{APTOS 2019 pooled five-fold out-of-fold ($N=3,662$) confusion matrices across teacher, baseline, and distillation ablations.}\label{fig:aptos_cm}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.64\columnwidth]{figures/fig4_aptos_roc.png}
+\caption{APTOS 2019 pooled five-fold out-of-fold ($N=3,662$) referable DR ($\ge \text{Grade 2}$) ROC curves.}\label{fig:aptos_roc}
+\end{figure}
+
+\subsection{IDRiD External Zero-Shot Evaluation and Failure Analysis}\label{sec:res_idrid}
+
+Table~\ref{tab:idrid_perfold} reports image-clustered IDRiD metrics ($516$ image clusters $\times$ 5 folds) alongside the deployed single Fold-0 \texttt{Student\_KD} model separately ($N=516$). Using image-clustered comparisons across the 516 distinct scans, five-fold \texttt{Student\_KD} improved over \texttt{Student\_Baseline} in QWK ($\Delta=+0.0386$, $[0.0211, 0.0581]$, $p<0.001$), accuracy ($+0.0461$, $p<0.001$), macro-F1 ($+0.0482$, $p<0.001$), referable AUROC ($+0.0136$, $[0.0070, 0.0206]$, $p<0.001$), and specificity ($+0.0767$, $p<0.001$), while differences in \textbf{sensitivity} ($\Delta=+0.0006$, $[-0.0104, 0.0118]$, $p=0.967$) and \textbf{ECE} ($\Delta=-0.0180$, $[-0.0412, 0.0038]$, $p=0.113$) were non-significant. Compared against \texttt{Teacher\_ResNet152}, \texttt{Student\_KD} showed non-significant differences in QWK ($\Delta=+0.0096$, $p=0.333$), referable AUROC ($+0.0062$, $p=0.074$), ECE ($-0.0089$, $p=0.454$), sensitivity ($+0.0130$, $p=0.061$), and specificity ($+0.0145$, $p=0.245$). Deduplicating to 510 unique IDRiD MD5s ($2,550$ evals) changed \texttt{Student\_KD} negligibly (QWK $0.7462$ vs $0.7444$; AUROC $0.9435$ vs $0.9427$; sensitivity $0.8906$ vs $0.8879$). Table~\ref{tab:idrid_ensemble} separates the exploratory five-fold ensemble ($N=516$, $t=0.50$), and Figures~\ref{fig:idrid_cm}--\ref{fig:idrid_roc_cal} depict IDRiD confusion matrices and ensemble ROC/calibration curves.
+
+Critical external failure modes persisted across every model: (1) normal-eye shift where \texttt{Student\_KD} classified $321/840$ ($38.2\%$) pooled Grade~0 eye-folds as Grade~1 (a five-grade grading error distinct from binary referral false positives, which occurred at $14.40\%$ unified / $8.93\%$ direct $\ge$G2 overcall); (2) severe-grade compression where $228/465$ ($49.0\%$) Severe NPDR (18 non-referable) and $196/310$ ($63.2\%$) PDR eye-folds (13 non-referable) were undergraded (Figure~\ref{fig:idrid_cm}), with deployed Fold-0 PDR recall dropping to $0.2581$; and (3) confidence miscalibration (single-model error rate $32.2\%$ at predicted confidence $\ge 0.80$; ECE $0.1924$ vs ensemble $0.1249$).
+
+\begin{table*}[t]
+\centering
+\caption{IDRiD external zero-shot performance ($516$ distinct images): five-fold mean $\pm$ SD, image-clustered 95\% CIs ($516$ clusters $\times 5$), and deployed Fold-0 \texttt{Student\_KD} single model separately.}\label{tab:idrid_perfold}
+\renewcommand{\arraystretch}{0.90}
+\fontsize{5.9}{6.9}\selectfont
+\setlength{\tabcolsep}{0.7pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}llccccccc@{}}
+\toprule
+Model & Scope & QWK & Acc & Macro-F1 & Ref-Sens ($t$) & Ref-Spec ($t$) & Ref-AUROC & ECE \\
+\midrule
+\texttt{Teacher\_} & 5-Fold SD & $.7327{\pm}.0353$ & $.4957{\pm}.0149$ & $.4326{\pm}.0108$ & $.8749{\pm}.0360$ & $.8415{\pm}.0480$ & $.9381{\pm}.0118$ & $.2001{\pm}.0244$ \\
+\texttt{ResNet152} & Clust CI & $.735[.697,.769]$ & $.496[.464,.528]$ & $.438[.407,.469]$ & $.875[.842,.904]$ & $.842[.801,.882]$ & $.937[.918,.953]$ & $.199[.170,.230]$ \\
+\texttt{Student\_} & 5-Fold SD & $.7054{\pm}.0142$ & $.4740{\pm}.0344$ & $.4148{\pm}.0210$ & $.8873{\pm}.0275$ & $.7793{\pm}.0679$ & $.9293{\pm}.0117$ & $.2096{\pm}.0294$ \\
+\texttt{Baseline} & Clust CI & $.706[.661,.745]$ & $.474[.440,.507]$ & $.420[.388,.453]$ & $.887[.857,.915]$ & $.779[.734,.824]$ & $.929[.909,.947]$ & $.208[.178,.242]$ \\
+\texttt{Student\_} & 5-Fold SD & $.7308{\pm}.0236$ & $.4984{\pm}.0126$ & $.4358{\pm}.0214$ & $.8867{\pm}.0092$ & $.8259{\pm}.0203$ & $.9371{\pm}.0073$ & $.2196{\pm}.0215$ \\
+\texttt{LogitOnly} & Clust CI & $.732[.689,.766]$ & $.498[.463,.533]$ & $.441[.406,.475]$ & $.887[.853,.917]$ & $.826[.783,.868]$ & $.935[.915,.952]$ & $.217[.183,.251]$ \\
+\texttt{Student\_} & 5-Fold SD & $.7130{\pm}.0229$ & $.5012{\pm}.0266$ & $.4288{\pm}.0225$ & $.8960{\pm}.0189$ & $.7668{\pm}.0761$ & $.9302{\pm}.0082$ & $.1792{\pm}.0251$ \\
+\texttt{FeatOnly} & Clust CI & $.714[.671,.751]$ & $.501[.468,.533]$ & $.439[.407,.470]$ & $.896[.867,.922]$ & $.767[.721,.812]$ & $.929[.909,.946]$ & $.176[.148,.208]$ \\
+\texttt{Student\_KD} & 5-Fold SD & $.7441{\pm}.0097$ & $.5202{\pm}.0132$ & $.4658{\pm}.0093$ & $.8879{\pm}.0172$ & $.8560{\pm}.0517$ & $.9438{\pm}.0088$ & $.1924{\pm}.0097$ \\
+(Hybrid) & Clust CI & $.744[.704,.780]$ & $.520[.484,.556]$ & $.469[.433,.504]$ & $.888[.856,.916]$ & $.856[.817,.895]$ & $.943[.925,.959]$ & $.190[.158,.224]$ \\
+\midrule
+\textbf{Deployed} & Fold-0 ($N{=}516$) & $.732[.685,.774]$ & $.541[.498,.581]$ & $.468[.423,.512]$ & $.898[.864,.929]$ & $.891[.848,.934]$ & $.951[.933,.966]$ & $.175[.141,.218]$ \\
+\botrule
+\end{tabular*}
+\end{table*}
+
+\begin{table}[t]
+\caption{IDRiD exploratory five-fold ensemble ($N=516$, probability-averaged at $t=0.50$; deployed PWA uses Fold-0 alone).}\label{tab:idrid_ensemble}
+\fontsize{6.2}{7.1}\selectfont
+\setlength{\tabcolsep}{1.0pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lccccccc@{}}
+\toprule
+Model (5-fold avg) & QWK & Acc & F1 & Sens & Spec & AUROC & ECE \\
+\midrule
+\texttt{Teacher\_ResNet152} & .7758 & .5426 & .4838 & .8390 & .9326 & .9475 & .1064 \\
+\texttt{Student\_Baseline} & .7421 & .5097 & .4403 & .8607 & .8860 & .9383 & .1245 \\
+\texttt{Student\_LogitOnly} & .7406 & .5233 & .4658 & .8452 & .9275 & .9437 & .1513 \\
+\texttt{Student\_FeatOnly} & .7449 & .5252 & .4509 & .8700 & .8860 & .9428 & .0950 \\
+\texttt{Student\_KD} & .7638 & .5446 & .4834 & .8700 & .9275 & .9502 & .1249 \\
+\botrule
+\end{tabular*}
+\vspace{1pt}
+{\scriptsize Paired bootstrap (\texttt{KD} vs \texttt{Baseline}, $n=2,000$): $\Delta\text{QWK}=+0.0218$ ($[-0.0012,0.0442]$, $p=0.068$); $\Delta\text{AUROC}=+0.0118$ ($p<0.001$).}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.89\textwidth]{figures/fig5_idrid_cm.png}
+\caption{IDRiD external confusion matrices for \texttt{Student\_Baseline} and \texttt{Student\_KD}: five fold models pooled ($N=2,580$, left) and exploratory five-fold ensemble ($N=516$, right).}\label{fig:idrid_cm}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{figures/fig6_idrid_roc_cal.png}
+\caption{IDRiD five-fold probability-averaged \textbf{ensemble} results ($N=516$): (a) ensemble referable DR ROC and (b) ensemble 10-bin calibration curves. Both panels depict exploratory ensemble outputs rather than deployed Fold-0 single-model inference.}\label{fig:idrid_roc_cal}
+\end{figure*}
+
+\subsection{Unified Referral Replay and Software Regression Verification}\label{sec:res_referral}
+
+Replaying raw \texttt{Student\_KD} predictions confirmed legacy notification omissions and post-fix convergence (Table~\ref{tab:referral_replay}). On APTOS ($N=3,662$), push gating missed $94$ score-only referrals ($2.57\%$ of all evaluations; $5.97\%$ of $1,575$ PWA referrals), lowering push sensitivity from $0.9523$ to $0.9112$. On pooled IDRiD ($N=2,580$), legacy push missed $116$ cases ($4.50\%$ of all evals; $7.38\%$ of $1,571$ legacy PWA referrals), while legacy PWA omitted $2$ Fold-0 Grade-2 cases (\texttt{IDRiD\_248}, \texttt{IDRiD\_386}), producing the $118$ PWA-vs-Push / $116$ Python-vs-Push ledger discrepancy. After unifying Eq.~\eqref{eq:ref_union} across all components, discordant decisions dropped to zero. Post-fix verification suites passed all 7 backend FastAPI pytests (verifying \texttt{notification\_eligible} vs \texttt{push\_delivery\_enabled}, score-only push delivery, Grade-2 union normalization, duplicate-sync suppression, and Groq grounded prompt propagation), 3 ML pytests, PWA TypeScript check, 16 Vitest unit tests, production Vite build, and headless Chrome E2E offline screening, Tamil switch, and duplicate-free sync on \texttt{IDRiD\_111} (browser predicted Grade~1, referable score $56.8\% \ge t$, triggering Precautionary Referable alert).
+
+\begin{table}[t]
+\caption{\texttt{Student\_KD} before/after referral replay comparing Legacy PWA, Legacy Push ($\ge\mathrm{G2}$), and Unified Eq.~\eqref{eq:ref_union}.}\label{tab:referral_replay}
+\fontsize{5.2}{6.2}\selectfont
+\setlength{\tabcolsep}{0.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lcccccc@{}}
+\toprule
+Cohort ($N$) & PWA & Push & Uni. & Sens (P$\to$U) & Gap/All & Gap/PWA \\
+\midrule
+APTOS 5F ($3,662$) & 1,575 & 1,481 & 1,575 & $.911{\to}.952$ & $2.57\%$ & $5.97\%$ \\
+APTOS F0 ($733$) & 317 & 314 & 317 & $.946{\to}.953$ & $0.41\%$ & $0.95\%$ \\
+IDRiD 5F ($2,580$) & 1,571 & 1,457 & 1,573 & $.851{\to}.888$ & $4.50\%$ & $7.38\%$ \\
+IDRiD F0 ($516$) & 309 & 309 & 311 & $.895{\to}.898$ & $0.39\%$ & $0.65\%$ \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{External Quality-Gate Validation and Canvas Consistency}\label{sec:res_quality}
+
+Evaluated frozen on DeepDRiD ($N=2,000$; 500 patients; $1,062$ ungradable $\mathrm{OQ}=0$, $938$ gradable $\mathrm{OQ}=1$; Figure~\ref{fig:qg_deepdrid}), the four-scalar heuristic failed to detect non-focus clinical quality defects: Python \texttt{INTER\_AREA} achieved ungradable sensitivity $3.67\%$ ($[2.33, 5.14]$, $39/1,062$), specificity $99.25\%$ ($[98.62, 99.79]$, $931/938$), false acceptance rate (\textbf{FAR}) $96.33\%$, and false rejection rate (\textbf{FRR}) $0.75\%$. Chrome HTML5 \texttt{<canvas>} (\texttt{high} smoothing) achieved sensitivity $4.61\%$ ($[2.97, 6.53]$, $49/1,062$), specificity $98.08\%$ ($[96.67, 99.24]$, $920/938$), FAR $95.39\%$, and FRR $1.92\%$. Even within severely ungradable subsets ($\text{clarity}\le 4$, $n=178$; $\text{artifact}\ge 6$, $n=469$), Canvas sensitivity reached only $13.48\%$ and $7.68\%$. On non-fundus controls ($N=61$), Python rejected $15/61$ (FAR $75.4\%$) and Canvas rejected $19/61$ (FAR $68.9\%$). Across DeepDRiD, Canvas vs Python agreed tightly on brightness ($r=0.99994$), coverage ($r=0.9984$), and glare ($r=0.99998$), but diverged on Laplacian blur variance ($r=0.8599$, mean absolute diff $54.53$, McNemar $p=0.00246$: 33 Canvas-only rejects vs 12 Python-only) driven by a Chromium Skia mipmap step-down on $w=1,976$-px scans ($n=660$, median Canvas/Python ratio $0.613\times$). Moreover, in end-to-end browser testing on $4,288\times 2,848$ scan \texttt{IDRiD\_248}, the client's 1,280-px Canvas/JPEG pre-resize shifted the borderline Python Grade-2 prediction ($p_{2\text{--}4}=0.4438$) to Grade~0 non-referable, highlighting browser downsampler sensitivity.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig_quality_gate_deepdrid.png}
+\caption{External quality-gate evaluation on DeepDRiD ($N=2,000$, 500 patients) and non-fundus controls ($N=61$), revealing high ungradable/non-fundus FAR and the $w=1,976$-px Chrome Canvas Skia mipmap Laplacian variance drop ($r=0.860$).}\label{fig:qg_deepdrid}
+\end{figure*}
+
+\subsection{Quantitative Lesion-Mask CAM and Edge Benchmarks}\label{sec:res_onnx}
+
+Across all 81 IDRiD Segmentation images (Table~\ref{tab:cam_quant}, Figure~\ref{fig:cam}), zero-backprop CAM concentrated modestly above random chance: pointing-game hit rate $16.05\%$ ($[8.64, 24.69]$) vs $1.60\%$ for 500 random $7\times 7$ ReLU maps ($10.02\times$); inside-lesion energy fraction $5.40\%$ ($[4.36, 6.55]$) vs $2.22\%$ uniform ($2.43\times$); and Top-20\% IoU $5.84\%$ ($[4.72, 7.05]$) vs $1.88\%$ uniform ($3.11\times$). Per-lesion energy concentrated in hard exudates ($2.93\%$, $[2.11, 3.87]$) and hemorrhages ($1.90\%$, $[1.31, 2.57]$), while tiny microaneurysms captured $0.18\%$ and normal optic discs captured $2.21\%$ ($[1.86, 2.59]$) with $4/81$ ($4.94\%$) peak hits (\texttt{IDRiD\_36}).
+
+Table~\ref{tab:onnx} summarizes Fold-0 \texttt{Student\_KD} ONNX CPU metrics ($N=733$): FP16 shrank to $5.71\,\mathrm{MiB}$ ($99.86\%$ FP32 top-1 match) but ran slower on CPU ($68.11$ vs $30.95\,\mathrm{ms}$), while INT8 ($3.29\,\mathrm{MiB}$) degraded QWK to $0.8735$. Independently re-running deployed \path{drscreen_student_fp16.onnx} over all 516 raw IDRiD images matched archived Fold-0 CSV top-1 grades and unified referrals in $516/516$ ($100\%$, max logit diff $0.0383$, max prob diff $0.0080$). On headless Linux Chrome ($390\times 844$, AMD Ryzen~3~3250U, 15 offline runs on \texttt{IDRiD\_028}), cold load took $2,763.5\,\mathrm{ms}$, offline restart $1,879.1\,\mathrm{ms}$, JS preprocessing $370.4 / 874.7\,\mathrm{ms}$ (median/p95; $67.4\%$ of runtime), WASM FP16 inference $103.9 / 160.1\,\mathrm{ms}$, CAM $16.7 / 35.7\,\mathrm{ms}$, and end-to-end UI $549.8 / 1,149.1\,\mathrm{ms}$. Physical Android Chrome and iOS Safari benchmarks are \textbf{not substituted} by desktop emulation and remain \textbf{[PENDING PHYSICAL DEVICE BENCHMARK]} using our fixed 13-image public kit (\path{mobile_benchmark_kit/}).
+
+\begin{table}[t]
+\caption{Quantitative CAM localization on IDRiD Segmentation ($N=81$) vs uniform and 500-draw random $7\times 7$ ReLU baselines.}\label{tab:cam_quant}
+\fontsize{5.4}{6.4}\selectfont
+\setlength{\tabcolsep}{0.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lcccc@{}}
+\toprule
+Metric & FP16 CAM [95\% CI] & Unif. & Rand.$7{\times}7$ & vs Rand. \\
+\midrule
+Pointing Hit & $.1605\; [.0864,.2469]$ & $.0222$ & $.0160$ & $10.02\times$ \\
+Lesion Energy & $.0540\; [.0436,.0655]$ & $.0222$ & $.0221$ & $2.44\times$ \\
+Top-20\% IoU & $.0584\; [.0472,.0705]$ & $.0188$ & $.0185$ & $3.16\times$ \\
+\midrule
+\multicolumn{5}{@{}p{\columnwidth}@{}}{{\scriptsize Per-lesion energy: EX $.0293$, HE $.0190$, SE $.0086$, MA $.0018$; Non-lesion Optic Disc $.0221$ (hit $4/81$).}} \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\caption{Fold-0 \texttt{Student\_KD} ONNX CPU benchmark on \texttt{APTOS\_test\_f0} ($N=733$, 4 threads); sizes in MiB ($2^{20}$ B).}\label{tab:onnx}
+\fontsize{5.6}{6.5}\selectfont
+\setlength{\tabcolsep}{0.6pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lccccccc@{}}
+\toprule
+Fmt & MiB & ms (Mean/p95) & QWK & Acc & Sens & AUC & Match/Diff \\
+\midrule
+FP32 & 11.34 & 30.95/42.37 & .9109 & .8267 & .9530 & .9857 & 1.000/.000 \\
+FP16 & 5.71 & 68.11/79.62 & .9113 & .8281 & .9530 & .9857 & .9986/.030 \\
+INT8 & 3.29 & 44.69/60.69 & .8735 & .7926 & .9765 & .9799 & .8322/3.52 \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig7_activation_maps_quant.png}
+\caption{IDRiD quantitative CAM evaluation ($N=81$): top row overlays aligned $224\times 224$ fundus, green lesion union contours, cyan dashed optic disc contours, and white CAM peaks (\texttt{IDRiD\_66/55} hits vs \texttt{IDRiD\_36} optic-disc failure and \texttt{IDRiD\_27} peripheral miss); bottom row plots summary metrics with 95\% CIs and per-lesion energy.}\label{fig:cam}
+\end{figure*}
+
+\section{Discussion}\label{sec:discussion}
+
+Our validation clarifies what DRScreen currently establishes and where biomedical edge screening software fails without multi-domain controls. First, hybrid knowledge distillation offered no statistical advantage over a matched supervised baseline on APTOS~2019 ($p=0.588$), and the 58.15M-parameter teacher scored lower in-domain QWK than compact students. Rather than claiming superiority, three testable hypotheses---capacity overfitting of ResNet-152 on $\sim 2,343$ scans per fold, epoch/learning-rate mismatch at $224\times 224$ input resolution, and soft-target regularization aiding only external IDRiD specificity---merit controlled ablation. On external IDRiD, however, high referable AUROC ($0.9507$ deployed Fold-0) masked severe grading collapse ($49.0\%$ Severe NPDR and $63.2\%$ PDR undergrading) and high-confidence miscalibration ($32.2\%$ error at confidence $\ge 0.80$), showing that single-model edge classifiers calibrated solely on APTOS cannot safely be deployed uncalibrated across camera domains.
+
+Second, cross-stack engineering audits prevented silent clinical safety gaps. Separating local probability referral thresholds from backend $\text{grade}\ge 2$ notification rules originally silenced $5.97\%$ (APTOS) and $7.38\%$ (IDRiD) of PWA referrals; unifying Eq.~\eqref{eq:ref_union} across browser inference, local alerts, push triggers, and clinical templates resolved all contradictions in automated regression suites while distinguishing alert eligibility from physical push delivery.
+
+Third, external quality-gate and attribution experiments demonstrate why heuristic safeguards cannot substitute for domain-trained networks or pixel-validated explainability. Because scalar blur, brightness, coverage, and glare thresholds inspect whole-image statistics rather than retinal anatomy or localized media opacity, the frozen gate failed to reject $>95\%$ of expert-ungradable DeepDRiD scans and $\ge 68.9\%$ of non-fundus images, while Chromium's Canvas downsampler distorted Laplacian variance by $0.613\times$ at $1,976\,\mathrm{px}$ width and shifted \texttt{IDRiD\_248} during $1,280$-px pre-resizing. Similarly, while zero-backprop CAM localized large exudates above random chance ($16.05\%$ pointing hit vs $1.60\%$), frequent optic-disc attribution ($4.94\%$ peak hits) and minimal microaneurysm energy ($0.18\%$) confirm that $7\times 7$ GAP maps provide coarse interpretive context, never diagnostic lesion segmentation.
+
+\section{Limitations}\label{sec:limitations}
+
+\begin{enumerate}\itemsep0.5pt\parskip0pt
+\item \textbf{External clinical generalization gaps:} Severe/PDR undergrading ($49.0\%$/$63.2\%$), normal Grade-0$\to$1 shift ($38.2\%$), external miscalibration (ECE $0.1753$ Fold-0), and absence of multi-rater reference matrices preclude autonomous clinical use.
+\item \textbf{Quality-gate and downsampling limitations:} Frozen four-scalar checks fail against clinical gradability standards (DeepDRiD FAR $95.4\%$--$96.3\%$) and non-fundus rejection (FAR $68.9\%$--$75.4\%$); browser Canvas downsampling and 1,280-px JPEG pre-resizing introduce non-trivial divergence from Python \texttt{INTER\_AREA}.
+\item \textbf{Missing historical training artifacts:} Locally unavailable PyTorch \texttt{.pt} checkpoints, per-epoch logs, APTOS \texttt{duplicate\_report.csv}, and standalone 5-fold Fold-0 FP32/INT8 ONNX files are recorded as \texttt{MISSING}, limiting full from-scratch checkpoint replay to the deployed Fold-0 FP16 ONNX and archived prediction CSVs (reproduced $516/516$ on IDRiD).
+\item \textbf{Physical mobile and prospective trials pending:} Desktop Chromium timings do not represent physical mobile SoCs; Android Chrome and iOS Safari execution metrics, thermal behavior, and prospective reader studies remain pending manual execution.
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+
+DRScreen integrates an offline bilingual PWA, unified referable triage and push contract, FastAPI synchronization, and a $5.71\,\mathrm{MiB}$ FP16 ONNX MobileNetV3-Large model. While internal discrimination and post-fix software consistency passed automated verification, non-significant APTOS distillation gains, CPU FP16 latency overhead, severe/PDR external undergrading, $>95\%$ quality-gate false acceptance on DeepDRiD, weak microaneurysm CAM localization, and missing historical checkpoints and physical smartphone benchmarks establish that the current system is a transparent research prototype requiring external recalibration, learned quality screening, physical device timing, and clinical trials before deployment.
+
+\backmatter
+
+\section*{Declarations}
+
+\begin{itemize}\itemsep0pt\parskip0pt\topsep1pt
+\item \textbf{Funding:} Supplied on Title Page (authors to confirm prior to submission).
+\item \textbf{Competing interests:} Supplied on Title Page (authors to confirm prior to submission).
+\item \textbf{Ethics approval and consent to participate:} Retrospective evaluation used solely public de-identified datasets (APTOS~2019, IDRiD, DeepDRiD); any clinical workflow consultation context is documented on the Title Page for manual verification.
+\item \textbf{Consent for publication:} Not applicable (public de-identified datasets only).
+\item \textbf{Data availability:} APTOS~2019 \cite{aptos2019}, IDRiD \cite{porwal2018data,porwal2018dataport,kazeminezhad2025idrid}, and DeepDRiD \cite{liu2022deepdrid} are publicly available via cited repositories.
+\item \textbf{Code and supplementary availability:} Codebase, exported ONNX bundle, raw evaluation CSVs, CLAIM~2024 checklist, reproducibility audit, and mobile benchmark kit are included in the submission archive; public repository link is redacted during double-anonymous review.
+\item \textbf{Author contributions:} Redacted for double-anonymous review; detailed CRediT roles appear on the separate Title Page.
+\item \textbf{AI assistance disclosure:} OpenAI Codex, Google Antigravity, and Anthropic Claude were used under human author supervision to assist software engineering, verification scripting, and manuscript editing; authors reviewed all data, outputs, and prose and assume full responsibility.
+\end{itemize}
+
+\bibliography{refs}
+
+\end{document}

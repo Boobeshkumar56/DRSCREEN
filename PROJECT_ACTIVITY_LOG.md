@@ -150,6 +150,48 @@
 
 ---
 
+## Entry 11 — Phase 2 `pwa/` + `backend/` + ONNX Model Integration Audit & Verification
+* **Timestamp:** 2026-12-21 19:52 IST
+* **Verified Components:**
+  * **Model Bundle Parity:** Confirmed `pwa/public/models/drscreen_student_fp16.onnx` (`5.71 MB`) is byte-for-byte identical to `ml/export_bundle/drscreen_student_fp16.onnx`, alongside `head_weights.json`, `model_metadata.json`, and `onnx_benchmark.csv`.
+  * **Live WASM ONNX Runtime Test:** Verified `onnxruntime-web/wasm` (`numThreads = 1`) loads `drscreen_student_fp16.onnx` and outputs `logits [1, 5]` and `conv_features [1, 960, 7, 7]` cleanly (`291.01 ms` single-thread Node WASM smoke run).
+  * **PWA Unit Tests, Typecheck & Production Build (`pwa/`):**
+    * `npm ci` copied 26 ORT runtime files to `pwa/public/ort/`.
+    * `npm test` (Vitest): **10 / 10 tests passed** (`qualityGate`, `preprocess`, `onnxRunner math`, `gradcam`).
+    * `npm run typecheck` (`tsc --noEmit`): **0 errors**.
+    * `npm run build`: succeeded (`dist/sw.js` generated via Workbox `injectManifest`, precaching **51 entries / 25,030.45 KiB**).
+  * **Backend Fix & Pytest Suite (`backend/`):**
+    * Caught `ModuleNotFoundError: No module named 'app'` when running bare `pytest`; added [pyproject.toml](file:///home/boobesh/projects/FInal_year/backend/pyproject.toml) (`pythonpath = ["."]`, `testpaths = ["tests"]`).
+    * `.venv/bin/pytest -v`: **5 / 5 integration tests passed** (`test_health_endpoint`, `test_sync_idempotency_and_listing`, `test_generate_report_fallback_en_and_ta`, `test_pdf_download`, `test_push_subscribe_and_notify`).
+* **Remaining Runtime Setup (User Action):**
+  * Create `backend/.env` and `pwa/.env` from `.env.example` with a free `GROQ_API_KEY` and generated VAPID keys (`npx --yes web-push generate-vapid-keys`) to enable live Groq RAG + Web Push (deterministic fallback & offline screening already work without keys).
+
+---
+
+## Entry 12 — First Review PPT & IEEE / $0-APC Journal Research Document Generated
+* **Timestamp:** 2026-12-21 20:50 IST
+* **Actions Taken:**
+  * Created [IEEE_RESEARCH_DOCUMENT.md](file:///home/boobesh/projects/FInal_year/IEEE_RESEARCH_DOCUMENT.md) containing a ready-to-use Abstract, Index Terms, KG & Lotus Hospital clinical workflow grounding, 6-paper Literature Review Matrix, exact math formulations (Focal CE, Hybrid KD, Temperature Scaling, Zero-Backprop Grad-CAM, Ben Graham & Quality Gate), verified Phase 1 Tables I–III, Phase 2 software verification results, and a submission checklist for IEEE Conferences vs. $0-APC Hybrid Journals.
+  * Generated [DRScreen_First_Review.pptx](file:///home/boobesh/projects/FInal_year/DRScreen_First_Review.pptx) (13 slides) preserving the `DRScreen_Zeroth_Review_new.pptx` theme/layout, updating Slides 1–10 with Phase 1 & Phase 2 progress, and adding Slides 11–13 with ablation/ONNX tables and embedded ROC, Confusion Matrix, and Grad-CAM figures.
+
+---
+
+## Entry 13 — Official `TEAM 1.pptx` Template Filled & IEEE Word Manuscript (`.docx`) Generated
+* **Timestamp:** 2026-12-21 20:53 IST
+* **Actions Taken:**
+  * Filled the official 28-slide KGiSL Institute of Technology template ([ml/TEAM 1.pptx](file:///home/boobesh/projects/FInal_year/ml/TEAM%201.pptx)) into [TEAM_1_DRScreen_Review_I.pptx](file:///home/boobesh/projects/FInal_year/TEAM_1_DRScreen_Review_I.pptx) (1.6 MB), populating all 28 slides: Title, Problem Statement, Objectives, 10-paper Literature Review (Slides 4–6), Existing vs. Proposed Methodology, System Architecture, Workflow, Implementation, 3 Module Descriptions, Results & Analysis (Ablation Table, ONNX Benchmark Table, ROC Curve, Confusion Matrices, Grad-CAM Grid, Full-Stack Software Verification), Clinical Grounding, Capacitor APK Migration, Advantages/Applications, Conclusion, Future Works, Publication Plan, and References.
+  * Generated [DRScreen_IEEE_Research_Paper.docx](file:///home/boobesh/projects/FInal_year/DRScreen_IEEE_Research_Paper.docx) (1.3 MB) with Times New Roman academic formatting, 4 styled tables (Literature Review, Ablation, ONNX Benchmark, Confusion Matrix), and 3 embedded publication figures (`roc_referable_APTOS_val_f0.png`, `cm_Student_KD_APTOS_val_f0.png`, `gradcam_Student_KD.png`).
+
+---
+
+## Entry 14 — 3-Person Speaker Notes & Plain-English Viva Glossary Created
+* **Timestamp:** 2026-12-22 07:52 IST
+* **Actions Taken:**
+  * Inspected all 28 slides of [TEAM 1 — DRScreen Review I (Updated).pptx](file:///home/boobesh/projects/FInal_year/TEAM%201%20%E2%80%94%20DRScreen%20Review%20I%20(Updated).pptx).
+  * Created [SPEAKER_NOTES_AND_GLOSSARY.md](file:///home/boobesh/projects/FInal_year/SPEAKER_NOTES_AND_GLOSSARY.md) containing balanced slide-by-slide speaker scripts for all 3 presenters (Boobesh Kumar S, Adithya S, Kishore S) plus a plain-English viva glossary covering Knowledge Distillation, Focal CE, KL Divergence, Cosine Alignment, QWK, Temperature Scaling/ECE, Quality Gate/Laplacian Variance, Ben Graham enhancement, Zero-Backprop Grad-CAM, ONNX FP32/FP16/INT8, PWA/Workbox/IndexedDB, Groq RAG, VAPID Web Push, and Capacitor.
+
+---
+
 ## Upcoming Log Template (To Be Appended As Executed)
 
 ### [Pending] Entry 05 — Phase 1 Colab Training & Benchmark Results

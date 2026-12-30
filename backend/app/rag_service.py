@@ -100,8 +100,13 @@ def generate_clinical_report(
     if not settings.groq_configured:
         return fallback
 
+    referable_override = bool(referable and grade < 2)
     protocol = get_protocol(grade)
-    grounded_context = protocol["en"]
+    grounded_en = build_template_fallback(
+        grade=grade,
+        language="en",
+        referable_override=referable_override,
+    )
     language_instruction = (
         "Respond strictly in clear, patient-friendly Tamil (தமிழ்) while keeping medical acronyms (DR, NPDR, PDR, OCT, HbA1c) readable."
         if lang == "ta"
@@ -110,7 +115,7 @@ def generate_clinical_report(
 
     system_prompt = (
         "You are DRScreen, a clinical diabetic retinopathy triage assistant. "
-        "You MUST stay strictly grounded in the provided ICDR + KG Hospital protocol. "
+        "You MUST stay strictly grounded in the provided ICDR clinical ophthalmology referral protocol. "
         "Do NOT invent medications, dosages, or diagnoses. "
         f"Always respect this safety framing: {CLINICAL_DISCLAIMER} "
         "Return ONLY valid JSON with keys: "
@@ -130,15 +135,15 @@ def generate_clinical_report(
                 "predicted_grade": grade,
                 "class_name": protocol["class_name"],
                 "confidence_pct": round(confidence * 100, 1),
-                "referable_dr": referable,
+                "referable_dr": bool(referable or grade >= 2),
                 "low_quality_override": low_quality_override,
             },
             "grounded_protocol": {
-                "urgency": protocol["urgency"],
-                "baseline_summary": grounded_context["summary"],
-                "baseline_explanation": grounded_context["severity_explanation"],
-                "baseline_precautions": grounded_context["precautions"],
-                "required_referral_window": grounded_context["referral_window"],
+                "urgency": "referable" if referable_override else protocol["urgency"],
+                "baseline_summary": grounded_en["summary"],
+                "baseline_explanation": grounded_en["severity_explanation"],
+                "baseline_precautions": grounded_en["precautions"],
+                "required_referral_window": grounded_en["referral_window"],
             },
         },
         ensure_ascii=False,

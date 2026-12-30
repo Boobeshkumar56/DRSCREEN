@@ -21,6 +21,8 @@ import { applyUpdate, useUpdateStatus } from './services/updates';
 
 type Tab = 'capture' | 'history' | 'settings';
 
+const APP_BOOT_T0 = typeof performance !== 'undefined' ? performance.now() : 0;
+
 export const App: React.FC = () => {
   const [tab, setTab] = useState<Tab>('capture');
   const [activeResult, setActiveResult] = useState<ScreeningRecord | null>(null);
@@ -37,6 +39,7 @@ export const App: React.FC = () => {
   }, [prefs.language, t]);
   const [pendingCount, setPendingCount] = useState(0);
   const [refreshSignal, setRefreshSignal] = useState(0);
+  const [startupToReadyMs, setStartupToReadyMs] = useState<number | undefined>(undefined);
   const [modelStatus, setModelStatus] = useState<ModelBundleStatus>({
     ready: false,
     loading: true,
@@ -58,6 +61,11 @@ export const App: React.FC = () => {
   const loadModel = useCallback(async () => {
     setModelStatus((prev) => ({ ...prev, loading: true, error: null }));
     const status = await initModelSession();
+    if (status.ready) {
+      setStartupToReadyMs((prev) =>
+        prev ?? Math.max(0, Math.round((performance.now() - APP_BOOT_T0) * 10) / 10),
+      );
+    }
     setModelStatus(status);
   }, []);
 
@@ -190,6 +198,8 @@ export const App: React.FC = () => {
             record={activeResult}
             language={prefs.language}
             apiBaseUrl={prefs.apiBaseUrl}
+            modelStatus={modelStatus}
+            startupToReadyMs={startupToReadyMs}
             onBack={() => setActiveResult(null)}
             onRecordUpdated={(updated) => {
               setActiveResult(updated);
@@ -202,6 +212,7 @@ export const App: React.FC = () => {
             language={prefs.language}
             apiBaseUrl={prefs.apiBaseUrl}
             modelStatus={modelStatus}
+            startupToReadyMs={startupToReadyMs}
             onResultReady={handleOpenResult}
             onQueueChanged={() => void refreshQueueCount()}
           />
@@ -217,6 +228,7 @@ export const App: React.FC = () => {
           <Settings
             prefs={prefs}
             modelStatus={modelStatus}
+            startupToReadyMs={startupToReadyMs}
             onPrefsChange={handlePrefsChange}
             onQueueChanged={() => void refreshQueueCount()}
             onRetryModelLoad={() => void loadModel()}

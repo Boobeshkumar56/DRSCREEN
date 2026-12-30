@@ -1,6 +1,6 @@
 import { messages } from '../messages';
 import React, { useEffect, useState } from 'react';
-import { Bell, Globe, RefreshCw, Server, Trash2 } from 'lucide-react';
+import { Bell, Download, Globe, RefreshCw, Server, Trash2 } from 'lucide-react';
 import { db, type ReportLanguage } from '../db/dexie';
 import type { ModelBundleStatus } from '../ml/onnxRunner';
 import type { AppPreferences } from '../services/platform';
@@ -10,6 +10,7 @@ import { checkBackendHealth, type BackendHealth } from '../services/syncClient';
 interface SettingsProps {
   prefs: AppPreferences;
   modelStatus: ModelBundleStatus;
+  startupToReadyMs?: number;
   onPrefsChange: (prefs: AppPreferences) => void;
   onQueueChanged: () => void;
   onRetryModelLoad: () => void;
@@ -18,6 +19,7 @@ interface SettingsProps {
 export const Settings: React.FC<SettingsProps> = ({
   prefs,
   modelStatus,
+  startupToReadyMs,
   onPrefsChange,
   onQueueChanged,
   onRetryModelLoad,
@@ -209,7 +211,7 @@ export const Settings: React.FC<SettingsProps> = ({
               }`}
             >
               {health.ok
-                ? `${prefs.language === 'ta' ? 'இணைக்கப்பட்டது' : 'Connected'} — RAG: ${health.ragProvider ?? t.unknown} · ${prefs.language === 'ta' ? 'அறிவிப்புகள்' : 'Push'}: ${health.pushEnabled ? t.enabled : t.disabled}`
+                ? `${prefs.language === 'ta' ? 'இணைக்கப்பட்டது' : 'Connected'} — ${prefs.language === 'ta' ? 'அறிக்கை' : 'Report Engine'}: ${health.ragProvider ?? t.unknown} · ${prefs.language === 'ta' ? 'அறிவிப்புகள்' : 'Push'}: ${health.pushEnabled ? t.enabled : t.disabled}`
                 : `${prefs.language === 'ta' ? 'இணைக்க முடியவில்லை' : 'Unreachable'} (${health.error ?? t.disconnected})`}
             </div>
           )}
@@ -236,6 +238,9 @@ export const Settings: React.FC<SettingsProps> = ({
         <p className="mt-1 text-[11px] text-slate-500">
           {t.metadata} {modelStatus.metadataLoaded ? t.loaded : t.defaults} · {t.weights}{' '}
           {modelStatus.headWeightsLoaded ? t.loaded : t.unavailable}
+        </p>
+        <p className="mt-1 font-mono text-[11px] text-slate-500">
+          Load: {modelStatus.loadMs ?? '—'} ms · Boot-Ready: {startupToReadyMs ?? '—'} ms
         </p>
         {modelStatus.error && (
           <p className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
@@ -273,6 +278,54 @@ export const Settings: React.FC<SettingsProps> = ({
             {t.clear}
           </button>
         </div>
+        <button
+          type="button"
+          onClick={async () => {
+            const runs = await db.screenings.orderBy('createdAt').toArray();
+            const exportObj = {
+              exportedAt: new Date().toISOString(),
+              buildVersion: typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : 'dev',
+              userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+              online: typeof navigator !== 'undefined' ? navigator.onLine : null,
+              modelFile: modelStatus.modelFile,
+              modelLoadMs: modelStatus.loadMs ?? null,
+              startupToReadyMs: startupToReadyMs ?? null,
+              runCount: runs.length,
+              runs: runs.map((r) => ({
+                clientId: r.clientId,
+                patientCode: r.patientCode,
+                createdAt: r.createdAt,
+                grade: r.grade,
+                probs: r.probs,
+                confidence: r.confidence,
+                referableScore: r.referableScore,
+                isReferable: r.isReferable,
+                lowQualityOverride: r.lowQualityOverride,
+                qualityMetrics: r.qualityMetrics,
+                syncStatus: r.syncStatus,
+                notificationEligible: r.notificationEligible ?? null,
+                pushDeliveryEnabled: r.pushDeliveryEnabled ?? null,
+                stageTimings: r.stageTimings ?? { inferenceMs: r.inferenceMs },
+              })),
+            };
+            const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `drscreen_benchmark_history_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            setCacheMessage(
+              prefs.language === 'ta'
+                ? `${runs.length} பதிவுகள் JSON ஆக பதிவிறக்கப்பட்டன.`
+                : `Exported ${runs.length} benchmark runs as JSON.`,
+            );
+          }}
+          className="mt-2 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-semibold text-teal-900"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          {prefs.language === 'ta' ? 'அளவீட்டு வரலாறு JSON பதிவிறக்கம்' : 'Export Benchmark Runs JSON'}
+        </button>
         {cacheMessage && (
           <p className="mt-2.5 rounded-lg bg-slate-100 px-2.5 py-2 text-xs text-slate-700">
             {cacheMessage}

@@ -66,9 +66,10 @@ def deliver(db: Session, sub: PushSubscription, payload: dict) -> bool:
 
 
 def send_referable_push_alerts(
-    *, grade: int, clinic_id: str, language: str = "en",
+    *, grade: int, clinic_id: str, referable: bool | None = None, language: str = "en",
 ) -> tuple[int, int]:
-    if grade < 2 or not get_settings().push_enabled:
+    is_referable = (grade >= 2) if referable is None else bool(referable or grade >= 2)
+    if not is_referable or not get_settings().push_enabled:
         return 0, 0
     # Leave identifiers and clinical details inside the app, off lock screens.
     tamil = language == "ta"

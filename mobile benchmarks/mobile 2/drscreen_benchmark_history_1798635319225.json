@@ -1,0 +1,382 @@
+{
+  "exportedAt": "2026-12-30T12:55:19.219Z",
+  "buildVersion": "20261230T120751Z",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+  "online": false,
+  "modelFile": "/models/drscreen_student_fp16.onnx",
+  "modelLoadMs": 1684.9,
+  "startupToReadyMs": 1897,
+  "runCount": 10,
+  "runs": [
+    {
+      "clientId": "cfb6e844-639a-4f4d-b52a-2cf5b96f8f0f",
+      "patientCode": "PHC-2026-1211",
+      "createdAt": "2026-12-30T12:51:46.834Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 38,
+        "preprocessMs": 351.9,
+        "inferenceMs": 451,
+        "camMs": 59.2,
+        "offlineReportMs": 8.9,
+        "endToEndMs": 949.5,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "37cf8833-58d2-41e9-9a9d-e9140db463d5",
+      "patientCode": "PHC-2026-5343",
+      "createdAt": "2026-12-30T12:52:41.344Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 32.2,
+        "preprocessMs": 257.7,
+        "inferenceMs": 237.8,
+        "camMs": 33.9,
+        "offlineReportMs": 1.1,
+        "endToEndMs": 580.9,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "48f6a741-19e6-4387-9d4a-015d7717d757",
+      "patientCode": "PHC-2026-5824",
+      "createdAt": "2026-12-30T12:53:15.815Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 51.9,
+        "preprocessMs": 446.5,
+        "inferenceMs": 94.7,
+        "camMs": 20.2,
+        "offlineReportMs": 0,
+        "endToEndMs": 629.1,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "a5684b74-d038-4f34-a4e8-21140f1194e9",
+      "patientCode": "PHC-2026-7709",
+      "createdAt": "2026-12-30T12:53:42.981Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 18.8,
+        "preprocessMs": 289.1,
+        "inferenceMs": 228.3,
+        "camMs": 35.6,
+        "offlineReportMs": 0,
+        "endToEndMs": 593.7,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "2f10117e-0fd3-4fb7-8f31-655e516b5cd6",
+      "patientCode": "PHC-2026-8871",
+      "createdAt": "2026-12-30T12:53:57.467Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 22.9,
+        "preprocessMs": 196.3,
+        "inferenceMs": 135.4,
+        "camMs": 17.8,
+        "offlineReportMs": 0.1,
+        "endToEndMs": 394.2,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "f6959d31-2a69-4f46-97a0-30c26539cfd4",
+      "patientCode": "PHC-2026-9969",
+      "createdAt": "2026-12-30T12:54:10.203Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 15.6,
+        "preprocessMs": 216.5,
+        "inferenceMs": 131.8,
+        "camMs": 34,
+        "offlineReportMs": 0.1,
+        "endToEndMs": 422.8,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "c45f9471-b998-4875-a88b-a9cb5daed965",
+      "patientCode": "PHC-2026-2979",
+      "createdAt": "2026-12-30T12:54:22.301Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 18,
+        "preprocessMs": 176.7,
+        "inferenceMs": 92.8,
+        "camMs": 9.5,
+        "offlineReportMs": 0,
+        "endToEndMs": 310.8,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "cfdc7d5c-2c05-48db-9274-e250c210d680",
+      "patientCode": "PHC-2026-4834",
+      "createdAt": "2026-12-30T12:54:36.566Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 15.6,
+        "preprocessMs": 241.2,
+        "inferenceMs": 132,
+        "camMs": 42.9,
+        "offlineReportMs": 0,
+        "endToEndMs": 456.6,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "55bca519-187c-4397-97e2-2562b5eb3161",
+      "patientCode": "PHC-2026-6936",
+      "createdAt": "2026-12-30T12:54:54.390Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 19.6,
+        "preprocessMs": 208.5,
+        "inferenceMs": 157.2,
+        "camMs": 37.5,
+        "offlineReportMs": 0.1,
+        "endToEndMs": 447.9,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    },
+    {
+      "clientId": "cf92d942-04e4-48ca-8715-46f414edd127",
+      "patientCode": "PHC-2026-1490",
+      "createdAt": "2026-12-30T12:55:05.230Z",
+      "grade": 3,
+      "probs": [
+        0.001339165996399438,
+        0.0007771146639630694,
+        0.05356240780529047,
+        0.683917288374034,
+        0.26040402316031297
+      ],
+      "confidence": 0.683917288374034,
+      "referableScore": 0.9978837193396374,
+      "isReferable": true,
+      "lowQualityOverride": false,
+      "qualityMetrics": {
+        "retinaCoverage": 0.6923230229591837,
+        "meanBrightness": 88.52641853302025,
+        "overexposedFrac": 0,
+        "laplacianVar": 120.10999090121875
+      },
+      "syncStatus": "pending",
+      "notificationEligible": null,
+      "pushDeliveryEnabled": null,
+      "stageTimings": {
+        "qualityGateMs": 17.4,
+        "preprocessMs": 213.7,
+        "inferenceMs": 129.3,
+        "camMs": 17.9,
+        "offlineReportMs": 0.2,
+        "endToEndMs": 398.8,
+        "modelLoadMs": 1684.9,
+        "startupToReadyMs": 1897,
+        "buildVersion": "20261230T120751Z"
+      }
+    }
+  ]
+}

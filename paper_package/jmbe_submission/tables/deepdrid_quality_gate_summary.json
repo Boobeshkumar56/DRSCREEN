@@ -1,0 +1,575 @@
+{
+  "dataset": "DeepDRiD regular_fundus_images (CC-BY-SA-4.0, Liu et al., Patterns 2022)",
+  "thresholds_frozen": {
+    "min_coverage": 0.3,
+    "min_brightness": 25.0,
+    "max_brightness": 230.0,
+    "max_overexposed_frac": 0.35,
+    "min_blur_var": 35.0
+  },
+  "python_inter_area": {
+    "point": {
+      "n": 2000,
+      "n_ungradable_oq0": 1062,
+      "n_gradable_oq1": 938,
+      "tp_reject_ungrad": 39,
+      "fn_false_accept": 1023,
+      "fp_false_reject": 7,
+      "tn_accept_grad": 931,
+      "sensitivity_ungrad": 0.03672316384180791,
+      "specificity_grad": 0.9925373134328358,
+      "false_acceptance_rate": 0.963276836158192,
+      "false_rejection_rate": 0.007462686567164179,
+      "ppv_reject": 0.8478260869565217,
+      "npv_accept": 0.4764585465711361,
+      "balanced_accuracy": 0.5146302386373218,
+      "accuracy": 0.485
+    },
+    "n_patients": 500,
+    "n_boot": 2000,
+    "seed": 42,
+    "bootstrap_ci": {
+      "sensitivity_ungrad": {
+        "point": 0.03672316384180791,
+        "ci95_low": 0.02332089552238806,
+        "ci95_high": 0.051416639039659505
+      },
+      "specificity_grad": {
+        "point": 0.9925373134328358,
+        "ci95_low": 0.9861653758311772,
+        "ci95_high": 0.9979035639412998
+      },
+      "false_acceptance_rate": {
+        "point": 0.963276836158192,
+        "ci95_low": 0.9485833609603405,
+        "ci95_high": 0.976679104477612
+      },
+      "false_rejection_rate": {
+        "point": 0.007462686567164179,
+        "ci95_low": 0.0020964360587002098,
+        "ci95_high": 0.013834624168822737
+      },
+      "balanced_accuracy": {
+        "point": 0.5146302386373218,
+        "ci95_low": 0.5076497362092953,
+        "ci95_high": 0.5221355464555928
+      },
+      "accuracy": {
+        "point": 0.485,
+        "ci95_low": 0.4519875,
+        "ci95_high": 0.5220125
+      }
+    }
+  },
+  "chrome_canvas_high": {
+    "point": {
+      "n": 2000,
+      "n_ungradable_oq0": 1062,
+      "n_gradable_oq1": 938,
+      "tp_reject_ungrad": 49,
+      "fn_false_accept": 1013,
+      "fp_false_reject": 18,
+      "tn_accept_grad": 920,
+      "sensitivity_ungrad": 0.046139359698681735,
+      "specificity_grad": 0.9808102345415778,
+      "false_acceptance_rate": 0.9538606403013182,
+      "false_rejection_rate": 0.019189765458422176,
+      "ppv_reject": 0.7313432835820896,
+      "npv_accept": 0.47594412829798244,
+      "balanced_accuracy": 0.5134747971201298,
+      "accuracy": 0.4845
+    },
+    "n_patients": 500,
+    "n_boot": 2000,
+    "seed": 42,
+    "bootstrap_ci": {
+      "sensitivity_ungrad": {
+        "point": 0.046139359698681735,
+        "ci95_low": 0.029727593205854077,
+        "ci95_high": 0.06526001840412855
+      },
+      "specificity_grad": {
+        "point": 0.9808102345415778,
+        "ci95_low": 0.9666647465437788,
+        "ci95_high": 0.9923913043478261
+      },
+      "false_acceptance_rate": {
+        "point": 0.9538606403013182,
+        "ci95_low": 0.9347399815958713,
+        "ci95_high": 0.9702724067941458
+      },
+      "false_rejection_rate": {
+        "point": 0.019189765458422176,
+        "ci95_low": 0.007608695652173913,
+        "ci95_high": 0.03333525345622119
+      },
+      "balanced_accuracy": {
+        "point": 0.5134747971201298,
+        "ci95_low": 0.5028053311557811,
+        "ci95_high": 0.5241987853154035
+      },
+      "accuracy": {
+        "point": 0.4845,
+        "ci95_low": 0.4515,
+        "ci95_high": 0.521
+      }
+    }
+  },
+  "by_split": [
+    {
+      "split": "train",
+      "python": {
+        "point": {
+          "n": 1200,
+          "n_ungradable_oq0": 624,
+          "n_gradable_oq1": 576,
+          "tp_reject_ungrad": 23,
+          "fn_false_accept": 601,
+          "fp_false_reject": 3,
+          "tn_accept_grad": 573,
+          "sensitivity_ungrad": 0.03685897435897436,
+          "specificity_grad": 0.9947916666666666,
+          "false_acceptance_rate": 0.9631410256410257,
+          "false_rejection_rate": 0.005208333333333333,
+          "ppv_reject": 0.8846153846153846,
+          "npv_accept": 0.48807495741056217,
+          "balanced_accuracy": 0.5158253205128205,
+          "accuracy": 0.49666666666666665
+        },
+        "n_patients": 300,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.03685897435897436,
+            "ci95_low": 0.02083166932907348,
+            "ci95_high": 0.05502008704385669
+          },
+          "specificity_grad": {
+            "point": 0.9947916666666666,
+            "ci95_low": 0.9882893374741201,
+            "ci95_high": 1.0
+          },
+          "false_acceptance_rate": {
+            "point": 0.9631410256410257,
+            "ci95_low": 0.9449799129561433,
+            "ci95_high": 0.9791683306709265
+          },
+          "false_rejection_rate": {
+            "point": 0.005208333333333333,
+            "ci95_low": 0.0,
+            "ci95_high": 0.011710662525879888
+          },
+          "balanced_accuracy": {
+            "point": 0.5158253205128205,
+            "ci95_low": 0.5078934643322711,
+            "ci95_high": 0.5245095289402824
+          },
+          "accuracy": {
+            "point": 0.49666666666666665,
+            "ci95_low": 0.45416666666666666,
+            "ci95_high": 0.5450208333333333
+          }
+        }
+      },
+      "canvas": {
+        "point": {
+          "n": 1200,
+          "n_ungradable_oq0": 624,
+          "n_gradable_oq1": 576,
+          "tp_reject_ungrad": 32,
+          "fn_false_accept": 592,
+          "fp_false_reject": 11,
+          "tn_accept_grad": 565,
+          "sensitivity_ungrad": 0.05128205128205128,
+          "specificity_grad": 0.9809027777777778,
+          "false_acceptance_rate": 0.9487179487179487,
+          "false_rejection_rate": 0.019097222222222224,
+          "ppv_reject": 0.7441860465116279,
+          "npv_accept": 0.48833189282627487,
+          "balanced_accuracy": 0.5160924145299145,
+          "accuracy": 0.4975
+        },
+        "n_patients": 300,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.05128205128205128,
+            "ci95_low": 0.026487880576137084,
+            "ci95_high": 0.07903429971416903
+          },
+          "specificity_grad": {
+            "point": 0.9809027777777778,
+            "ci95_low": 0.9642857142857143,
+            "ci95_high": 0.9932665581994441
+          },
+          "false_acceptance_rate": {
+            "point": 0.9487179487179487,
+            "ci95_low": 0.920965700285831,
+            "ci95_high": 0.9735121194238628
+          },
+          "false_rejection_rate": {
+            "point": 0.019097222222222224,
+            "ci95_low": 0.006733441800555894,
+            "ci95_high": 0.03571428571428571
+          },
+          "balanced_accuracy": {
+            "point": 0.5160924145299145,
+            "ci95_low": 0.5029561500423019,
+            "ci95_high": 0.5300073848170178
+          },
+          "accuracy": {
+            "point": 0.4975,
+            "ci95_low": 0.455,
+            "ci95_high": 0.545
+          }
+        }
+      }
+    },
+    {
+      "split": "validation",
+      "python": {
+        "point": {
+          "n": 400,
+          "n_ungradable_oq0": 218,
+          "n_gradable_oq1": 182,
+          "tp_reject_ungrad": 12,
+          "fn_false_accept": 206,
+          "fp_false_reject": 1,
+          "tn_accept_grad": 181,
+          "sensitivity_ungrad": 0.05504587155963303,
+          "specificity_grad": 0.9945054945054945,
+          "false_acceptance_rate": 0.944954128440367,
+          "false_rejection_rate": 0.005494505494505495,
+          "ppv_reject": 0.9230769230769231,
+          "npv_accept": 0.46770025839793283,
+          "balanced_accuracy": 0.5247756830325638,
+          "accuracy": 0.4825
+        },
+        "n_patients": 100,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.05504587155963303,
+            "ci95_low": 0.01979712677150068,
+            "ci95_high": 0.09804150632215501
+          },
+          "specificity_grad": {
+            "point": 0.9945054945054945,
+            "ci95_low": 0.9823529411764705,
+            "ci95_high": 1.0
+          },
+          "false_acceptance_rate": {
+            "point": 0.944954128440367,
+            "ci95_low": 0.901958493677845,
+            "ci95_high": 0.9802028732284993
+          },
+          "false_rejection_rate": {
+            "point": 0.005494505494505495,
+            "ci95_low": 0.0,
+            "ci95_high": 0.01764705882352941
+          },
+          "balanced_accuracy": {
+            "point": 0.5247756830325638,
+            "ci95_low": 0.5068181818181818,
+            "ci95_high": 0.5462981025743631
+          },
+          "accuracy": {
+            "point": 0.4825,
+            "ci95_low": 0.4125,
+            "ci95_high": 0.5525
+          }
+        }
+      },
+      "canvas": {
+        "point": {
+          "n": 400,
+          "n_ungradable_oq0": 218,
+          "n_gradable_oq1": 182,
+          "tp_reject_ungrad": 10,
+          "fn_false_accept": 208,
+          "fp_false_reject": 1,
+          "tn_accept_grad": 181,
+          "sensitivity_ungrad": 0.045871559633027525,
+          "specificity_grad": 0.9945054945054945,
+          "false_acceptance_rate": 0.9541284403669725,
+          "false_rejection_rate": 0.005494505494505495,
+          "ppv_reject": 0.9090909090909091,
+          "npv_accept": 0.4652956298200514,
+          "balanced_accuracy": 0.520188527069261,
+          "accuracy": 0.4775
+        },
+        "n_patients": 100,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.045871559633027525,
+            "ci95_low": 0.017241379310344827,
+            "ci95_high": 0.07965486725663712
+          },
+          "specificity_grad": {
+            "point": 0.9945054945054945,
+            "ci95_low": 0.9821428571428571,
+            "ci95_high": 1.0
+          },
+          "false_acceptance_rate": {
+            "point": 0.9541284403669725,
+            "ci95_low": 0.9203451327433628,
+            "ci95_high": 0.9827586206896551
+          },
+          "false_rejection_rate": {
+            "point": 0.005494505494505495,
+            "ci95_low": 0.0,
+            "ci95_high": 0.017857142857142856
+          },
+          "balanced_accuracy": {
+            "point": 0.520188527069261,
+            "ci95_low": 0.5046049694548872,
+            "ci95_high": 0.5377385681184093
+          },
+          "accuracy": {
+            "point": 0.4775,
+            "ci95_low": 0.4075,
+            "ci95_high": 0.5475
+          }
+        }
+      }
+    },
+    {
+      "split": "online_eval",
+      "python": {
+        "point": {
+          "n": 400,
+          "n_ungradable_oq0": 220,
+          "n_gradable_oq1": 180,
+          "tp_reject_ungrad": 4,
+          "fn_false_accept": 216,
+          "fp_false_reject": 3,
+          "tn_accept_grad": 177,
+          "sensitivity_ungrad": 0.01818181818181818,
+          "specificity_grad": 0.9833333333333333,
+          "false_acceptance_rate": 0.9818181818181818,
+          "false_rejection_rate": 0.016666666666666666,
+          "ppv_reject": 0.5714285714285714,
+          "npv_accept": 0.45038167938931295,
+          "balanced_accuracy": 0.5007575757575757,
+          "accuracy": 0.4525
+        },
+        "n_patients": 100,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.01818181818181818,
+            "ci95_low": 0.0,
+            "ci95_high": 0.04425545430649255
+          },
+          "specificity_grad": {
+            "point": 0.9833333333333333,
+            "ci95_low": 0.9567834138486313,
+            "ci95_high": 1.0
+          },
+          "false_acceptance_rate": {
+            "point": 0.9818181818181818,
+            "ci95_low": 0.9557445456935074,
+            "ci95_high": 1.0
+          },
+          "false_rejection_rate": {
+            "point": 0.016666666666666666,
+            "ci95_low": 0.0,
+            "ci95_high": 0.043216586151368724
+          },
+          "balanced_accuracy": {
+            "point": 0.5007575757575757,
+            "ci95_low": 0.48382384884467916,
+            "ci95_high": 0.5175438596491229
+          },
+          "accuracy": {
+            "point": 0.4525,
+            "ci95_low": 0.3775,
+            "ci95_high": 0.53
+          }
+        }
+      },
+      "canvas": {
+        "point": {
+          "n": 400,
+          "n_ungradable_oq0": 220,
+          "n_gradable_oq1": 180,
+          "tp_reject_ungrad": 7,
+          "fn_false_accept": 213,
+          "fp_false_reject": 6,
+          "tn_accept_grad": 174,
+          "sensitivity_ungrad": 0.031818181818181815,
+          "specificity_grad": 0.9666666666666667,
+          "false_acceptance_rate": 0.9681818181818181,
+          "false_rejection_rate": 0.03333333333333333,
+          "ppv_reject": 0.5384615384615384,
+          "npv_accept": 0.4496124031007752,
+          "balanced_accuracy": 0.49924242424242427,
+          "accuracy": 0.4525
+        },
+        "n_patients": 100,
+        "n_boot": 2000,
+        "seed": 42,
+        "bootstrap_ci": {
+          "sensitivity_ungrad": {
+            "point": 0.031818181818181815,
+            "ci95_low": 0.004807692307692308,
+            "ci95_high": 0.06523169336384431
+          },
+          "specificity_grad": {
+            "point": 0.9666666666666667,
+            "ci95_low": 0.9120879120879121,
+            "ci95_high": 1.0
+          },
+          "false_acceptance_rate": {
+            "point": 0.9681818181818181,
+            "ci95_low": 0.9347683066361556,
+            "ci95_high": 0.9951923076923077
+          },
+          "false_rejection_rate": {
+            "point": 0.03333333333333333,
+            "ci95_low": 0.0,
+            "ci95_high": 0.08791208791208792
+          },
+          "balanced_accuracy": {
+            "point": 0.49924242424242427,
+            "ci95_low": 0.47138359036796534,
+            "ci95_high": 0.5221242924956008
+          },
+          "accuracy": {
+            "point": 0.4525,
+            "ci95_low": 0.38,
+            "ci95_high": 0.53
+          }
+        }
+      }
+    }
+  ],
+  "failure_reason_counts": {
+    "python": {
+      "insufficient_retinal_fov": 1,
+      "motion_or_focus_blur": 46,
+      "underexposed": 2,
+      "overexposed_or_glare": 0
+    },
+    "canvas": {
+      "insufficient_retinal_fov": 1,
+      "motion_or_focus_blur": 67,
+      "underexposed": 2,
+      "overexposed_or_glare": 0
+    }
+  },
+  "ungradable_subgroups": {
+    "oq0_low_clarity_le4": {
+      "n": 178,
+      "py_reject_rate": 0.10674157303370786,
+      "canvas_reject_rate": 0.1348314606741573
+    },
+    "oq0_severe_artifact_ge6": {
+      "n": 469,
+      "py_reject_rate": 0.06823027718550106,
+      "canvas_reject_rate": 0.0767590618336887
+    },
+    "oq0_low_field_le4": {
+      "n": 53,
+      "py_reject_rate": 0.09433962264150944,
+      "canvas_reject_rate": 0.07547169811320754
+    }
+  },
+  "canvas_vs_python_consistency": {
+    "n": 2000,
+    "pass_agreement_count": 1955,
+    "pass_agreement_rate": 0.9775,
+    "cohens_kappa": 0.5906039047289803,
+    "py_reject_canvas_accept": 12,
+    "py_accept_canvas_reject": 33,
+    "mcnemar_exact_p": 0.0024589003220967243,
+    "metrics_comparison": {
+      "laplacian_var": {
+        "python_mean": 181.70275,
+        "python_median": 162.76,
+        "canvas_mean": 187.2029518023469,
+        "canvas_median": 155.90867360629727,
+        "mean_signed_diff_canvas_minus_py": 5.500201802346883,
+        "mean_abs_diff": 54.534251873974235,
+        "median_abs_diff": 43.4860323709582,
+        "max_abs_diff": 362.4728626214254,
+        "pearson_r": 0.859895648752265,
+        "canvas_to_py_ratio_median": 1.2256013582952723
+      },
+      "mean_brightness": {
+        "python_mean": 100.05947,
+        "python_median": 91.86500000000001,
+        "canvas_mean": 98.78889745286806,
+        "canvas_median": 90.5378656954152,
+        "mean_signed_diff_canvas_minus_py": -1.2705725471319411,
+        "mean_abs_diff": 1.2708039396001825,
+        "median_abs_diff": 1.119769914006369,
+        "max_abs_diff": 2.159246163586772,
+        "pearson_r": 0.9999408523546419,
+        "canvas_to_py_ratio_median": 0.986947539808861
+      },
+      "retina_coverage": {
+        "python_mean": 0.6746875500000001,
+        "python_median": 0.683,
+        "canvas_mean": 0.6740659877232142,
+        "canvas_median": 0.6822185905612245,
+        "mean_signed_diff_canvas_minus_py": -0.0006215622767857151,
+        "mean_abs_diff": 0.0012685822385204103,
+        "median_abs_diff": 0.0008494419642857132,
+        "max_abs_diff": 0.03169693877551022,
+        "pearson_r": 0.9984373260477114,
+        "canvas_to_py_ratio_median": 0.9989653936392073
+      },
+      "overexposed_frac": {
+        "python_mean": 0.0035473999999999996,
+        "python_median": 0.0,
+        "canvas_mean": 0.00353880687103348,
+        "canvas_median": 0.0,
+        "mean_signed_diff_canvas_minus_py": -8.593128966520388e-06,
+        "mean_abs_diff": 3.65421754866735e-05,
+        "median_abs_diff": 0.0,
+        "max_abs_diff": 0.0030297370889177944,
+        "pearson_r": 0.9999788095726876,
+        "canvas_to_py_ratio_median": 1.0
+      }
+    }
+  },
+  "expert_subscore_correlations": {
+    "py_blur_var": {
+      "pearson_vs_clarity": -0.029256071312453606,
+      "pearson_vs_artifact": 0.06851853522472028,
+      "pearson_vs_field": -0.04478160510916729,
+      "pearson_vs_oq": -0.040491759585077246
+    },
+    "canvas_blur_var": {
+      "pearson_vs_clarity": -0.0491193860792119,
+      "pearson_vs_artifact": 0.057761714476754565,
+      "pearson_vs_field": 6.89462411743803e-05,
+      "pearson_vs_oq": -0.10268709016359244
+    },
+    "py_brightness": {
+      "pearson_vs_clarity": -0.09079686968145642,
+      "pearson_vs_artifact": -0.05668381006487927,
+      "pearson_vs_field": 0.1026382720900259,
+      "pearson_vs_oq": -0.02221179411154335
+    },
+    "py_coverage": {
+      "pearson_vs_clarity": 0.07763980584558833,
+      "pearson_vs_artifact": -0.13494036983405175,
+      "pearson_vs_field": 0.0822724292287008,
+      "pearson_vs_oq": 0.041277803821221294
+    },
+    "py_overexposed": {
+      "pearson_vs_clarity": 0.06420063291285692,
+      "pearson_vs_artifact": -0.06065389385895146,
+      "pearson_vs_field": 0.010478509068822917,
+      "pearson_vs_oq": 0.05297766731580415
+    }
+  }
+}

@@ -22,7 +22,8 @@ get_settings.cache_clear()
 Base.metadata.create_all(bind=engine)
 
 
-def _sample_sync_payload(client_id: str | None = None, grade: int = 2) -> dict:
+def _sample_sync_payload(client_id: str | None = None, grade: int = 2, referable: bool | None = None) -> dict:
+    is_ref = (grade >= 2) if referable is None else referable
     return {
         "client_id": client_id or str(uuid.uuid4()),
         "patient_code": "SYNTHETIC-TEST-0042",
@@ -31,10 +32,10 @@ def _sample_sync_payload(client_id: str | None = None, grade: int = 2) -> dict:
         "hba1c": 8.1,
         "eye": "OD",
         "grade": grade,
-        "class_name": "Moderate NPDR" if grade == 2 else "No DR",
+        "class_name": "Moderate NPDR" if grade == 2 else ("Mild NPDR" if grade == 1 else "No DR"),
         "probs": [0.05, 0.12, 0.63, 0.15, 0.05] if grade == 2 else [0.85, 0.1, 0.03, 0.01, 0.01],
         "confidence": 0.63 if grade == 2 else 0.85,
-        "referable": grade >= 2,
+        "referable": is_ref,
         "low_quality_override": False,
         "quality_metrics": {
             "retina_coverage": 0.68,
@@ -186,8 +187,122 @@ def test_synthetic_device_and_referral_push(monkeypatch):
             sample = _sample_sync_payload(grade=grade)
             sample.update(clinic_id=device["clinic_id"], patient_code=f"SYNTHETIC-TEST-G{grade}")
             previous = len(sent)
-            for _ in range(2):
-                assert client.post("/api/v1/screenings/sync", json=sample).status_code == 200
+            for idx in range(2):
+                res = client.post("/api/v1/screenings/sync", json=sample)
+                assert res.status_code == 200
+                body = res.json()
+                expected_ref = grade >= 2
+                assert body["referable"] is expected_ref
+                assert body["notification_eligible"] is (idx == 0 and expected_ref)
+                assert body["push_delivery_enabled"] is True
             assert len(sent) - previous == int(grade >= 2)
-        assert len(sent) == 4
+
+        # Unified contract: score-only referable (grade=1, referable=True) MUST trigger 1 push, 0 on duplicate
+        score_only = _sample_sync_payload(grade=1, referable=True)
+        score_only.update(
+            clinic_id=device["clinic_id"],
+            patient_code="SYNTHETIC-SCORE-ONLY",
+            probs=[0.08, 0.40, 0.30, 0.15, 0.07],
+            confidence=0.40,
+        )
+        prev = len(sent)
+        r1 = client.post("/api/v1/screenings/sync", json=score_only)
+        r2 = client.post("/api/v1/screenings/sync", json=score_only)
+        assert r1.status_code == 200 and r2.status_code == 200
+        assert r1.json()["notification_eligible"] is True
+        assert r2.json()["notification_eligible"] is False
+        assert "Precautionary Referable Flag" in r1.json()["rag_report"]["referral_window"]
+        assert len(sent) - prev == 1
+
+        # Unified contract: conflicting grade=2 with referable=False normalizes to referable=True & pushes once
+        grade2_low = _sample_sync_payload(grade=2, referable=False)
+        grade2_low.update(
+            clinic_id=device["clinic_id"],
+            patient_code="SYNTHETIC-G2-UNION",
+            probs=[0.24, 0.31, 0.35, 0.07, 0.03],
+            confidence=0.35,
+        )
+        prev = len(sent)
+        g1 = client.post("/api/v1/screenings/sync", json=grade2_low)
+        g2 = client.post("/api/v1/screenings/sync", json=grade2_low)
+        assert g1.status_code == 200 and g2.status_code == 200
+        assert g1.json()["referable"] is True
+        assert g1.json()["notification_eligible"] is True
+        assert g2.json()["notification_eligible"] is False
+        assert len(sent) - prev == 1
+
+        assert len(sent) == 6
         assert all("SYNTHETIC" not in json.dumps(p) for p in payloads)
+
+
+def test_notification_eligibility_distinguished_from_push_delivery():
+    """Verify notification_eligible=True even when push_delivery_enabled=False (no VAPID keys)."""
+    with TestClient(app) as client:
+        score_only = _sample_sync_payload(grade=1, referable=True)
+        score_only.update(patient_code="SYNTHETIC-ELIG-ONLY", probs=[0.1, 0.4, 0.3, 0.1, 0.1])
+        first = client.post("/api/v1/screenings/sync", json=score_only)
+        dup = client.post("/api/v1/screenings/sync", json=score_only)
+        assert first.status_code == 200 and dup.status_code == 200
+        b1, b2 = first.json(), dup.json()
+        assert b1["referable"] is True
+        assert b1["notification_eligible"] is True
+        assert b1["push_delivery_enabled"] is False
+        assert b2["notification_eligible"] is False
+        assert "Precautionary Referable Flag" in b1["rag_report"]["referral_window"]
+
+
+def test_groq_grounded_prompt_respects_referable_override(monkeypatch):
+    """When Groq is configured, score-only grade<2 cases pass referable urgency to Groq prompt."""
+    import json as pyjson
+    import openai
+
+    captured = {}
+
+    class DummyChoice:
+        class Msg:
+            content = pyjson.dumps({
+                "summary": "Score-only referable DR.",
+                "severity_explanation": "Borderline sum exceeds threshold.",
+                "precautions": ["See ophthalmologist", "Control HbA1c", "Monitor vision"],
+                "referral_window": "Ophthalmologist review within 4–6 weeks",
+            })
+        message = Msg()
+
+    class DummyCompletion:
+        choices = [DummyChoice()]
+
+    class DummyCompletions:
+        def create(self, **kwargs):
+            captured["payload"] = kwargs
+            return DummyCompletion()
+
+    class DummyChat:
+        completions = DummyCompletions()
+
+    class DummyOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = DummyChat()
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "groq_api_key", "gsk-synthetic-test")
+    monkeypatch.setattr(openai, "OpenAI", DummyOpenAI)
+
+    from app import rag_service
+
+    res = rag_service.generate_clinical_report(
+        patient_code="SYNTH-GROQ",
+        age=55,
+        diabetes_years=10.0,
+        hba1c=7.5,
+        eye="OD",
+        grade=1,
+        confidence=0.40,
+        referable=True,
+        low_quality_override=False,
+        language="en",
+    )
+    assert res["source"] == "groq_rag"
+    user_msg = pyjson.loads(captured["payload"]["messages"][1]["content"])
+    assert user_msg["patient_context"]["referable_dr"] is True
+    assert user_msg["grounded_protocol"]["urgency"] == "referable"
+    assert "Precautionary Referable Flag" in user_msg["grounded_protocol"]["required_referral_window"]

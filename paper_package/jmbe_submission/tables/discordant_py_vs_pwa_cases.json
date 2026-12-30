@@ -1,0 +1,164 @@
+[
+  {
+    "dataset": "APTOS",
+    "model": "Student_Baseline",
+    "fold": 0,
+    "row_idx": 702,
+    "image_id": "16f1406acd87f865f95b29f6",
+    "true_grade": 2,
+    "pred_grade": 2,
+    "ref_score": 0.441569,
+    "threshold_t": 0.517134,
+    "probs": [
+      0.3338,
+      0.2246,
+      0.3777,
+      0.0433,
+      0.0206
+    ]
+  },
+  {
+    "dataset": "APTOS",
+    "model": "Student_FeatOnly",
+    "fold": 1,
+    "row_idx": 380,
+    "image_id": "23c3d3ac442af30b1b7e897a",
+    "true_grade": 1,
+    "pred_grade": 4,
+    "ref_score": 0.449585,
+    "threshold_t": 0.488365,
+    "probs": [
+      0.1826,
+      0.3678,
+      0.0536,
+      0.0261,
+      0.3699
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_Baseline",
+    "fold": 0,
+    "row_idx": 442,
+    "image_id": "IDRiD_030",
+    "true_grade": 0,
+    "pred_grade": 3,
+    "ref_score": 0.503558,
+    "threshold_t": 0.517134,
+    "probs": [
+      0.3278,
+      0.1686,
+      0.0871,
+      0.4105,
+      0.0059
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_FeatOnly",
+    "fold": 0,
+    "row_idx": 198,
+    "image_id": "IDRiD_199",
+    "true_grade": 0,
+    "pred_grade": 2,
+    "ref_score": 0.416966,
+    "threshold_t": 0.470691,
+    "probs": [
+      0.3168,
+      0.2662,
+      0.3908,
+      0.006,
+      0.0201
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_FeatOnly",
+    "fold": 0,
+    "row_idx": 302,
+    "image_id": "IDRiD_303",
+    "true_grade": 2,
+    "pred_grade": 2,
+    "ref_score": 0.468313,
+    "threshold_t": 0.470691,
+    "probs": [
+      0.1196,
+      0.4121,
+      0.4557,
+      0.0077,
+      0.0048
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_FeatOnly",
+    "fold": 0,
+    "row_idx": 482,
+    "image_id": "IDRiD_070",
+    "true_grade": 0,
+    "pred_grade": 2,
+    "ref_score": 0.374861,
+    "threshold_t": 0.470691,
+    "probs": [
+      0.261,
+      0.3642,
+      0.3711,
+      0.002,
+      0.0018
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_FeatOnly",
+    "fold": 1,
+    "row_idx": 251,
+    "image_id": "IDRiD_252",
+    "true_grade": 2,
+    "pred_grade": 2,
+    "ref_score": 0.480564,
+    "threshold_t": 0.488365,
+    "probs": [
+      0.2795,
+      0.2399,
+      0.2938,
+      0.059,
+      0.1277
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_KD",
+    "fold": 0,
+    "row_idx": 247,
+    "image_id": "IDRiD_248",
+    "true_grade": 2,
+    "pred_grade": 2,
+    "ref_score": 0.443806,
+    "threshold_t": 0.493593,
+    "probs": [
+      0.2443,
+      0.3119,
+      0.4263,
+      0.0092,
+      0.0083
+    ]
+  },
+  {
+    "dataset": "IDRiD",
+    "model": "Student_KD",
+    "fold": 0,
+    "row_idx": 385,
+    "image_id": "IDRiD_386",
+    "true_grade": 0,
+    "pred_grade": 2,
+    "ref_score": 0.416125,
+    "threshold_t": 0.493593,
+    "probs": [
+      0.2857,
+      0.2982,
+      0.3712,
+      0.0273,
+      0.0176
+    ]
+  }
+]

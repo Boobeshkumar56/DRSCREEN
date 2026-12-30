@@ -26,6 +26,9 @@ interface BackendRagReport {
 interface SyncResponse {
   screening_id: string;
   status: string;
+  referable?: boolean;
+  notification_eligible?: boolean;
+  push_delivery_enabled?: boolean;
   rag_report?: BackendRagReport | null;
 }
 
@@ -77,7 +80,14 @@ export async function syncScreeningRecord(
   record: ScreeningRecord,
   apiBaseUrl: string,
   language: ReportLanguage = 'en',
-): Promise<{ ok: boolean; error?: string; serverScreeningId?: string; ragReport?: ClinicalReport }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  serverScreeningId?: string;
+  ragReport?: ClinicalReport;
+  notificationEligible?: boolean;
+  pushDeliveryEnabled?: boolean;
+}> {
   if (!navigator.onLine) {
     return { ok: false, error: 'Offline — queued locally for sync.' };
   }
@@ -128,10 +138,18 @@ export async function syncScreeningRecord(
       syncStatus: 'synced',
       serverScreeningId: data.screening_id,
       ragReport,
+      notificationEligible: data.notification_eligible,
+      pushDeliveryEnabled: data.push_delivery_enabled,
       lastSyncError: undefined,
     });
 
-    return { ok: true, serverScreeningId: data.screening_id, ragReport };
+    return {
+      ok: true,
+      serverScreeningId: data.screening_id,
+      ragReport,
+      notificationEligible: data.notification_eligible,
+      pushDeliveryEnabled: data.push_delivery_enabled,
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Network error during sync';
     await updateScreeningRecord(record.clientId, { lastSyncError: msg });

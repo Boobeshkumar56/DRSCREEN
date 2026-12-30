@@ -1,0 +1,83 @@
+{
+  "datasets": {
+    "IDRiD": {
+      "doi": "10.5281/zenodo.17219542",
+      "license": "CC-BY-4.0",
+      "archives": {
+        "A_Segmentation.zip": {
+          "bytes": 584315841,
+          "sha256": "f9a7fc0f7d228e326ca8ba61cfc99d54de689c52e44f52bde9917c78b07a1eaf",
+          "md5": "bdf5cd10b8b14d62e1178dda245cff60"
+        },
+        "B_Disease_Grading.zip": {
+          "bytes": 212405123,
+          "sha256": "8a9f4752b35d74cc35ff48b21ad44f295a6f800110ec218fc2d1c264803e4d8c",
+          "md5": "b9239a4b956021a1cf0225522f11f58f"
+        }
+      },
+      "splits": {
+        "grading_train_n": 413,
+        "grading_test_n": 103,
+        "grading_total_n": 516,
+        "grading_grade_counts": {
+          "0": 168,
+          "1": 25,
+          "2": 168,
+          "3": 93,
+          "4": 62
+        }
+      }
+    },
+    "DeepDRiD": {
+      "citation_doi": "10.1016/j.patter.2022.100512",
+      "license": "CC-BY-SA-4.0",
+      "files": {
+        "regular-fundus-training/regular-fundus-training.csv": {
+          "bytes": 77040,
+          "sha256": "0f26db5cd2cf14939f6a96732a7e9e5aef243ae70a29e099e678d412cb4c47b6"
+        },
+        "regular-fundus-validation/regular-fundus-validation.csv": {
+          "bytes": 27154,
+          "sha256": "54c2f11bf0647fe3cc64496cd83646ea4a4fdf0aab82b1cd4891ad998f220332"
+        },
+        "Online-Challenge1&2-Evaluation/Challenge2_labels.xlsx": {
+          "bytes": 21010,
+          "sha256": "9a76b7ea16747b7a1413a66a443072a70de20a13ee063b3533c58bdf79d98f8b"
+        },
+        "Online-Challenge1&2-Evaluation/Challenge1_labels.xlsx": {
+          "bytes": 15279,
+          "sha256": "baa39963bc037e3448cd6eb8ee3f645ac0b65114300c4472f1460e9f7ff0a36d"
+        }
+      }
+    },
+    "APTOS_2019": {
+      "splits_csv": "paper_package/fold0_release/aptos_results/splits.csv",
+      "splits_sha256": "d91161213325f2a19696ffb5c4201794aff8346044d674b704ad30d0c58fbba5",
+      "n_images": 3662,
+      "grade_counts": {
+        "0": 1805,
+        "1": 370,
+        "2": 999,
+        "3": 193,
+        "4": 295
+      },
+      "raw_images_in_workspace": "MISSING (public Kaggle download not archived locally)",
+      "splits_columns": [
+        "image_id",
+        "outer_fold",
+        "fold0",
+        "fold1",
+        "fold2",
+        "fold3",
+        "fold4"
+      ],
+      "outer_fold_counts": {
+        "0": 733,
+        "1": 732,
+        "2": 733,
+        "3": 732,
+        "4": 732
+      }
+    }
+  }
+}

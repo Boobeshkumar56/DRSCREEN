@@ -54,10 +54,18 @@ __pycache__/
 .env.*
 !.env.example
 *.db
-*.db-*
+*.db*
 *.sqlite
 *.sqlite3
 *.sqlite*
 *.pyc
 *.log
 *.tsbuildinfo
+
+# Submission bundle archive & LaTeX build intermediates
+DRScreen_JMBE_Final_Submission_Package.zip
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

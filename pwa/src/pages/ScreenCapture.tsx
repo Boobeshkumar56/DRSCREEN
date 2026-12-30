@@ -41,6 +41,7 @@ interface ScreenCaptureProps {
   language: ReportLanguage;
   apiBaseUrl: string;
   modelStatus: ModelBundleStatus;
+  startupToReadyMs?: number;
   onResultReady: (record: ScreeningRecord) => void;
   onAnalyzingChange: (busy: boolean) => void;
   onQueueChanged: () => void;
@@ -56,6 +57,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
   language,
   apiBaseUrl,
   modelStatus,
+  startupToReadyMs,
   onResultReady,
   onAnalyzingChange,
   onQueueChanged,
@@ -69,6 +71,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
 
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
   const [quality, setQuality] = useState<QualityGateResult | null>(null);
+  const [qualityGateMs, setQualityGateMs] = useState(0);
   const [clinicianOverride, setClinicianOverride] = useState(false);
 
   const [liveCameraOpen, setLiveCameraOpen] = useState(false);
@@ -101,7 +104,9 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
     try {
       const img = await loadImageElement(dataUrl);
       const thresholds = getLoadedMetadata().quality_thresholds;
+      const tq0 = performance.now();
       const result = runQualityGate(img, thresholds);
+      setQualityGateMs(Math.round((performance.now() - tq0) * 10) / 10);
       setImageDataUrl(dataUrl);
       setQuality(result);
       setClinicianOverride(false);
@@ -180,33 +185,42 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
     setStatusMessage(t.running);
 
     try {
+      const tTotal0 = performance.now();
       const img = await loadImageElement(imageDataUrl);
       const metadata = getLoadedMetadata();
+      const tPrep0 = performance.now();
       const { tensor, preprocessedImageData } = preprocessFundusImage(img, metadata);
+      const preprocessMs = Math.round((performance.now() - tPrep0) * 10) / 10;
 
       const result = await runOnnxInference(tensor);
 
       const preprocessedImageDataUrl = imageDataToDataUrl(preprocessedImageData);
       let gradcamImageDataUrl = preprocessedImageDataUrl;
       let gradcamHeatmap7x7: number[] | undefined;
+      let camMs = 0;
 
       const headWeights = getLoadedHeadWeights();
       if (headWeights?.weights?.[result.predGrade]) {
+        const tCam0 = performance.now();
         const cam = generateGradCamOverlay(
           result.convFeatures,
           headWeights.weights[result.predGrade],
           preprocessedImageData,
           0.45,
         );
+        camMs = Math.round((performance.now() - tCam0) * 10) / 10;
         gradcamImageDataUrl = cam.overlayDataUrl;
         gradcamHeatmap7x7 = Array.from(cam.cam7x7);
       }
 
+      const tRep0 = performance.now();
       const offlineReport = generateOfflineReport(
         result.predGrade,
         language,
         result.isReferable && result.predGrade < 2,
       );
+      const offlineReportMs = Math.round((performance.now() - tRep0) * 10) / 10;
+      const endToEndMs = Math.round((performance.now() - tTotal0 + qualityGateMs) * 10) / 10;
 
       const parsedAge = Math.max(0, Math.min(120, Number.parseInt(age, 10) || 0));
       const parsedYears = Math.max(0, Math.min(100, Number.parseFloat(diabetesYears) || 0));
@@ -229,6 +243,17 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
         lowQualityOverride: !quality.passed && clinicianOverride,
         qualityMetrics: quality.metrics,
         inferenceMs: result.inferenceMs,
+        stageTimings: {
+          qualityGateMs,
+          preprocessMs,
+          inferenceMs: result.inferenceMs,
+          camMs,
+          offlineReportMs,
+          endToEndMs,
+          modelLoadMs: modelStatus.loadMs,
+          startupToReadyMs,
+          buildVersion: typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : 'dev',
+        },
         preprocessedImageDataUrl,
         gradcamImageDataUrl,
         gradcamHeatmap7x7,
@@ -248,8 +273,8 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
       }
       onQueueChanged();
 
-      if (record.grade >= 2) {
-        void showLocalReferableNotification(record.grade, language);
+      if (record.isReferable) {
+        void showLocalReferableNotification(record.isReferable, record.grade, language);
       }
 
       // Attempt opportunistic background sync if online (never blocks result viewing).
@@ -260,6 +285,8 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
           record.syncStatus = 'synced';
           record.serverScreeningId = syncRes.serverScreeningId;
           record.ragReport = syncRes.ragReport;
+          record.notificationEligible = syncRes.notificationEligible;
+          record.pushDeliveryEnabled = syncRes.pushDeliveryEnabled;
           onQueueChanged();
         }
       }

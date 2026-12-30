@@ -28,6 +28,7 @@ export interface ModelBundleStatus {
   metadataLoaded: boolean;
   headWeightsLoaded: boolean;
   error: string | null;
+  loadMs?: number;
 }
 
 const DEFAULT_MODEL_FILE =
@@ -74,7 +75,8 @@ export function softmaxWithTemperature(logits: ArrayLike<number>, temperature: n
 }
 
 /**
- * Only legacy bundles without a calibrated cutoff use the grade override (§1.3).
+ * Sensitivity-first referable DR triage contract:
+ * Referable if predicted grade >= 2 OR sum(p2..p4) >= threshold (default 0.50).
  */
 export function evaluateTriageFromProbs(
   probs: number[],
@@ -89,9 +91,7 @@ export function evaluateTriageFromProbs(
     }
   }
   const referableScore = (probs[2] ?? 0) + (probs[3] ?? 0) + (probs[4] ?? 0);
-  const isReferable = referableThreshold === undefined
-    ? predGrade >= 2 || referableScore >= 0.5
-    : referableScore >= referableThreshold;
+  const isReferable = predGrade >= 2 || referableScore >= (referableThreshold ?? 0.5);
   return { predGrade, confidence, referableScore, isReferable };
 }
 
@@ -148,6 +148,7 @@ export async function initModelSession(modelFile: string = DEFAULT_MODEL_FILE): 
   };
 
   initPromise = (async () => {
+    const tLoad0 = performance.now();
     try {
       configureOrtWasm();
 
@@ -186,6 +187,7 @@ export async function initModelSession(modelFile: string = DEFAULT_MODEL_FILE): 
         graphOptimizationLevel: 'all',
       });
 
+      bundleStatus.loadMs = Math.round((performance.now() - tLoad0) * 10) / 10;
       bundleStatus.ready = true;
       bundleStatus.error = null;
     } catch (err) {

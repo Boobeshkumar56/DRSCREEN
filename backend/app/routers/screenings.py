@@ -11,6 +11,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.knowledge_base import CLASS_NAMES
 from app.models import Screening
@@ -67,6 +68,7 @@ def _serialize_screening(row: Screening) -> Dict[str, Any]:
 @router.post("/sync")
 def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, db: Session = Depends(get_db)) -> dict:
     class_name = payload.class_name or CLASS_NAMES[payload.grade]
+    effective_referable = bool(payload.referable or payload.grade >= 2)
     now = datetime.now(timezone.utc)
     captured_at = payload.captured_at or now
 
@@ -85,7 +87,7 @@ def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, d
             class_name=class_name,
             probs=payload.probs,
             confidence=payload.confidence,
-            referable=payload.referable,
+            referable=effective_referable,
             low_quality_override=payload.low_quality_override,
             quality_metrics=payload.quality_metrics,
             inference_ms=payload.inference_ms,
@@ -105,7 +107,7 @@ def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, d
         record.class_name = class_name
         record.probs = payload.probs
         record.confidence = payload.confidence
-        record.referable = payload.referable
+        record.referable = effective_referable
         record.low_quality_override = payload.low_quality_override
         record.quality_metrics = payload.quality_metrics
         record.inference_ms = payload.inference_ms
@@ -138,11 +140,15 @@ def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, d
         record = existing_row
         is_new_record = False
 
+    push_delivery_enabled = bool(get_settings().push_enabled)
+    notification_eligible = bool(is_new_record and record.referable)
+
     # Notify subscribed clinics automatically when a new referable DR case syncs.
-    if is_new_record and record.grade >= 2:
+    if notification_eligible:
         background.add_task(
             send_referable_push_alerts,
             clinic_id=payload.clinic_id.strip() or "PHC-DEFAULT",
+            referable=record.referable,
             grade=record.grade,
             language=payload.language,
         )
@@ -150,6 +156,9 @@ def sync_screening(payload: ScreeningSyncRequest, background: BackgroundTasks, d
     return {
         "screening_id": record.id,
         "status": "synced",
+        "referable": bool(record.referable),
+        "notification_eligible": notification_eligible,
+        "push_delivery_enabled": push_delivery_enabled,
         "rag_report": record.rag_report,
     }
 

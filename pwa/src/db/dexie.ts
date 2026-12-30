@@ -15,6 +15,18 @@ export interface ClinicalReport {
   generatedAt: string;
 }
 
+export interface StageTimings {
+  qualityGateMs: number;
+  preprocessMs: number;
+  inferenceMs: number;
+  camMs: number;
+  offlineReportMs: number;
+  endToEndMs: number;
+  modelLoadMs?: number;
+  startupToReadyMs?: number;
+  buildVersion?: string;
+}
+
 export interface ScreeningRecord {
   clinicId?: string;
   id?: number;
@@ -34,6 +46,9 @@ export interface ScreeningRecord {
   lowQualityOverride: boolean;
   qualityMetrics: QualityMetrics;
   inferenceMs: number;
+  stageTimings?: StageTimings;
+  notificationEligible?: boolean;
+  pushDeliveryEnabled?: boolean;
   preprocessedImageDataUrl: string;
   gradcamImageDataUrl: string;
   gradcamHeatmap7x7?: number[];

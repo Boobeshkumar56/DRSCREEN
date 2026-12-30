@@ -1,0 +1,191 @@
+\begin{thebibliography}{10}
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\bibcommenthead
+
+\bibitem[\protect\citeauthoryear{Teo et~al.}{2021}]{teo2021}
+Teo ZL, Tham YC, Yu M, Chee ML, Rim TH, Cheung N, et~al.
+\newblock Global prevalence of diabetic retinopathy and projection of burden through 2045: systematic review and meta-analysis.
+\newblock Ophthalmology. 2021;128(11):1580--1591.
+\newblock \doi{10.1016/j.ophtha.2021.04.027}.
+
+\bibitem[\protect\citeauthoryear{Wilkinson et~al.}{2003}]{wilkinson2003}
+Wilkinson CP, Ferris FL, Klein RE, Lee PP, Agardh CD, Davis M, et~al.
+\newblock Proposed international clinical diabetic retinopathy and diabetic macular edema disease severity scales.
+\newblock Ophthalmology. 2003;110(9):1677--1682.
+\newblock \doi{10.1016/S0161-6420(03)00475-5}.
+
+\bibitem[\protect\citeauthoryear{Gulshan et~al.}{2016}]{gulshan2016}
+Gulshan V, Peng L, Coram M, Stumpe MC, Wu D, Narayanaswamy A, et~al.
+\newblock Development and validation of a deep learning algorithm for detection of diabetic retinopathy in retinal fundus photographs.
+\newblock JAMA. 2016;316(22):2402--2410.
+\newblock \doi{10.1001/jama.2016.17216}.
+
+\bibitem[\protect\citeauthoryear{Ting et~al.}{2017}]{ting2017}
+Ting DSW, Cheung CYL, Lim G, Tan GSW, Quang ND, Gan A, et~al.
+\newblock Development and validation of a deep learning system for diabetic retinopathy and related eye diseases using retinal images from multiethnic populations with diabetes.
+\newblock JAMA. 2017;318(22):2211--2223.
+\newblock \doi{10.1001/jama.2017.18152}.
+
+\bibitem[\protect\citeauthoryear{Abr{\`a}moff et~al.}{2018}]{abramoff2018}
+Abr{\`a}moff MD, Lavin PT, Birch M, Shah N, Folk JC.
+\newblock Pivotal trial of an autonomous {AI}-based diagnostic system for detection of diabetic retinopathy in primary care offices.
+\newblock npj Digital Medicine. 2018;1(1):39.
+\newblock \doi{10.1038/s41746-018-0040-6}.
+
+\bibitem[\protect\citeauthoryear{de~Oliveira et~al.}{2023}]{deoliveira2023}
+de~Oliveira JAE, Nakayama LF, Zago~Ribeiro L, de~Oliveira TVF, Dantas SN, da~Silva AF, et~al.
+\newblock Clinical validation of a smartphone-based retinal camera for diabetic retinopathy screening.
+\newblock Acta Diabetologica. 2023;60(8):1075--1081.
+\newblock \doi{10.1007/s00592-023-02105-z}.
+
+\bibitem[\protect\citeauthoryear{Tejani et~al.}{2024}]{tejani2024claim}
+Tejani AS, Klontzas ME, Gatti AA, Mongan JT, Moy L, Park SH, et~al.
+\newblock Checklist for Artificial Intelligence in Medical Imaging ({CLAIM}): 2024 Update.
+\newblock Radiology: Artificial Intelligence. 2024;6(4):e240300.
+\newblock \doi{10.1148/ryai.240300}.
+
+\bibitem[\protect\citeauthoryear{Berbar}{2022}]{berbar2022}
+Berbar MA.
+\newblock Features extraction using encoded local binary pattern for detection and grading diabetic retinopathy.
+\newblock Health Information Science and Systems. 2022;10(1):14.
+\newblock \doi{10.1007/s13755-022-00181-z}.
+
+\bibitem[\protect\citeauthoryear{Mahmood et~al.}{2023}]{mahmood2023}
+Mahmood MAI, Aktar N, Kader MF.
+\newblock A hybrid approach for diagnosing diabetic retinopathy from fundus image exploiting deep features.
+\newblock Heliyon. 2023;9(9):e19625.
+\newblock \doi{10.1016/j.heliyon.2023.e19625}.
+
+\bibitem[\protect\citeauthoryear{Thanikachalam et~al.}{2024}]{thanikachalam2024}
+Thanikachalam V, Kabilan K, Erramchetty SK.
+\newblock Optimized deep {CNN} for detection and classification of diabetic retinopathy and diabetic macular edema.
+\newblock BMC Medical Imaging. 2024;24(1):227.
+\newblock \doi{10.1186/s12880-024-01406-1}.
+
+\bibitem[\protect\citeauthoryear{Hinton et~al.}{2015}]{hinton2015}
+Hinton G, Vinyals O, Dean J.
+\newblock Distilling the knowledge in a neural network; 2015.
+\newblock ArXiv preprint arXiv:1503.02531.
+\newblock Available from: \url{https://doi.org/10.48550/arXiv.1503.02531}.
+
+\bibitem[\protect\citeauthoryear{Romero et~al.}{2015}]{romero2015}
+Romero A, Ballas N, Kahou SE, Chassang A, Gatta C, Bengio Y.
+\newblock {FitNets}: hints for thin deep nets; 2015.
+\newblock ArXiv preprint arXiv:1412.6550.
+\newblock Available from: \url{https://doi.org/10.48550/arXiv.1412.6550}.
+
+\bibitem[\protect\citeauthoryear{Howard et~al.}{2019}]{howard2019}
+Howard A, Sandler M, Chen B, Wang W, Chen LC, Tan M, et~al.
+\newblock Searching for {MobileNetV3}.
+\newblock In: 2019 {IEEE/CVF} International Conference on Computer Vision ({ICCV}); 2019. p. 1314--1324.
+\newblock Available from: \url{https://doi.org/10.1109/ICCV.2019.00140}.
+
+\bibitem[\protect\citeauthoryear{Dejene et~al.}{2025}]{dejene2025}
+Dejene FM, Ayano YM, Feyisa DW, Debelee TG, Mekonnen HT, Gessesse GW, et~al.
+\newblock Knowledge distillation-based lightweight {MobileNet} model for diabetic retinopathy classification.
+\newblock Scientific Reports. 2025;16(1):1181.
+\newblock \doi{10.1038/s41598-025-30893-7}.
+
+\bibitem[\protect\citeauthoryear{Fu et~al.}{2019}]{fu2019}
+Fu H, Wang B, Shen J, Cui S, Xu Y, Liu J, et~al.
+\newblock Evaluation of retinal image quality assessment networks in different color-spaces.
+\newblock In: Medical Image Computing and Computer Assisted Intervention -- {MICCAI} 2019. Lecture Notes in Computer Science. Springer; 2019. p. 48--56.
+\newblock Available from: \url{https://doi.org/10.1007/978-3-030-32239-7_6}.
+
+\bibitem[\protect\citeauthoryear{Liu et~al.}{2022}]{liu2022deepdrid}
+Liu R, Wang X, Wu Q, Dai L, Fang X, Yan T, et~al.
+\newblock {DeepDRiD}: Diabetic Retinopathy---Grading and Image Quality Estimation Challenge.
+\newblock Patterns. 2022;3(6):100512.
+\newblock \doi{10.1016/j.patter.2022.100512}.
+
+\bibitem[\protect\citeauthoryear{Zhou et~al.}{2016}]{zhou2016}
+Zhou B, Khosla A, Lapedriza A, Oliva A, Torralba A.
+\newblock Learning deep features for discriminative localization.
+\newblock In: 2016 {IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR}); 2016. p. 2921--2929.
+\newblock Available from: \url{https://doi.org/10.1109/CVPR.2016.319}.
+
+\bibitem[\protect\citeauthoryear{Selvaraju et~al.}{2017}]{selvaraju2017}
+Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D.
+\newblock {Grad-CAM}: visual explanations from deep networks via gradient-based localization.
+\newblock In: 2017 {IEEE} International Conference on Computer Vision ({ICCV}); 2017. p. 618--626.
+\newblock Available from: \url{https://doi.org/10.1109/ICCV.2017.74}.
+
+\bibitem[\protect\citeauthoryear{Porwal et~al.}{2018}]{porwal2018data}
+Porwal P, Pachade S, Kamble R, Kokare M, Deshmukh G, Sahasrabuddhe V, et~al.
+\newblock Indian Diabetic Retinopathy Image Dataset ({IDRiD}): a database for diabetic retinopathy screening research.
+\newblock Data. 2018;3(3):25.
+\newblock \doi{10.3390/data3030025}.
+
+\bibitem[\protect\citeauthoryear{Guo et~al.}{2017}]{guo2017}
+Guo C, Pleiss G, Sun Y, Weinberger KQ.
+\newblock On calibration of modern neural networks.
+\newblock In: Proceedings of the 34th International Conference on Machine Learning. vol.~70 of Proceedings of Machine Learning Research; 2017. p. 1321--1330.
+\newblock Available from: \url{https://proceedings.mlr.press/v70/guo17a.html}.
+
+\bibitem[\protect\citeauthoryear{Jacob et~al.}{2018}]{jacob2018}
+Jacob B, Kligys S, Chen B, Zhu M, Tang M, Howard A, et~al.
+\newblock Quantization and training of neural networks for efficient integer-arithmetic-only inference.
+\newblock In: 2018 {IEEE/CVF} Conference on Computer Vision and Pattern Recognition ({CVPR}); 2018. p. 2704--2713.
+\newblock Available from: \url{https://doi.org/10.1109/CVPR.2018.00286}.
+
+\bibitem[\protect\citeauthoryear{Karthik et~al.}{2019}]{aptos2019}
+Karthik, Maggie, Dane S.
+\newblock {APTOS} 2019 Blindness Detection; 2019.
+\newblock Kaggle competition dataset provided by Asia Pacific Tele-Ophthalmology Society and Aravind Eye Hospital.
+\newblock Available from: \url{https://www.kaggle.com/competitions/aptos2019-blindness-detection}.
+
+\bibitem[\protect\citeauthoryear{Wang et~al.}{2004}]{wang2004}
+Wang Z, Bovik AC, Sheikh HR, Simoncelli EP.
+\newblock Image quality assessment: from error visibility to structural similarity.
+\newblock IEEE Transactions on Image Processing. 2004;13(4):600--612.
+\newblock \doi{10.1109/TIP.2003.819861}.
+
+\bibitem[\protect\citeauthoryear{Porwal et~al.}{2018}]{porwal2018dataport}
+Porwal P, Pachade S, Kamble R, Kokare M, Deshmukh G, Sahasrabuddhe V, et~al.
+\newblock Indian Diabetic Retinopathy Image Dataset ({IDRiD}); 2018.
+\newblock IEEE DataPort; licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+\newblock Available from: \url{https://doi.org/10.21227/H25W98}.
+
+\bibitem[\protect\citeauthoryear{Kazeminezhad}{2025}]{kazeminezhad2025idrid}
+Kazeminezhad.
+\newblock Indian Diabetic Retinopathy Image Dataset ({IDRiD}) -- Segmentation, Grading \& Localization {ZIP} Files; 2025.
+\newblock Zenodo repository archive of the CC BY 4.0 IDRiD release.
+\newblock Available from: \url{https://doi.org/10.5281/zenodo.17219542}.
+
+\bibitem[\protect\citeauthoryear{Graham}{2015}]{graham2015}
+Graham B.
+\newblock {Kaggle} Diabetic Retinopathy Detection competition report.
+\newblock University of Warwick; 2015.
+\newblock Available from: \url{https://kaggle-forum-message-attachments.storage.googleapis.com/88655/2795/competitionreport.pdf}.
+
+\bibitem[\protect\citeauthoryear{He et~al.}{2016}]{he2016}
+He K, Zhang X, Ren S, Sun J.
+\newblock Deep residual learning for image recognition.
+\newblock In: 2016 {IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR}); 2016. p. 770--778.
+\newblock Available from: \url{https://doi.org/10.1109/CVPR.2016.90}.
+
+\bibitem[\protect\citeauthoryear{Lin et~al.}{2017}]{lin2017}
+Lin TY, Goyal P, Girshick R, He K, Doll{\'a}r P.
+\newblock Focal loss for dense object detection.
+\newblock In: 2017 {IEEE} International Conference on Computer Vision ({ICCV}); 2017. p. 2999--3007.
+\newblock Available from: \url{https://doi.org/10.1109/ICCV.2017.324}.
+
+\bibitem[\protect\citeauthoryear{Szegedy et~al.}{2016}]{szegedy2016}
+Szegedy C, Vanhoucke V, Ioffe S, Shlens J, Wojna Z.
+\newblock Rethinking the {Inception} architecture for computer vision.
+\newblock In: 2016 {IEEE} Conference on Computer Vision and Pattern Recognition ({CVPR}); 2016. p. 2818--2826.
+\newblock Available from: \url{https://doi.org/10.1109/CVPR.2016.308}.
+
+\bibitem[\protect\citeauthoryear{Loshchilov and Hutter}{2019}]{loshchilov2019}
+Loshchilov I, Hutter F.
+\newblock Decoupled weight decay regularization; 2019.
+\newblock ArXiv preprint arXiv:1711.05101.
+\newblock Available from: \url{https://doi.org/10.48550/arXiv.1711.05101}.
+
+\bibitem[\protect\citeauthoryear{McNemar}{1947}]{mcnemar1947}
+McNemar Q.
+\newblock Note on the sampling error of the difference between correlated proportions or percentages.
+\newblock Psychometrika. 1947;12(2):153--157.
+\newblock \doi{10.1007/BF02295996}.
+
+\end{thebibliography}

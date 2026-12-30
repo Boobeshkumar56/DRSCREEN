@@ -19,10 +19,11 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
  * Referable DR is detected offline (no server round-trip required).
  */
 export async function showLocalReferableNotification(
+  referable: boolean,
   grade: number,
   language: ReportLanguage = 'en',
 ): Promise<void> {
-  if (grade < 2 || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+  if (!(referable || grade >= 2) || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
     return;
   }
   const caps = getPlatformCapabilities();

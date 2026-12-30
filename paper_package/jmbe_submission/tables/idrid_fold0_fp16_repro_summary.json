@@ -1,0 +1,11 @@
+{
+  "n": 516,
+  "top1_match_count": 516,
+  "top1_match_rate": 1.0,
+  "referral_match_count": 516,
+  "referral_match_rate": 1.0,
+  "max_logit_abs_diff": 0.03828763961791992,
+  "mean_logit_abs_diff": 0.00901290449645919,
+  "max_prob_abs_diff": 0.00804591178894043,
+  "mean_prob_abs_diff": 0.0016221755234770072
+}
