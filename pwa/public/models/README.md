@@ -1,4 +1,8 @@
-# Phase 1 Model Bundle Drop-In Directory
+# Fold 0 Student_KD deployment
+
+The current FP16 model, head, benchmark and metadata are a matched set from Drive paper_experiments/export_bundle. See [hashes and verification](../../../paper_package/fold0_release/README.md). Keep them together when rebuilding. The FP16 runner requires calibrated metadata.
+
+## Legacy Phase 1 reference
 
 Place the exported Phase 1 artifacts from `ml/export_bundle/` here:
 

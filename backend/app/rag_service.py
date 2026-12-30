@@ -27,13 +27,13 @@ def build_template_fallback(
     if referable_override and grade < 2:
         if lang == "ta":
             summary = (
-                f"{summary} இருப்பினும் மொத்த பரிந்துரை நிகழ்தகவு ≥ 50% என்பதால் "
+                f"{summary} இருப்பினும் மொத்த பரிந்துரை நிகழ்தகவு பரிந்துரை வரம்பை எட்டியதால் "
                 "பாதுகாப்பிற்காக 4–6 வாரங்களுக்குள் கண் மருத்துவர் மதிப்பீடு பரிந்துரைக்கப்படுகிறது."
             )
             referral_window = "எச்சரிக்கை பரிந்துரை — 4–6 வாரங்களுக்குள் கண் மருத்துவர் மதிப்பீடு"
         else:
             summary = (
-                f"{summary} However, combined referable DR probability is ≥ 50%; "
+                f"{summary} However, combined referable DR probability meets the referral threshold; "
                 "a precautionary ophthalmologist review is recommended within 4–6 weeks."
             )
             referral_window = "Precautionary Referable Flag — Ophthalmologist review within 4–6 weeks"

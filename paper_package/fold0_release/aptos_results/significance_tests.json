@@ -1,0 +1,39 @@
+{
+  "paired_bootstrap_qwk": {
+    "diff_mean": 0.0023,
+    "ci_95": [
+      -0.007,
+      0.0111
+    ],
+    "p_two_sided": 0.624
+  },
+  "paired_bootstrap_ref_auroc": {
+    "diff_mean": 0.0012,
+    "ci_95": [
+      -0.0012,
+      0.0037
+    ],
+    "p_two_sided": 0.327
+  },
+  "mcnemar_5class_accuracy": {
+    "n_a_only": 189,
+    "n_b_only": 210,
+    "chi2": 1.0025,
+    "p_chi2": 0.316704823946919,
+    "p_exact": 0.3167049001748593
+  },
+  "mcnemar_referral_at_t": {
+    "n_a_only": 77,
+    "n_b_only": 87,
+    "chi2": 0.4939,
+    "p_chi2": 0.48219166095493826,
+    "p_exact": 0.4823062881447236
+  },
+  "mcnemar_referral_at_05": {
+    "n_a_only": 87,
+    "n_b_only": 93,
+    "chi2": 0.1389,
+    "p_chi2": 0.7093881150142264,
+    "p_exact": 0.7094997422022832
+  }
+}

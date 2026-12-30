@@ -5,7 +5,7 @@ Offline-sync REST backend supporting:
 - Paginated PHC/camp audit listing (`GET /api/v1/screenings`)
 - Grounded Groq RAG clinical reports with deterministic fallback (`POST /api/v1/reports/generate`)
 - 1-page ReportLab clinical PDF export (`GET /api/v1/reports/{screening_id}/pdf`)
-- VAPID Web Push clinic alerts for Referable DR (`POST /api/v1/push/subscribe`, `POST /api/v1/push/notify-referable`)
+- VAPID Web Push clinic alerts on first sync of grades 2–4. Register via `POST /api/v1/push/subscribe`. Use `POST /api/v1/push/test` with the same endpoint and keys for a fixed device-only test. The old unrestricted manual broadcast route has been removed.
 
 ## Quickstart
 

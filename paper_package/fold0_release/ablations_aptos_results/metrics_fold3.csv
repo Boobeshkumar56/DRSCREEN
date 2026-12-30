@@ -1,0 +1,5 @@
+Dataset,Fold,Model,Stage,Params (M),Ckpt Size (MB),Temp,Ref_t,Cal_095_Achieved,QWK,Acc,Macro-F1,Recall_G0,Recall_G1,Recall_G2,Recall_G3,Recall_G4,Ref-Sens (at t),Ref-Spec (at t),Ref-Sens (t=0.5),Ref-Spec (t=0.5),Ref-AUROC,ECE
+APTOS_test_f3,3,Student_LogitOnly,uncalibrated,4.21,16.27,1.0,0.5,False,0.8618,0.7678,0.5933,0.9834,0.6892,0.593,0.3077,0.4407,0.7778,0.9563,0.7778,0.9563,0.9716,0.064
+APTOS_test_f3,3,Student_LogitOnly,calibrated,4.21,16.27,0.9053,0.176913,True,0.8618,0.7678,0.5933,0.9834,0.6892,0.593,0.3077,0.4407,0.9327,0.9057,0.7778,0.9563,0.9715,0.0717
+APTOS_test_f3,3,Student_FeatOnly,uncalibrated,4.21,23.77,1.0,0.5,False,0.8787,0.8087,0.6067,0.9889,0.4459,0.8442,0.2308,0.4237,0.9293,0.9149,0.9293,0.9149,0.9711,0.0509
+APTOS_test_f3,3,Student_FeatOnly,calibrated,4.21,23.77,1.1882,0.355367,True,0.8787,0.8087,0.6067,0.9889,0.4459,0.8442,0.2308,0.4237,0.9562,0.8989,0.9293,0.9149,0.9709,0.0228

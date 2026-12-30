@@ -1,3 +1,4 @@
+import { messages, tamilTips } from '../messages';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -29,8 +30,9 @@ import { preprocessFundusImage } from '../ml/preprocess';
 import { runQualityGate, type QualityGateResult } from '../ml/qualityGate';
 import {
   getPlatformCapabilities,
+  loadPreferences,
   loadImageElement,
-  readFileAsDataUrl,
+  readFileToSafeDataUrl,
 } from '../services/platform';
 import { showLocalReferableNotification } from '../services/pushClient';
 import { syncScreeningRecord } from '../services/syncClient';
@@ -40,6 +42,7 @@ interface ScreenCaptureProps {
   apiBaseUrl: string;
   modelStatus: ModelBundleStatus;
   onResultReady: (record: ScreeningRecord) => void;
+  onAnalyzingChange: (busy: boolean) => void;
   onQueueChanged: () => void;
 }
 
@@ -54,8 +57,10 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
   apiBaseUrl,
   modelStatus,
   onResultReady,
+  onAnalyzingChange,
   onQueueChanged,
 }) => {
+  const t = messages[language];
   const [patientCode, setPatientCode] = useState(defaultPatientCode);
   const [age, setAge] = useState('54');
   const [diabetesYears, setDiabetesYears] = useState('8');
@@ -92,7 +97,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
 
   const evaluateDataUrl = async (dataUrl: string) => {
     setErrorMessage(null);
-    setStatusMessage('Evaluating retinal image quality…');
+    setStatusMessage(t.evaluate);
     try {
       const img = await loadImageElement(dataUrl);
       const thresholds = getLoadedMetadata().quality_thresholds;
@@ -102,7 +107,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
       setClinicianOverride(false);
       setStatusMessage(null);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Unable to evaluate image.');
+      setErrorMessage(err instanceof Error ? err.message : t.badImage);
       setStatusMessage(null);
     }
   };
@@ -112,10 +117,10 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
     if (!file) return;
     stopLiveCamera();
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      const dataUrl = await readFileToSafeDataUrl(file);
       await evaluateDataUrl(dataUrl);
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to load image file.');
+      setErrorMessage(err instanceof Error ? err.message : t.fileError);
     } finally {
       e.target.value = '';
     }
@@ -170,8 +175,9 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
   const handleAnalyze = async () => {
     if (!imageDataUrl || !quality) return;
     setBusy(true);
+    onAnalyzingChange(true);
     setErrorMessage(null);
-    setStatusMessage('Running Ben Graham preprocessing & offline ONNX inference…');
+    setStatusMessage(t.running);
 
     try {
       const img = await loadImageElement(imageDataUrl);
@@ -208,6 +214,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
 
       const record: ScreeningRecord = {
         clientId: generateClientId(),
+        clinicId: loadPreferences().clinicId,
         patientCode: patientCode.trim().toUpperCase(),
         age: parsedAge,
         diabetesYears: parsedYears,
@@ -230,16 +237,24 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
         createdAt: new Date().toISOString(),
       };
 
-      await saveScreeningRecord(record);
+      try {
+        await saveScreeningRecord(record);
+      } catch (storageErr) {
+        const msg =
+          storageErr instanceof Error && storageErr.name === 'QuotaExceededError'
+            ? t.full
+            : t.saveError;
+        throw new Error(msg);
+      }
       onQueueChanged();
 
-      if (record.isReferable) {
-        void showLocalReferableNotification(record.patientCode, record.className, record.grade);
+      if (record.grade >= 2) {
+        void showLocalReferableNotification(record.grade, language);
       }
 
       // Attempt opportunistic background sync if online (never blocks result viewing).
       if (navigator.onLine) {
-        setStatusMessage('Saved locally — syncing clinical report…');
+        setStatusMessage(t.syncing);
         const syncRes = await syncScreeningRecord(record, apiBaseUrl, language);
         if (syncRes.ok) {
           record.syncStatus = 'synced';
@@ -255,28 +270,45 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
       setErrorMessage(
         err instanceof Error
           ? err.message
-          : 'Offline inference failed. Ensure Phase 1 ONNX model files exist in pwa/public/models/.',
+          : t.failed,
       );
       setStatusMessage(null);
     } finally {
       setBusy(false);
+      onAnalyzingChange(false);
     }
   };
 
   return (
     <div className="space-y-4">
-      {!modelStatus.ready && (
+      {modelStatus.loading && !modelStatus.ready && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700"
+        >
+          <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-700" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="font-semibold text-slate-900">{t.loadingModel}</p>
+            <p className="text-xs leading-relaxed text-slate-600">
+              {t.loadingInfo}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {!modelStatus.ready && !modelStatus.loading && (
         <div
           role="alert"
           className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950"
         >
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
           <div className="space-y-1">
-            <p className="font-semibold">Phase 1 ONNX Model Bundle Missing</p>
+            <p className="font-semibold">{t.noBundle}</p>
             <p className="text-xs leading-relaxed text-amber-900">
               {modelStatus.error ||
-                'Place the exported .onnx model, head_weights.json, and model_metadata.json inside pwa/public/models/ to run live inference.'}{' '}
-              Quality Gate checks still run fully offline right now.
+                t.bundleHint}{' '}
+              {t.stillWorks}
             </p>
           </div>
         </div>
@@ -285,15 +317,15 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
       {/* Patient Intake Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-900">Anonymized Patient Intake</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t.intake}</h2>
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
-            No PII Stored
+            {t.privacy}
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">Patient Code</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">{t.patient}</span>
             <input
               type="text"
               value={patientCode}
@@ -304,7 +336,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">Age (yrs)</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">{t.age}</span>
             <input
               type="number"
               inputMode="numeric"
@@ -317,7 +349,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">Diabetes (yrs)</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">{t.diabetes}</span>
             <input
               type="number"
               inputMode="decimal"
@@ -330,7 +362,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
           </label>
 
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-slate-700">HbA1c % (opt.)</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">{t.hba}</span>
             <input
               type="number"
               inputMode="decimal"
@@ -339,27 +371,27 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
               max={20}
               value={hba1c}
               onChange={(e) => setHba1c(e.target.value)}
-              placeholder="e.g. 7.8"
+              placeholder={t.example}
               className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
             />
           </label>
 
           <div>
-            <span className="mb-1 block text-xs font-medium text-slate-700">Eye</span>
+            <span className="mb-1 block text-xs font-medium text-slate-700">{t.eye}</span>
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
               {(['OD', 'OS'] as EyeSide[]).map((side) => (
                 <button
                   key={side}
                   type="button"
                   onClick={() => setEye(side)}
-                  className={`flex items-center justify-center gap-1 rounded-lg py-2 text-xs font-semibold transition ${
+                  className={`flex min-h-[44px] items-center justify-center gap-1 rounded-lg py-2.5 text-xs font-semibold transition ${
                     eye === side
                       ? 'bg-teal-700 text-white shadow-sm'
                       : 'text-slate-600 hover:bg-white/60'
                   }`}
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  {side === 'OD' ? 'OD (R)' : 'OS (L)'}
+                  {side === 'OD' ? t.right : t.left}
                 </button>
               ))}
             </div>
@@ -369,7 +401,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
 
       {/* Capture / Upload Card */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Retinal Fundus Capture</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-900">{t.fundus}</h2>
 
         <input
           ref={cameraInputRef}
@@ -408,14 +440,14 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm active:scale-[0.98]"
               >
                 <Camera className="h-4 w-4" aria-hidden="true" />
-                Capture
+                {t.capture}
               </button>
               <button
                 type="button"
                 onClick={stopLiveCamera}
                 className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700"
               >
-                Cancel
+                {t.cancel}
               </button>
             </div>
           </div>
@@ -425,7 +457,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
               <div className="overflow-hidden rounded-xl border border-slate-200 bg-black">
                 <img
                   src={imageDataUrl}
-                  alt="Selected retinal fundus capture"
+                  alt={t.selected}
                   className="mx-auto max-h-64 w-full object-contain"
                 />
               </div>
@@ -433,10 +465,10 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
               <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
                 <Camera className="mb-2 h-8 w-8 text-teal-700" aria-hidden="true" />
                 <p className="text-sm font-medium text-slate-800">
-                  Capture with mobile fundus lens or upload a photo
+                  {t.hint}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Quality Gate checks FOV, brightness, glare &amp; focus locally.
+                  {t.qualityInfo}
                 </p>
               </div>
             )}
@@ -448,7 +480,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 active:scale-[0.98]"
               >
                 <Camera className="h-4 w-4" aria-hidden="true" />
-                Camera
+                {t.camera}
               </button>
               <button
                 type="button"
@@ -456,7 +488,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
-                Gallery
+                {t.gallery}
               </button>
             </div>
           </div>
@@ -478,7 +510,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 <XCircle className="h-5 w-5 text-amber-700" aria-hidden="true" />
               )}
               <h3 className="text-sm font-semibold text-slate-900">
-                Quality Gate: {quality.passed ? 'Passed' : 'Retake Recommended'}
+                {t.quality} {quality.passed ? t.passed : t.retake}
               </h3>
             </div>
             <span
@@ -486,19 +518,21 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 quality.passed ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'
               }`}
             >
-              {quality.passed ? 'Gradable' : `${quality.issues.length} issue(s)`}
+              {quality.passed ? t.gradable : `${quality.issues.length} ${language === 'ta' ? 'சிக்கல்கள்' : 'issue(s)'}`}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             <MetricPill
-              label="Retina FOV"
+              language={language}
+              label={t.fov}
               value={`${(quality.metrics.retinaCoverage * 100).toFixed(1)}%`}
               target={`≥ ${(quality.thresholds.min_retina_coverage * 100).toFixed(0)}%`}
               ok={quality.metrics.retinaCoverage >= quality.thresholds.min_retina_coverage}
             />
             <MetricPill
-              label="Brightness"
+              language={language}
+              label={t.brightness}
               value={quality.metrics.meanBrightness.toFixed(1)}
               target={`${quality.thresholds.min_brightness}–${quality.thresholds.max_brightness}`}
               ok={
@@ -507,13 +541,15 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
               }
             />
             <MetricPill
-              label="Glare (Y>248)"
+              language={language}
+              label={t.glare}
               value={`${(quality.metrics.overexposedFrac * 100).toFixed(1)}%`}
               target={`≤ ${(quality.thresholds.max_overexposed_frac * 100).toFixed(0)}%`}
               ok={quality.metrics.overexposedFrac <= quality.thresholds.max_overexposed_frac}
             />
             <MetricPill
-              label="Focus (LapVar)"
+              language={language}
+              label={t.focus}
               value={quality.metrics.laplacianVar.toFixed(1)}
               target={`≥ ${quality.thresholds.min_laplacian_var.toFixed(0)}`}
               ok={quality.metrics.laplacianVar >= quality.thresholds.min_laplacian_var}
@@ -526,7 +562,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                 {quality.retakeTips.map((tip, i) => (
                   <li key={i} className="flex items-start gap-1.5">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" aria-hidden="true" />
-                    <span>{tip}</span>
+                    <span>{language === 'ta' ? tamilTips[quality.issues[i]] : tip}</span>
                   </li>
                 ))}
               </ul>
@@ -538,7 +574,7 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
                   onChange={(e) => setClinicianOverride(e.target.checked)}
                   className="h-4 w-4 rounded accent-amber-700"
                 />
-                Clinician override — proceed anyway and flag low quality
+                {t.override}
               </label>
             </div>
           )}
@@ -567,12 +603,12 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
         {busy ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Analyzing…
+            {t.busy}
           </>
         ) : (
           <>
             <Sparkles className="h-4 w-4" aria-hidden="true" />
-            Analyze Offline
+            {t.analyze}
           </>
         )}
       </button>
@@ -581,18 +617,19 @@ export const ScreenCapture: React.FC<ScreenCaptureProps> = ({
 };
 
 interface MetricPillProps {
+  language: ReportLanguage;
   label: string;
   value: string;
   target: string;
   ok: boolean;
 }
 
-const MetricPill: React.FC<MetricPillProps> = ({ label, value, target, ok }) => (
+const MetricPill: React.FC<MetricPillProps> = ({ language, label, value, target, ok }) => (
   <div className="rounded-xl border border-white/80 bg-white/90 px-2.5 py-2">
     <div className="flex items-center justify-between text-[11px] text-slate-500">
       <span>{label}</span>
       <span className={ok ? 'font-semibold text-emerald-700' : 'font-semibold text-amber-700'}>
-        {ok ? 'OK' : 'LOW'}
+        {ok ? messages[language].ok : messages[language].low}
       </span>
     </div>
     <div className="mt-0.5 flex items-baseline justify-between">

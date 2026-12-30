@@ -1,4 +1,5 @@
 import { getPlatformCapabilities } from './platform';
+import type { ReportLanguage } from '../db/dexie';
 
 const VAPID_PUBLIC_KEY = (import.meta.env?.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
 
@@ -18,16 +19,19 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
  * Referable DR is detected offline (no server round-trip required).
  */
 export async function showLocalReferableNotification(
-  patientCode: string,
-  className: string,
   grade: number,
+  language: ReportLanguage = 'en',
 ): Promise<void> {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+  if (grade < 2 || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
     return;
   }
   const caps = getPlatformCapabilities();
-  const title = `DRScreen Alert — Referable DR (${className})`;
-  const body = `Patient ${patientCode} flagged as Grade ${grade} (${className}). Arrange timely ophthalmology referral.`;
+  const title = language === 'ta'
+    ? 'DRScreen — பரிந்துரை அறிவிப்பு'
+    : 'DRScreen — Referral alert';
+  const body = language === 'ta'
+    ? 'விவரங்களுக்கு DRScreen செயலியைத் திறக்கவும்.'
+    : 'Open DRScreen to review a new referral.';
 
   if (caps.hasServiceWorker) {
     try {
@@ -36,7 +40,6 @@ export async function showLocalReferableNotification(
         body,
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
-        tag: `drscreen-offline-${patientCode}`,
       });
       return;
     } catch {
@@ -64,27 +67,38 @@ export async function subscribeToWebPush(
   apiBaseUrl: string,
   clinicId = 'PHC-DEFAULT',
   vapidKeyOverride?: string,
+  language: ReportLanguage = 'en',
 ): Promise<PushSubscribeResult> {
+  const tamil = language === 'ta';
   const caps = getPlatformCapabilities();
-  if (!caps.hasServiceWorker || !caps.hasPushManager) {
-    return { ok: false, message: 'Web Push is not supported in this browser.' };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !(navigator as Navigator & { standalone?: boolean }).standalone &&
+      !window.matchMedia('(display-mode: standalone)').matches) {
+    return { ok: false, message: tamil ? 'முகப்புத் திரையில் இருந்து DRScreen செயலியைத் திறக்கவும்.' :
+      'Open DRScreen from your Home Screen to enable notifications on iOS.' };
+  }
+  if (!caps.hasServiceWorker || !caps.hasPushManager || typeof Notification === 'undefined') {
+    return { ok: false, message: tamil ? 'இந்த உலாவியில் இணைய அறிவிப்புகளுக்கு ஆதரவு இல்லை.' : 'Web Push is not supported in this browser.' };
   }
 
   const vapidKey = (vapidKeyOverride || VAPID_PUBLIC_KEY).trim();
   if (!vapidKey || vapidKey.startsWith('<')) {
     return {
       ok: false,
-      message:
+      message: tamil ? 'VITE_VAPID_PUBLIC_KEY இன்னும் அமைக்கப்படவில்லை.' :
         'VITE_VAPID_PUBLIC_KEY is not configured yet. Generate VAPID keys with `npx --yes web-push generate-vapid-keys`.',
     };
   }
 
-  const permission = await Notification.requestPermission();
-  if (permission !== 'granted') {
-    return { ok: false, message: 'Notification permission was denied by the user.' };
-  }
-
   try {
+    // Keep the permission request in the tap handler, before any async work.
+    const permission = Notification.permission === 'default'
+      ? await Notification.requestPermission() : Notification.permission;
+    if (permission !== 'granted') {
+      return { ok: false, message: tamil ? 'சாதன அமைப்புகளில் DRScreen அறிவிப்புகளை அனுமதிக்கவும்.' :
+        'Allow notifications for DRScreen in device settings, then retry.' };
+    }
     const registration = await navigator.serviceWorker.ready;
     let subscription = await registration.pushManager.getSubscription();
     if (!subscription) {
@@ -105,16 +119,38 @@ export async function subscribeToWebPush(
       }),
     });
 
-    if (!res.ok) {
-      return { ok: false, message: `Server rejected push subscription (HTTP ${res.status}).` };
+    if (!res.ok || (await res.json()).subscribed !== true) {
+      return { ok: false, message: tamil ? `அறிவிப்புப் பதிவைச் சேவையகம் மறுத்தது (HTTP ${res.status}).` : `Server rejected push subscription (HTTP ${res.status}).` };
     }
-    return { ok: true, message: 'Clinic push alerts enabled for Referable DR cases.' };
-  } catch (err) {
+    return { ok: true, message: tamil ? 'பரிந்துரை தேவைப்படும் DR பரிசோதனைகளுக்கு அறிவிப்புகள் இயக்கப்பட்டன.' : 'Clinic push alerts enabled for Referable DR cases.' };
+  } catch {
     return {
       ok: false,
-      message: err instanceof Error ? err.message : 'Failed to enable Web Push alerts.',
+      message: tamil ? 'இணைய அறிவிப்புகளை இயக்க முடியவில்லை.' : 'Failed to enable Web Push alerts. Check your connection and permissions.',
     };
   }
+}
+
+export async function testWebPush(apiBaseUrl: string, language: ReportLanguage): Promise<string> {
+  const ta = language === 'ta';
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return ta ? 'முதலில் அறிவிப்புகளை இயக்கவும்.' : 'Enable notifications on this device first.';
+    const { endpoint, keys } = sub.toJSON();
+    const res = await fetch(`${apiBaseUrl}/api/v1/push/test`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint, keys, language }),
+    });
+    if (res.status === 429) return ta ? '30 வினாடிகள் கழித்து முயலவும்.' : 'Wait 30 seconds and retry.';
+    if (res.ok && (await res.json()).accepted === true) {
+      return ta ? 'சேவை ஏற்றுக்கொண்டது. TEST அறிவிப்பைச் சரிபார்க்கவும்.' :
+        'Push service accepted the request. Check for the TEST notification.';
+    }
+  } catch {
+    // Never expose subscription credentials or raw network errors.
+  }
+  return ta ? 'அறிவிப்புகளை இயக்கி மீண்டும் முயலவும்.' : 'Test failed. Check connectivity and enable notifications again.';
 }
 
 export async function getCurrentPushStatus(): Promise<'granted' | 'denied' | 'default' | 'unsupported'> {

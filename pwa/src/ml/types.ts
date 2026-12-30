@@ -26,7 +26,7 @@ export interface ModelMetadata {
   use_ben_graham: boolean;
   ben_graham_sigma: number;
   crop_tol: number;
-  referable_threshold: number;
+  referable_threshold?: number;
   quality_thresholds: QualityThresholds;
 }
 
@@ -61,7 +61,6 @@ export const DEFAULT_MODEL_METADATA: ModelMetadata = {
   use_ben_graham: true,
   ben_graham_sigma: 10.0,
   crop_tol: 7,
-  referable_threshold: 0.5,
   quality_thresholds: DEFAULT_QUALITY_THRESHOLDS,
 };
 
@@ -70,6 +69,13 @@ export const DEFAULT_MODEL_METADATA: ModelMetadata = {
  * into the strict TypeScript interface used across the PWA.
  */
 export function normalizeMetadata(raw: Partial<Record<string, unknown>>): ModelMetadata {
+  const threshold = raw.referable_threshold;
+  if (threshold !== undefined) {
+    if (typeof threshold !== 'number' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1)
+      throw new Error('Invalid referable_threshold in model metadata');
+    if (typeof raw.temperature !== 'number' || !Number.isFinite(raw.temperature) || raw.temperature <= 0)
+      throw new Error('Calibrated referral requires a positive temperature');
+  }
   const qt = (raw.quality_gate ?? raw.quality_thresholds ?? {}) as Partial<Record<string, unknown>>;
 
   const num = (val: unknown, fallback: number): number =>
@@ -100,7 +106,7 @@ export function normalizeMetadata(raw: Partial<Record<string, unknown>>): ModelM
     use_ben_graham: typeof raw.use_ben_graham === 'boolean' ? raw.use_ben_graham : true,
     ben_graham_sigma: num(raw.ben_graham_sigma, DEFAULT_MODEL_METADATA.ben_graham_sigma),
     crop_tol: num(raw.crop_tolerance ?? raw.crop_tol, DEFAULT_MODEL_METADATA.crop_tol),
-    referable_threshold: num(raw.referable_threshold, DEFAULT_MODEL_METADATA.referable_threshold),
+    referable_threshold: threshold,
     quality_thresholds: {
       min_retina_coverage: num(
         qt.min_retina_coverage ?? qt.retina_coverage ?? raw.min_retina_coverage,
